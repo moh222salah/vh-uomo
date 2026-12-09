@@ -207,16 +207,17 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         return g;
       };
 
-      const body = new THREE.Mesh(shell({ scale: 1, y0: 0.02, y1: TOP, th0: -Math.PI, th1: Math.PI, open: true, rows: 72, cols: 84 }), plaster);
+      const body = new THREE.Mesh(shell({ scale: 1, y0: 0.02, y1: TOP, th0: -Math.PI, th1: Math.PI, open: true, rows: 96, cols: 176 }), plaster);
       garment.add(body);
 
       // ---- collar band and a short form neck, closing the top of the cut
       const collarBand = new THREE.Mesh(new THREE.CylinderGeometry(0.107, 0.114, 0.09, 44, 1, true), plasterEdge);
       collarBand.position.y = 1.475;
       garment.add(collarBand);
-      const neck = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.06, 10, 28), plaster);
-      neck.position.y = 1.55;
-      garment.add(neck);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.079, 0.086, 0.13, 32, 1, true), plaster);
+      neck.position.y = 1.52;
+      const neckTop = new THREE.Mesh(new THREE.SphereGeometry(0.079, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), plaster);
+      neckTop.position.y = 1.585;
 
       // ---- sleeves, tucked into the shoulder and hanging with a cuff
       for (const side of [-1, 1]) {
@@ -224,7 +225,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         arm.position.set(side * 0.288, 1.31, 0);
         arm.rotation.z = side * 0.05;
         const head = new THREE.Mesh(new THREE.SphereGeometry(1, 26, 18), plaster);
-        head.scale.set(0.1, 0.088, 0.106);
+        head.scale.set(0.092, 0.078, 0.098);
         head.position.y = -0.02;
         arm.add(head);
         const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.099, 0.078, 0.74, 30, 1, true), plaster);
