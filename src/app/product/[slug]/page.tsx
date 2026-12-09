@@ -1,0 +1,121 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import AddToCartForm from '@/components/AddToCartForm';
+import { getProduct } from '@/lib/catalog';
+import { formatMoney } from '@/lib/money';
+import { getLocale, pick, t } from '@/lib/i18n';
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const detail = getProduct(slug);
+  if (!detail) return { title: 'Piece' };
+  return {
+    title: detail.product.name_en,
+    description: detail.product.summary_en,
+    openGraph: { title: detail.product.name_en, description: detail.product.summary_en },
+  };
+}
+
+export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const detail = getProduct(slug);
+  if (!detail) notFound();
+  const locale = await getLocale();
+  const { product, variants, fabric, collection } = detail;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name_en,
+    description: product.summary_en,
+    brand: { '@type': 'Brand', name: 'VH Uomo' },
+    category: collection?.name_en,
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: 'EGP',
+      price: (product.price_cents / 100).toFixed(2),
+      availability: variants.some((variant) => variant.stock > 0)
+        ? 'https://schema.org/InStock'
+        : 'https://schema.org/OutOfStock',
+    },
+  };
+
+  return (
+    <div className="shell py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <nav className="text-[11px] uppercase tracking-[0.18em] text-ink/50">
+        <Link href="/collections" className="hover:text-brass">{t(locale, 'collections.title')}</Link>
+        {collection ? (
+          <>
+            <span className="mx-2">/</span>
+            <Link href={`/collections/${collection.slug}`} className="hover:text-brass">
+              {pick(collection as unknown as Record<string, unknown>, 'name', locale)}
+            </Link>
+          </>
+        ) : null}
+      </nav>
+
+      <div className="mt-8 grid gap-12 md:grid-cols-[1.05fr_0.95fr]">
+        <div
+          className="flex aspect-[4/5] items-end justify-between border border-stone p-8"
+          style={{ background: `linear-gradient(160deg, ${variants[0]?.color_hex ?? '#ded6c8'}22, #fffdf9 70%)` }}
+        >
+          <span className="font-display text-6xl leading-none text-ink/20">{product.name_en.slice(0, 1)}</span>
+          <span className="text-[10px] uppercase tracking-[0.3em] text-ink/40">{fabric?.mill ?? 'Maison cloth'}</span>
+        </div>
+
+        <div>
+          <h1 className="text-3xl leading-tight md:text-4xl">
+            {pick(product as unknown as Record<string, unknown>, 'name', locale)}
+          </h1>
+          <p className="mt-3 text-lg text-brass">{formatMoney(product.price_cents, locale)}</p>
+          <p className="mt-5 text-sm leading-relaxed text-ink/70">
+            {pick(product as unknown as Record<string, unknown>, 'summary', locale)}
+          </p>
+
+          <AddToCartForm
+            locale={locale}
+            priceCents={product.price_cents}
+            variants={variants.map((variant) => ({
+              id: variant.id,
+              size: variant.size,
+              colorEn: variant.color_en,
+              colorAr: variant.color_ar,
+              colorHex: variant.color_hex,
+              stock: variant.stock,
+            }))}
+          />
+
+          <div className="mt-10 border-t border-stone pt-6">
+            <p className="text-sm leading-relaxed text-ink/70">
+              {pick(product as unknown as Record<string, unknown>, 'story', locale)}
+            </p>
+            {fabric ? (
+              <dl className="mt-6 grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <dt className="label">{t(locale, 'product.fabric')}</dt>
+                  <dd>{fabric.mill}</dd>
+                </div>
+                <div>
+                  <dt className="label">{t(locale, 'product.composition')}</dt>
+                  <dd>{fabric.composition}</dd>
+                </div>
+                <div>
+                  <dt className="label">{t(locale, 'product.weight')}</dt>
+                  <dd>{fabric.weight_gsm} g/m²</dd>
+                </div>
+                <div>
+                  <dt className="label">{t(locale, 'product.season')}</dt>
+                  <dd>{fabric.season}</dd>
+                </div>
+              </dl>
+            ) : null}
+            {product.made_to_measure ? (
+              <Link href="/atelier" className="btn btn-ghost mt-6">{t(locale, 'home.hero.secondary')}</Link>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

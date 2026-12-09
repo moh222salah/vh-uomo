@@ -1,0 +1,121 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { removeCartLineAction, updateCartLineAction } from '@/app/actions';
+import { readCart, readCartToken } from '@/lib/cart';
+import { getCurrentUser } from '@/lib/auth';
+import { computeTotals } from '@/lib/pricing';
+import { formatMoney } from '@/lib/money';
+import { getLocale, t } from '@/lib/i18n';
+
+export const metadata: Metadata = { title: 'Cart' };
+
+export default async function CartPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { error } = await searchParams;
+  const locale = await getLocale();
+  const token = await readCartToken();
+  const lines = readCart(token);
+  const user = await getCurrentUser();
+  const totals = computeTotals({
+    lines: lines.map((line) => ({
+      unitPriceCents: line.unitPriceCents,
+      qty: line.qty,
+      eligibleForDiscount: !line.madeToMeasure,
+    })),
+    tier: user?.membership_tier ?? 'none',
+    governorate: 'Cairo',
+    paymentMethod: 'cod',
+  });
+
+  return (
+    <div className="shell py-14">
+      <h1 className="text-3xl md:text-4xl">{t(locale, 'cart.title')}</h1>
+      {error ? <p className="mt-4 border border-clay/30 bg-clay/5 p-3 text-sm text-clay">{error}</p> : null}
+
+      {lines.length === 0 ? (
+        <div className="mt-10">
+          <p className="text-sm text-ink/60">{t(locale, 'cart.empty')}</p>
+          <Link href="/collections" className="btn mt-6">{t(locale, 'home.hero.cta')}</Link>
+        </div>
+      ) : (
+        <div className="mt-10 grid gap-12 md:grid-cols-[1.4fr_0.6fr]">
+          <div className="divide-y divide-stone border-y border-stone">
+            {lines.map((line) => (
+              <div key={line.variantId} className="flex flex-wrap items-center gap-4 py-5">
+                <div className="h-16 w-14 border border-stone bg-mist/60" />
+                <div className="min-w-40 flex-1">
+                  <Link href={`/product/${line.productSlug}`} className="text-sm font-medium hover:text-brass">
+                    {line.productName}
+                  </Link>
+                  <p className="mt-1 text-xs text-ink/60">
+                    {line.color} · {line.size}
+                    {line.madeToMeasure ? ' · Made to measure' : ''}
+                  </p>
+                </div>
+                <form action={updateCartLineAction} className="flex items-center gap-2">
+                  <input type="hidden" name="variantId" value={line.variantId} />
+                  <input
+                    type="number"
+                    name="qty"
+                    defaultValue={line.qty}
+                    min={1}
+                    max={Math.max(1, line.stock)}
+                    className="field w-16"
+                    aria-label="Quantity"
+                  />
+                  <button type="submit" className="text-[10px] uppercase tracking-[0.16em] text-ink/60 hover:text-brass">
+                    {t(locale, 'cart.update')}
+                  </button>
+                </form>
+                <span className="w-24 text-end text-sm">{formatMoney(line.unitPriceCents * line.qty, locale)}</span>
+                <form action={removeCartLineAction}>
+                  <input type="hidden" name="variantId" value={line.variantId} />
+                  <button type="submit" className="text-[10px] uppercase tracking-[0.16em] text-clay/70 hover:text-clay">
+                    {t(locale, 'cart.remove')}
+                  </button>
+                </form>
+              </div>
+            ))}
+          </div>
+
+          <aside className="card h-fit p-6">
+            <h2 className="text-lg">{t(locale, 'cart.total')}</h2>
+            <dl className="mt-4 space-y-2 text-sm">
+              <div className="flex justify-between">
+                <dt className="text-ink/60">{t(locale, 'cart.subtotal')}</dt>
+                <dd>{formatMoney(totals.subtotalCents, locale)}</dd>
+              </div>
+              {totals.discountCents > 0 ? (
+                <div className="flex justify-between text-brass">
+                  <dt>{t(locale, 'cart.discount')}</dt>
+                  <dd>−{formatMoney(totals.discountCents, locale)}</dd>
+                </div>
+              ) : null}
+              <div className="flex justify-between">
+                <dt className="text-ink/60">{t(locale, 'cart.shipping')}</dt>
+                <dd>{totals.shippingCents === 0 ? '—' : formatMoney(totals.shippingCents, locale)}</dd>
+              </div>
+              {totals.codFeeCents > 0 ? (
+                <div className="flex justify-between">
+                  <dt className="text-ink/60">{t(locale, 'cart.cod')}</dt>
+                  <dd>{formatMoney(totals.codFeeCents, locale)}</dd>
+                </div>
+              ) : null}
+              <div className="rule my-2" />
+              <div className="flex justify-between text-base font-medium">
+                <dt>{t(locale, 'cart.total')}</dt>
+                <dd>{formatMoney(totals.totalCents, locale)}</dd>
+              </div>
+              <p className="text-[11px] text-ink/50">
+                {t(locale, 'cart.vat')}: {formatMoney(totals.vatPortionCents, locale)}
+              </p>
+            </dl>
+            <Link href="/checkout" className="btn mt-6 w-full">{t(locale, 'cart.checkout')}</Link>
+            <p className="mt-3 text-[11px] leading-relaxed text-ink/50">
+              Delivery is calculated from the governorate at checkout.
+            </p>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}

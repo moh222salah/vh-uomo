@@ -1,0 +1,233 @@
+'use server';
+
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { ensureCartToken, addItem, CartError, removeItem, setQty } from '@/lib/cart';
+import { placeOrder, OrderError, updateOrderStatus, nextStatuses } from '@/lib/orders';
+import {
+  AppointmentError, bookAppointment, updateAppointmentStatus,
+} from '@/lib/appointments';
+import {
+  createSession, destroySessionToken, findUserByEmail, getCurrentUser, hashPassword, purgeExpiredSessions,
+  requireStaff, SESSION_COOKIE, sessionCookieOptions, verifyPassword,
+} from '@/lib/auth';
+import { LOCALE_COOKIE } from '@/lib/i18n';
+import { normalizePhone, validateCheckout, validateRegistration } from '@/lib/validation';
+import { rateLimit } from '@/lib/ratelimit';
+import { queryOne, run, audit } from '@/lib/db';
+import type { OrderStatus } from '@/lib/types';
+import type { FormState } from '@/lib/forms';
+
+export async function setLocale(formData: FormData): Promise<void> {
+  const locale = formData.get('locale') === 'ar' ? 'ar' : 'en';
+  const store = await cookies();
+  store.set(LOCALE_COOKIE, locale, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' });
+  revalidatePath('/', 'layout');
+}
+
+export async function addToCartAction(formData: FormData): Promise<void> {
+  const variantId = Number(formData.get('variantId'));
+  const qty = Number(formData.get('qty') ?? 1);
+  if (!Number.isInteger(variantId) || variantId <= 0) redirect('/collections?error=variant');
+  const token = await ensureCartToken();
+  try {
+    addItem(token, variantId, Number.isFinite(qty) ? qty : 1);
+  } catch (error) {
+    const message = error instanceof CartError ? error.message : 'Could not add this piece to the cart.';
+    redirect(`/cart?error=${encodeURIComponent(message)}`);
+  }
+  revalidatePath('/cart');
+  redirect('/cart');
+}
+
+export async function updateCartLineAction(formData: FormData): Promise<void> {
+  const variantId = Number(formData.get('variantId'));
+  const qty = Number(formData.get('qty'));
+  const token = await ensureCartToken();
+  if (Number.isInteger(variantId)) setQty(token, variantId, Number.isFinite(qty) ? qty : 0);
+  revalidatePath('/cart');
+  redirect('/cart');
+}
+
+export async function removeCartLineAction(formData: FormData): Promise<void> {
+  const variantId = Number(formData.get('variantId'));
+  const token = await ensureCartToken();
+  if (Number.isInteger(variantId)) removeItem(token, variantId);
+  revalidatePath('/cart');
+  redirect('/cart');
+}
+
+export async function checkoutAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = validateCheckout(formData);
+  if (!parsed.ok) return { errors: parsed.errors };
+
+  const token = await ensureCartToken();
+  const user = await getCurrentUser();
+  let orderNumber: string;
+  try {
+    const placed = placeOrder(token, parsed.value, user);
+    orderNumber = placed.orderNumber;
+  } catch (error) {
+    if (error instanceof OrderError) return { errors: {}, message: error.message };
+    throw error;
+  }
+  revalidatePath('/admin');
+  redirect(`/checkout/success/${orderNumber}`);
+}
+
+export async function loginAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const email = String(formData.get('email') ?? '').trim().toLowerCase();
+  const password = String(formData.get('password') ?? '');
+  const next = String(formData.get('next') ?? '/account');
+  if (!email || !password) return { errors: { email: 'Enter your email and password.' } };
+
+  const limit = rateLimit(`login:${email}`);
+  if (!limit.allowed) {
+    return { errors: {}, message: `Too many attempts. Try again in ${Math.ceil(limit.retryAfterSeconds / 60)} minutes.` };
+  }
+
+  const user = findUserByEmail(email);
+  if (!user || !verifyPassword(password, user.password_hash)) {
+    return { errors: {}, message: 'Email or password is incorrect.' };
+  }
+
+  purgeExpiredSessions();
+  const token = createSession(user.id);
+  const store = await cookies();
+  store.set(SESSION_COOKIE, token, sessionCookieOptions());
+  redirect(next.startsWith('/') ? next : '/account');
+}
+
+export async function registerAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = validateRegistration(formData);
+  if (!parsed.ok) return { errors: parsed.errors };
+  const { name, email, password, phone } = parsed.value;
+
+  const existing = queryOne<{ id: number }>('SELECT id FROM users WHERE email = ?', [email]);
+  if (existing) return { errors: { email: 'This email already has an account. Sign in instead.' } };
+
+  const inserted = run(
+    "INSERT INTO users (email, password_hash, name, phone, role, membership_tier) VALUES (?, ?, ?, ?, 'customer', 'none')",
+    [email, hashPassword(password), name, phone],
+  );
+  audit(email, 'user.registered', 'user', inserted.lastInsertRowid);
+  const token = createSession(inserted.lastInsertRowid);
+  const store = await cookies();
+  store.set(SESSION_COOKIE, token, sessionCookieOptions());
+  redirect('/account');
+}
+
+export async function logoutAction(): Promise<void> {
+  const store = await cookies();
+  const token = store.get(SESSION_COOKIE)?.value;
+  if (token) destroySessionToken(token);
+  store.delete(SESSION_COOKIE);
+  redirect('/');
+}
+
+export async function bookAppointmentAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const name = String(formData.get('name') ?? '').trim();
+  const email = String(formData.get('email') ?? '').trim().toLowerCase();
+  const normalizedPhone = normalizePhone(String(formData.get('phone') ?? ''));
+  const kind = formData.get('kind') === 'consultation' ? 'consultation' : 'fitting';
+  const date = String(formData.get('date') ?? '');
+  const slot = String(formData.get('slot') ?? '');
+  const notes = String(formData.get('notes') ?? '').slice(0, 500);
+
+  const errors: Record<string, string> = {};
+  if (name.length < 3) errors.name = 'Enter your name.';
+  if (!email.includes('@')) errors.email = 'Enter a valid email.';
+  if (!normalizedPhone) errors.phone = 'Enter an Egyptian mobile number.';
+  if (!date) errors.date = 'Choose a day.';
+  if (!slot) errors.slot = 'Choose a time.';
+  if (Object.keys(errors).length > 0) return { errors };
+
+  const limit = rateLimit(`booking:${email}`, 5, 60 * 60 * 1000);
+  if (!limit.allowed) return { errors: {}, message: 'You have requested several appointments. The atelier will call you.' };
+
+  const user = await getCurrentUser();
+  try {
+    bookAppointment({ name, email, phone: normalizedPhone as string, kind, date, slot, notes, userId: user?.id ?? null });
+  } catch (error) {
+    if (error instanceof AppointmentError) return { errors: {}, message: error.message };
+    throw error;
+  }
+  revalidatePath('/atelier');
+  revalidatePath('/admin/appointments');
+  return { errors: {}, ok: true, message: 'Appointment requested. The atelier will confirm by phone.' };
+}
+
+export async function requestPriveAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const name = String(formData.get('name') ?? '').trim();
+  const email = String(formData.get('email') ?? '').trim().toLowerCase();
+  const phone = normalizePhone(String(formData.get('phone') ?? ''));
+  const city = String(formData.get('city') ?? '').trim();
+  const note = String(formData.get('note') ?? '').slice(0, 500);
+
+  const errors: Record<string, string> = {};
+  if (name.length < 3) errors.name = 'Enter your name.';
+  if (!email.includes('@')) errors.email = 'Enter a valid email.';
+  if (!phone) errors.phone = 'Enter an Egyptian mobile number.';
+  if (city.length < 2) errors.city = 'Enter your city.';
+  if (Object.keys(errors).length > 0) return { errors };
+
+  const user = await getCurrentUser();
+  const existing = queryOne<{ id: number }>('SELECT id FROM prive_requests WHERE email = ?', [email]);
+  if (!existing) {
+    run('INSERT INTO prive_requests (user_id, name, email, phone, city, note) VALUES (?, ?, ?, ?, ?, ?)', [
+      user?.id ?? null, name, email, phone, city, note || null,
+    ]);
+    audit(email, 'prive.requested', 'prive_request', email);
+  }
+  return { errors: {}, ok: true, message: 'Request received. Membership is reviewed by the maison.' };
+}
+
+export async function adminUpdateOrderStatusAction(formData: FormData): Promise<void> {
+  const staff = await requireStaff();
+  const orderNumber = String(formData.get('orderNumber') ?? '');
+  const status = String(formData.get('status') ?? '') as OrderStatus;
+  const order = queryOne<{ status: OrderStatus }>('SELECT status FROM orders WHERE order_number = ?', [orderNumber]);
+  if (order && nextStatuses(order.status).includes(status)) {
+    updateOrderStatus(staff.email, orderNumber, status);
+  }
+  revalidatePath('/admin/orders');
+  revalidatePath('/admin');
+  redirect('/admin/orders');
+}
+
+export async function adminUpdateAppointmentAction(formData: FormData): Promise<void> {
+  const staff = await requireStaff();
+  const id = Number(formData.get('id'));
+  const status = String(formData.get('status') ?? '');
+  if (Number.isInteger(id) && ['confirmed', 'completed', 'cancelled'].includes(status)) {
+    updateAppointmentStatus(staff.email, id, status as 'confirmed' | 'completed' | 'cancelled');
+  }
+  revalidatePath('/admin/appointments');
+  redirect('/admin/appointments');
+}
+
+export async function adminToggleProductAction(formData: FormData): Promise<void> {
+  const staff = await requireStaff();
+  const slug = String(formData.get('slug') ?? '');
+  const product = queryOne<{ id: number; active: number }>('SELECT id, active FROM products WHERE slug = ?', [slug]);
+  if (product) {
+    run('UPDATE products SET active = ? WHERE id = ?', [product.active ? 0 : 1, product.id]);
+    audit(staff.email, 'product.toggle', 'product', slug, product.active ? 'archived' : 'published');
+  }
+  revalidatePath('/admin/products');
+  revalidatePath('/collections');
+  redirect('/admin/products');
+}
+
+export async function adminUpdateStockAction(formData: FormData): Promise<void> {
+  const staff = await requireStaff();
+  const variantId = Number(formData.get('variantId'));
+  const stock = Number(formData.get('stock'));
+  if (Number.isInteger(variantId) && Number.isFinite(stock) && stock >= 0) {
+    run('UPDATE variants SET stock = ? WHERE id = ?', [Math.floor(stock), variantId]);
+    audit(staff.email, 'stock.updated', 'variant', variantId, `stock=${Math.floor(stock)}`);
+  }
+  revalidatePath('/admin/products');
+  redirect('/admin/products');
+}

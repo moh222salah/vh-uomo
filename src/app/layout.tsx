@@ -1,0 +1,46 @@
+import type { Metadata, Viewport } from 'next';
+import './globals.css';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import { dir, getLocale } from '@/lib/i18n';
+
+const siteUrl = process.env.SITE_URL ?? 'http://localhost:3000';
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'VH Uomo · Maison de tailleur, Cairo',
+    template: '%s · VH Uomo',
+  },
+  description:
+    'VH Uomo is a Cairo maison for luxury menswear: ready-to-wear tailoring, made-to-measure commissions and the VH Prive membership.',
+  applicationName: 'VH Uomo',
+  openGraph: {
+    type: 'website',
+    siteName: 'VH Uomo',
+    locale: 'en_EG',
+    url: siteUrl,
+    title: 'VH Uomo · Maison de tailleur, Cairo',
+    description: 'Ready-to-wear tailoring, made-to-measure commissions and the VH Prive membership.',
+  },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#f8f4ee',
+  width: 'device-width',
+  initialScale: 1,
+};
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale();
+  return (
+    <html lang={locale} dir={dir(locale)}>
+      <body className="min-h-screen bg-ivory text-ink antialiased">
+        <Header locale={locale} />
+        <main>{children}</main>
+        <Footer locale={locale} />
+      </body>
+    </html>
+  );
+}

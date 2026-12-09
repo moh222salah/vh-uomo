@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    ports: ["3000:3000"]
+    environment:
+      DATABASE_PATH: /app/data/vh.db
+      SESSION_SECRET: ${SESSION_SECRET:-dev-only-change-me}
+      SEED_DEMO: "true"
+      SEED_OWNER_EMAIL: ${SEED_OWNER_EMAIL:-owner@vhuomo.example}
+      SEED_OWNER_PASSWORD: ${SEED_OWNER_PASSWORD:-ChangeMe!2026}
+    volumes:
+      - vh-data:/app/data
+volumes:
+  vh-data:

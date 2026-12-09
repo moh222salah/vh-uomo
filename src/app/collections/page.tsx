@@ -1,0 +1,40 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import ProductCard from '@/components/ProductCard';
+import { getLocale, pick, t } from '@/lib/i18n';
+import { listCollections, listProducts } from '@/lib/catalog';
+
+export const metadata: Metadata = { title: 'Collections' };
+
+export default async function CollectionsPage() {
+  const locale = await getLocale();
+  const collections = listCollections();
+  const products = listProducts({ limit: 60 });
+
+  return (
+    <div className="shell py-14">
+      <h1 className="text-3xl md:text-4xl">{t(locale, 'collections.title')}</h1>
+      <div className="mt-6 flex flex-wrap gap-2">
+        {collections.map((collection) => (
+          <Link
+            key={collection.slug}
+            href={`/collections/${collection.slug}`}
+            className="border border-stone px-3 py-2 text-[11px] uppercase tracking-[0.18em] hover:border-ink"
+          >
+            {pick(collection as unknown as Record<string, unknown>, 'name', locale)}
+          </Link>
+        ))}
+      </div>
+
+      {products.length === 0 ? (
+        <p className="mt-12 text-sm text-ink/60">{t(locale, 'collections.empty')}</p>
+      ) : (
+        <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} locale={locale} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

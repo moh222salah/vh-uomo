@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ivory: #f8f4ee;
+  --color-mist: #efe9de;
+  --color-ink: #171614;
+  --color-brass: #9a7b4f;
+  --color-stone: #ded6c8;
+  --color-clay: #7d3b2f;
+  --font-display: 'Didot', 'Bodoni MT', ui-serif, Georgia, 'Times New Roman', serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+  [dir='rtl'] .flip {
+    transform: scaleX(-1);
+  }
+}
+
+@layer components {
+  .shell {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 78rem;
+    padding-inline: 1.25rem;
+  }
+  .eyebrow {
+    font-size: 0.6875rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--color-brass);
+  }
+  .rule {
+    height: 1px;
+    background: var(--color-stone);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-ivory);
+    padding: 0.75rem 1.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: background 160ms ease, color 160ms ease, opacity 160ms ease;
+  }
+  .btn:hover {
+    background: var(--color-brass);
+    border-color: var(--color-brass);
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-ink);
+  }
+  .btn-ghost:hover {
+    background: var(--color-ink);
+    color: var(--color-ivory);
+  }
+  .field {
+    width: 100%;
+    border: 1px solid var(--color-stone);
+    background: #fffdf9;
+    padding: 0.7rem 0.85rem;
+    font-size: 0.95rem;
+    color: var(--color-ink);
+  }
+  .field:focus {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 1px;
+  }
+  .label {
+    display: block;
+    font-size: 0.6875rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #6b6459;
+    margin-bottom: 0.4rem;
+  }
+  .error {
+    color: var(--color-clay);
+    font-size: 0.8rem;
+    margin-top: 0.3rem;
+  }
+  .card {
+    border: 1px solid var(--color-stone);
+    background: #fffdf9;
+  }
+  .swatch {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+  }
+  .swatch[data-selected='true'] {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
