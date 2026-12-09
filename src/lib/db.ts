@@ -1,6 +1,13 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { Pool, type PoolClient } from 'pg';
+import { Pool, types, type PoolClient } from 'pg';
 import { SCHEMA } from './schema';
+
+// Timestamps come back as ISO strings, so the UI and the tests can slice and compare them
+// the same way they did before the move from SQLite. 1184 = timestamptz, 1114 = timestamp.
+types.setTypeParser(1184, (value: string) => new Date(value).toISOString());
+types.setTypeParser(1114, (value: string) => new Date(`${value}Z`).toISOString());
+// COUNT and other int8 results come back as strings by default; these numbers stay small.
+types.setTypeParser(20, (value: string) => Number(value));
 
 export type Row = Record<string, unknown>;
 
