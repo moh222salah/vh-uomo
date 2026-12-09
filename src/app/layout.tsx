@@ -48,7 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         <WhatsAppProvider locale={locale}>
           <Header locale={locale} />
-          <main id="main">{children}</main>
+          <main id="main" className="pb-16 sm:pb-0">{children}</main>
           <Footer locale={locale} />
           <FloatingWhatsApp />
         </WhatsAppProvider>
