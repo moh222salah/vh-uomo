@@ -38,6 +38,23 @@ export default async function Header({ locale }: { locale: Locale }) {
           </Link>
         </div>
       </div>
+
+      <details className="group border-t border-stone md:hidden">
+        <summary className="shell flex cursor-pointer list-none items-center justify-between py-3 text-[11px] uppercase tracking-[0.22em] text-ink/70">
+          <span>{t(locale, 'nav.menu')}</span>
+          <span aria-hidden className="text-base leading-none group-open:hidden">+</span>
+          <span aria-hidden className="hidden text-base leading-none group-open:inline">×</span>
+        </summary>
+        <nav className="shell grid gap-1 pb-4 text-[12px] uppercase tracking-[0.18em]">
+          <Link href="/collections" className="border-b border-stone/60 py-3">{t(locale, 'nav.collections')}</Link>
+          <Link href="/atelier" className="border-b border-stone/60 py-3">{t(locale, 'nav.atelier')}</Link>
+          <Link href="/prive" className="border-b border-stone/60 py-3">{t(locale, 'nav.prive')}</Link>
+          <Link href="/account" className="border-b border-stone/60 py-3">{t(locale, 'nav.account')}</Link>
+          {(user?.role === 'owner' || user?.role === 'staff') && (
+            <Link href="/admin" className="py-3 text-brass">{t(locale, 'nav.admin')}</Link>
+          )}
+        </nav>
+      </details>
     </header>
   );
 }

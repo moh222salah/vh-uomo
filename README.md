@@ -154,8 +154,18 @@ intrinsic `width`/`height` and lazy loading below the fold.
 | `street-coat` | Man in an overcoat crossing the street | https://www.pexels.com/photo/a-stylish-man-in-an-overcoat-crossing-the-street-11585501/ |
 | `accessories-watch` | Flat lay of a leather belt, a watch and fragrance | https://www.pexels.com/photo/elegant-men-s-fashion-accessories-flat-lay-34150927/ |
 | `accessories-shoes` | Leather shoes and a belt in dramatic light | https://www.pexels.com/photo/elegant-men-s-accessories-in-dramatic-light-36028865/ |
+| `suit-grey` | A man in a grey worsted suit | https://www.pexels.com/photo/a-man-in-gray-suit-jacket-14379314/ |
+| `suit-plaid-detail` | Close crop of a grey checked suit jacket and tie | https://www.pexels.com/photo/man-in-gray-and-black-plaid-suit-jacket-5264948/ |
+| `jacket-hanger` | A black evening jacket on a hanger | https://www.pexels.com/photo/elegant-black-and-white-suit-jackets-on-display-37987847/ |
+| `tailor-jacket` | A tailor holding a finished grey jacket on a hanger | https://www.pexels.com/photo/bearded-man-holding-a-gray-suit-jacket-with-hanger-6050439/ |
+| `turtleneck-white` | A man wearing a white merino roll neck | https://www.pexels.com/photo/man-in-white-turtleneck-sweater-9154587/ |
+| `trousers-folded` | Folded cotton trousers stacked on a shelf | https://www.pexels.com/photo/stack-of-folded-denim-pants-on-the-shelves-6069083/ |
+| `pocket-square` | A tan jacket with a folded silk pocket square | https://www.pexels.com/photo/close-up-of-beige-suit-jacket-with-pocket-square-29998298/ |
+| `waistcoat-check` | A man in a checked waistcoat and matching trousers | https://www.pexels.com/photo/a-man-in-checkered-vest-and-pants-standing-on-the-white-background-4975612/ |
 
-Which photograph a product or collection uses is set in `src/lib/imagery.ts`.
+Which photograph a product or collection uses is set in `src/lib/imagery.ts`. Every product card carries
+its own photograph, chosen so the image agrees with the card text (a grey suit for the charcoal flannel,
+a black jacket on a hanger for the dinner jacket, folded trousers for the chinos).
 
 ## License
 

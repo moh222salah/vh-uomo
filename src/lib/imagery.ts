@@ -20,7 +20,15 @@ export type PhotoName =
   | 'knit-linen'
   | 'street-coat'
   | 'accessories-watch'
-  | 'accessories-shoes';
+  | 'accessories-shoes'
+  | 'suit-grey'
+  | 'suit-plaid-detail'
+  | 'jacket-hanger'
+  | 'tailor-jacket'
+  | 'turtleneck-white'
+  | 'trousers-folded'
+  | 'pocket-square'
+  | 'waistcoat-check';
 
 export type Photo = {
   name: PhotoName;
@@ -101,23 +109,55 @@ export const photos: Record<PhotoName, Photo> = {
     en: 'Black leather shoes and a belt arranged on a wooden floor in low light',
     ar: 'حذاء جلد أسود وحزام مرتبان على أرضية خشبية في إضاءة خافتة',
   }),
+  'suit-grey': portrait('suit-grey', {
+    en: 'A man in a grey worsted suit against a dark backdrop',
+    ar: 'رجل ببدلة صوف رمادية على خلفية داكنة',
+  }),
+  'suit-plaid-detail': portrait('suit-plaid-detail', {
+    en: 'Close crop of a grey checked suit jacket, waistcoat and silk tie',
+    ar: 'لقطة قريبة لجاكيت بدلة رمادي مقلّم مع صدرية وكرافة حرير',
+  }),
+  'jacket-hanger': portrait('jacket-hanger', {
+    en: 'A black evening jacket on a hanger against a plain wall',
+    ar: 'جاكيت سهرة أسود على شماعة أمام حائط سادة',
+  }),
+  'tailor-jacket': portrait('tailor-jacket', {
+    en: 'A tailor holding a finished grey jacket on a hanger in the shop',
+    ar: 'خيّاط يحمل جاكيت رمادي مكتمل على شماعة داخل المحل',
+  }),
+  'turtleneck-white': portrait('turtleneck-white', {
+    en: 'A man wearing a white merino roll neck',
+    ar: 'رجل يرتدي سويتر ميرينو أبيض برقبة عالية',
+  }),
+  'trousers-folded': portrait('trousers-folded', {
+    en: 'Folded cotton trousers stacked on a shop shelf',
+    ar: 'بناطيل قطنية مطوية ومرتبة على رف في المحل',
+  }),
+  'pocket-square': portrait('pocket-square', {
+    en: 'Close crop of a tan jacket with a folded silk pocket square',
+    ar: 'لقطة قريبة لجاكيت بلون الجملي مع منديل جيب حرير مطوي',
+  }),
+  'waistcoat-check': portrait('waistcoat-check', {
+    en: 'A man in a checked waistcoat and matching trousers',
+    ar: 'رجل يرتدي صدرية مقلّمة وبنطالًا مطابقًا',
+  }),
 };
 
 const productPhotos: Record<string, PhotoName> = {
   'ashraf-two-piece-suit': 'suit-blue',
-  'cairo-charcoal-flannel-suit': 'suit-blue',
+  'cairo-charcoal-flannel-suit': 'suit-grey',
   'barathea-evening-suit': 'suit-tuxedo',
-  'chalk-stripe-boardroom-suit': 'atelier-fitting',
+  'chalk-stripe-boardroom-suit': 'suit-plaid-detail',
   'camel-cashmere-overcoat': 'overcoat-camel',
   'ivory-linen-shirt': 'knit-linen',
-  'olive-cotton-twill-chino': 'street-coat',
-  'midnight-silk-dinner-jacket': 'suit-tuxedo',
+  'olive-cotton-twill-chino': 'trousers-folded',
+  'midnight-silk-dinner-jacket': 'jacket-hanger',
   'made-to-measure-two-piece': 'hero-fitting',
-  'made-to-measure-three-piece': 'suit-tuxedo',
-  'occasion-waistcoat': 'atelier-fabric',
-  'merino-roll-neck': 'knit-linen',
+  'made-to-measure-three-piece': 'tailor-jacket',
+  'occasion-waistcoat': 'waistcoat-check',
+  'merino-roll-neck': 'turtleneck-white',
   'calf-leather-belt': 'accessories-shoes',
-  'silk-pocket-square': 'accessories-watch',
+  'silk-pocket-square': 'pocket-square',
 };
 
 const collectionPhotos: Record<string, PhotoName> = {

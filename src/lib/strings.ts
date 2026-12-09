@@ -14,6 +14,7 @@ const STRINGS: Record<string, Entry> = {
   'nav.account': { en: 'Account', ar: 'حسابي' },
   'nav.cart': { en: 'Cart', ar: 'السلة' },
   'nav.admin': { en: 'Admin', ar: 'الإدارة' },
+  'nav.menu': { en: 'Menu', ar: 'القائمة' },
   'home.hero.eyebrow': { en: 'Maison Prive · Winter 2026', ar: 'ميزون بريفيه · شتاء ٢٠٢٦' },
   'home.hero.title': { en: 'Style is not what you wear. It is how you arrive.', ar: 'الأناقة ليست ما ترتديه. الأناقة هي كيف تحضر.' },
   'home.hero.body': {
