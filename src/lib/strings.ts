@@ -96,6 +96,8 @@ const STRINGS: Record<string, Entry> = {
   'stage.4.body': { en: 'Two fittings: the first on the baste, the second on the finished shoulder.', ar: 'بروفتان: الأولى على التثبيت المؤقت، والثانية على الكتف النهائي.' },
   'stage.5.name': { en: 'Finishing', ar: 'التشطيب' },
   'stage.5.body': { en: 'Hand-finished buttonholes, pressed, and released only when it hangs clean.', ar: 'عراوي منجزة باليد، كي دقيق، ولا تُسلَّم إلا إذا استقامت استقامة كاملة.' },
+  'hero.3d.label': { en: 'The house cut, in 3D', ar: 'قَصّة البيت، ثلاثية الأبعاد' },
+  'hero.3d.hint': { en: 'Drag to turn', ar: 'اسحب للتدوير' },
   'cart.subtotal': { en: 'Subtotal', ar: 'الإجمالي الفرعي' },
   'cart.discount': { en: 'Prive discount', ar: 'خصم بريفيه' },
   'cart.shipping': { en: 'Delivery', ar: 'التوصيل' },

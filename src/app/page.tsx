@@ -2,7 +2,8 @@ import Link from 'next/link';
 import Photo from '@/components/Photo';
 import ProductCard from '@/components/ProductCard';
 import Reveal from '@/components/Reveal';
-import { collectionPhoto, photos } from '@/lib/imagery';
+import Garment3D from '@/components/Garment3D';
+import { collectionPhoto, photoSrc, photoSrcSet, photos } from '@/lib/imagery';
 import { listCollections, listProducts } from '@/lib/catalog';
 import { getLocale, pick, t } from '@/lib/i18n';
 
@@ -59,14 +60,15 @@ export default async function HomePage() {
           </div>
 
           <Reveal delay={140} className="relative">
-            <div className="zoom-frame relative aspect-[4/5] overflow-hidden border border-stone">
-              <Photo photo={hero} alt={hero.alt[locale]} sizes="(min-width: 768px) 42vw, 92vw" priority />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0b0a09]/85 via-transparent to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-5">
-                <p className="text-[9px] uppercase tracking-[0.4em] text-brass">Maison Prive</p>
-                <p className="mt-2 font-display text-2xl leading-tight text-ink">VH Uomo</p>
-                <p className="mt-1 text-[11px] text-ink/60">{t(locale, 'brand.tagline')}</p>
-              </div>
+            <div className="relative aspect-[4/5] overflow-hidden border border-stone bg-mist/30">
+              <Garment3D
+                posterSrc={photoSrc(hero)}
+                posterSrcSet={photoSrcSet(hero)}
+                alt={hero.alt[locale]}
+                className="absolute inset-0 h-full w-full"
+                label={t(locale, 'hero.3d.label')}
+                hint={t(locale, 'hero.3d.hint')}
+              />
             </div>
           </Reveal>
         </div>
