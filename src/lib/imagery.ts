@@ -105,7 +105,7 @@ export const photos: Record<PhotoName, Photo> = {
 
 const productPhotos: Record<string, PhotoName> = {
   'ashraf-two-piece-suit': 'suit-blue',
-  'cairo-charcoal-flannel-suit': 'atelier-workshop',
+  'cairo-charcoal-flannel-suit': 'suit-blue',
   'barathea-evening-suit': 'suit-tuxedo',
   'chalk-stripe-boardroom-suit': 'atelier-fitting',
   'camel-cashmere-overcoat': 'overcoat-camel',
@@ -113,7 +113,7 @@ const productPhotos: Record<string, PhotoName> = {
   'olive-cotton-twill-chino': 'street-coat',
   'midnight-silk-dinner-jacket': 'suit-tuxedo',
   'made-to-measure-two-piece': 'hero-fitting',
-  'made-to-measure-three-piece': 'atelier-workshop',
+  'made-to-measure-three-piece': 'suit-tuxedo',
   'occasion-waistcoat': 'atelier-fabric',
   'merino-roll-neck': 'knit-linen',
   'calf-leather-belt': 'accessories-shoes',
