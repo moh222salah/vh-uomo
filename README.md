@@ -129,3 +129,10 @@ Two gates are therefore **not** met yet: staging/production proof (no host) and 
 ## License
 
 Proprietary. Client work for VH Uomo / NDS Digital; all rights reserved. See `LICENSE`.
+
+## Changing the admin password
+
+Signed-in staff and owners can change their own password under `/admin/password`: the current password is
+required, the new one is scrypt-hashed, and every other session on the account is signed out. The seeded
+accounts in `src/lib/seed.ts` are only created when they do not exist, so a password you set is never
+overwritten by a later seed.
