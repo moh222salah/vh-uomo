@@ -10,10 +10,9 @@ import { useEffect, useRef, useState } from 'react';
  * hold the frame rate keeps the still photograph instead. Under
  * prefers-reduced-motion the garment is shown but does not move on its own.
  *
- * The object is geometry, not a photograph: a tailor's form wearing a two-piece
- * in wool, open at the front over a shirt and a silk tie, with lapels, brass
- * buttons and pocket flaps. It is turned with a drag (pointer events, so touch
- * and mouse both work).
+ * The object is geometry, not a photograph: a tailor's form carrying the house
+ * jacket, open at the front, in bone plaster with brass buttons, on a stone
+ * plinth. It is turned with a drag (pointer events, so touch and mouse work).
  */
 
 type Props = {
@@ -56,7 +55,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
       renderer.setPixelRatio(pixelRatio);
       renderer.setSize(width, height, false);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
+      renderer.toneMappingExposure = 1.02;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.domElement.style.width = '100%';
       renderer.domElement.style.height = '100%';
@@ -70,25 +69,25 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
       camera.lookAt(0, 0.8, 0);
 
       // A small studio, painted in-page: dark walls, one bright window and a warm
-      // bounce. This is what gives the wool its sheen and the brass its glint.
+      // bounce, which is what gives the plaster its shape and the brass its glint.
       const envCanvas = document.createElement('canvas');
       envCanvas.width = 128;
       envCanvas.height = 64;
       const ctx = envCanvas.getContext('2d');
       if (ctx) {
         const grad = ctx.createLinearGradient(0, 0, 0, 64);
-        grad.addColorStop(0, '#41464f');
-        grad.addColorStop(0.5, '#16181c');
-        grad.addColorStop(1, '#07070a');
+        grad.addColorStop(0, '#4a5058');
+        grad.addColorStop(0.5, '#1a1c20');
+        grad.addColorStop(1, '#08080a');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 128, 64);
-        const windowLight = ctx.createRadialGradient(40, 16, 1, 40, 16, 24);
-        windowLight.addColorStop(0, 'rgba(255,248,238,1)');
-        windowLight.addColorStop(1, 'rgba(255,248,238,0)');
+        const windowLight = ctx.createRadialGradient(38, 16, 1, 38, 16, 26);
+        windowLight.addColorStop(0, 'rgba(255,250,242,1)');
+        windowLight.addColorStop(1, 'rgba(255,250,242,0)');
         ctx.fillStyle = windowLight;
         ctx.fillRect(0, 0, 128, 64);
-        const warm = ctx.createRadialGradient(104, 40, 1, 104, 40, 20);
-        warm.addColorStop(0, 'rgba(192,113,58,0.7)');
+        const warm = ctx.createRadialGradient(106, 42, 1, 106, 42, 22);
+        warm.addColorStop(0, 'rgba(192,113,58,0.8)');
         warm.addColorStop(1, 'rgba(192,113,58,0)');
         ctx.fillStyle = warm;
         ctx.fillRect(0, 0, 128, 64);
@@ -98,58 +97,48 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
       envTexture.colorSpace = THREE.SRGBColorSpace;
       scene.environment = envTexture;
 
-      const key = new THREE.DirectionalLight(0xfff3e4, 3.6);
-      key.position.set(2.0, 3.1, 2.6);
-      const fill = new THREE.DirectionalLight(0xa6b8d2, 1.6);
-      fill.position.set(-2.6, 1.0, 1.8);
-      const rim = new THREE.DirectionalLight(0xd08a4a, 2.4);
-      rim.position.set(-1.8, 1.9, -2.3);
-      const top = new THREE.DirectionalLight(0xffffff, 0.5);
+      const key = new THREE.DirectionalLight(0xfff5e8, 2.9);
+      key.position.set(1.9, 3.0, 2.7);
+      const fill = new THREE.DirectionalLight(0xa8bcd6, 1.1);
+      fill.position.set(-2.6, 1.0, 1.9);
+      const rim = new THREE.DirectionalLight(0xd08a4a, 2.6);
+      rim.position.set(-1.9, 1.8, -2.2);
+      const top = new THREE.DirectionalLight(0xffffff, 0.45);
       top.position.set(0, 4, 0.7);
-      const ambient = new THREE.HemisphereLight(0x3d434c, 0x090908, 0.95);
+      const ambient = new THREE.HemisphereLight(0x3d434c, 0x090908, 0.8);
       scene.add(key, fill, rim, top, ambient);
 
       const garment = new THREE.Group();
       scene.add(garment);
 
-      const wool = new THREE.MeshPhysicalMaterial({
-        color: 0x24282f,
-        roughness: 0.56,
+      // Bone plaster for the body of the cut, a shade deeper at the edges, so the
+      // garment reads as a sculpted form rather than a costume.
+      const plaster = new THREE.MeshPhysicalMaterial({
+        color: 0xd9cfbe,
+        roughness: 0.6,
         metalness: 0,
-        sheen: 1,
-        sheenRoughness: 0.42,
-        sheenColor: new THREE.Color(0x8d99ad),
-        clearcoat: 0.2,
-        clearcoatRoughness: 0.6,
-        envMapIntensity: 1.2,
+        sheen: 0.7,
+        sheenRoughness: 0.5,
+        sheenColor: new THREE.Color(0xfff6ea),
+        clearcoat: 0.1,
+        clearcoatRoughness: 0.7,
+        envMapIntensity: 1.05,
         side: THREE.DoubleSide,
       });
-      const woolEdge = new THREE.MeshPhysicalMaterial({
-        color: 0x2c313a,
-        roughness: 0.48,
+      const plasterEdge = new THREE.MeshPhysicalMaterial({
+        color: 0xc4b8a4,
+        roughness: 0.55,
         metalness: 0,
-        sheen: 1,
-        sheenRoughness: 0.38,
-        sheenColor: new THREE.Color(0x9aa7bc),
-        clearcoat: 0.22,
-        clearcoatRoughness: 0.55,
-        envMapIntensity: 1.3,
+        sheen: 0.7,
+        sheenRoughness: 0.45,
+        sheenColor: new THREE.Color(0xfff6ea),
+        clearcoat: 0.12,
+        clearcoatRoughness: 0.65,
+        envMapIntensity: 1.15,
         side: THREE.DoubleSide,
-      });
-      const shirtMat = new THREE.MeshStandardMaterial({ color: 0xe9e2d4, roughness: 0.92, metalness: 0, side: THREE.DoubleSide });
-      const silk = new THREE.MeshPhysicalMaterial({
-        color: 0x6b2a26,
-        roughness: 0.3,
-        sheen: 1,
-        sheenRoughness: 0.25,
-        sheenColor: new THREE.Color(0xa65a4c),
-        clearcoat: 0.35,
-        clearcoatRoughness: 0.4,
-        envMapIntensity: 1.35,
       });
       const brass = new THREE.MeshStandardMaterial({ color: 0xb07a3f, roughness: 0.26, metalness: 1, envMapIntensity: 1.5 });
-      const stone = new THREE.MeshStandardMaterial({ color: 0x1c1a18, roughness: 0.9, metalness: 0.06 });
-      const formMat = new THREE.MeshStandardMaterial({ color: 0x1f1c19, roughness: 0.85, metalness: 0 });
+      const stone = new THREE.MeshStandardMaterial({ color: 0x161412, roughness: 0.9, metalness: 0.08 });
 
       // ---- the body: a turned profile, wider than it is deep, open in a V
       const PROFILE: [number, number][] = [
@@ -167,8 +156,8 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         [1.46, 0.102],
       ];
       const TOP = 1.46;
-      const V_BOTTOM = 0.78;
-      const V_MAX = 0.44;
+      const V_BOTTOM = 0.86;
+      const V_MAX = 0.5;
       const rAt = (y: number) => {
         const first = PROFILE[0] ?? [0.02, 0.29];
         if (y <= first[0]) return first[1];
@@ -183,8 +172,8 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         return (PROFILE[PROFILE.length - 1] ?? first)[1];
       };
       const openingAt = (y: number) =>
-        y <= V_BOTTOM ? 0 : Math.min(V_MAX, V_MAX * Math.pow((y - V_BOTTOM) / (TOP - V_BOTTOM), 0.8));
-      const shoulderWidth = (y: number) => 1 + 0.16 * Math.exp(-Math.pow((y - 1.29) / 0.075, 2));
+        y <= V_BOTTOM ? 0 : Math.min(V_MAX, V_MAX * Math.pow((y - V_BOTTOM) / (TOP - V_BOTTOM), 0.75));
+      const shoulderWidth = (y: number) => 1 + 0.17 * Math.exp(-Math.pow((y - 1.29) / 0.08, 2));
 
       const shell = (o: { scale: number; y0: number; y1: number; th0: number; th1: number; open: boolean; rows: number; cols: number }) => {
         const positions: number[] = [];
@@ -218,121 +207,46 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         return g;
       };
 
-      const body = new THREE.Mesh(shell({ scale: 1, y0: 0.02, y1: TOP, th0: -Math.PI, th1: Math.PI, open: true, rows: 72, cols: 84 }), wool);
+      const body = new THREE.Mesh(shell({ scale: 1, y0: 0.02, y1: TOP, th0: -Math.PI, th1: Math.PI, open: true, rows: 72, cols: 84 }), plaster);
       garment.add(body);
 
-      const shirtBody = new THREE.Mesh(shell({ scale: 0.93, y0: 0.5, y1: TOP, th0: -0.95, th1: 0.95, open: false, rows: 40, cols: 40 }), shirtMat);
-      garment.add(shirtBody);
-
-      // ---- collar band around the neck, shirt collar inside it, form neck above
-      const collarBand = new THREE.Mesh(new THREE.CylinderGeometry(0.107, 0.113, 0.085, 44, 1, true), woolEdge);
+      // ---- collar band and a short form neck, closing the top of the cut
+      const collarBand = new THREE.Mesh(new THREE.CylinderGeometry(0.107, 0.114, 0.09, 44, 1, true), plasterEdge);
       collarBand.position.y = 1.475;
       garment.add(collarBand);
-      const shirtCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.093, 0.099, 0.08, 36, 1, true), shirtMat);
-      shirtCollar.position.y = 1.5;
-      garment.add(shirtCollar);
-      const neck = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.02, 8, 24), formMat);
-      neck.position.y = 1.56;
+      const neck = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.06, 10, 28), plaster);
+      neck.position.y = 1.55;
       garment.add(neck);
-
-      // ---- silk tie, laid down the shirt following the chest
-      const tieShape = new THREE.Shape();
-      const tiePts: [number, number][] = [
-        [0.0, 0.0],
-        [0.038, -0.005],
-        [0.031, -0.058],
-        [0.052, -0.1],
-        [0.044, -0.37],
-        [0.0, -0.47],
-        [-0.044, -0.37],
-        [-0.052, -0.1],
-        [-0.031, -0.058],
-        [-0.038, -0.005],
-      ];
-      const tieStart = tiePts[0] ?? [0, 0];
-      tieShape.moveTo(tieStart[0], tieStart[1]);
-      for (const [x, y] of tiePts.slice(1)) tieShape.lineTo(x, y);
-      tieShape.closePath();
-      const tie = new THREE.Mesh(
-        new THREE.ExtrudeGeometry(tieShape, { depth: 0.014, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 2 }),
-        silk,
-      );
-      tie.position.set(0, 1.43, 0.07);
-      tie.rotation.x = -0.27;
-      garment.add(tie);
-
-      // ---- lapels along the edge of the V, tilted to lie on the chest
-      const lapelShape = (sign: number) => {
-        const s = new THREE.Shape();
-        const pts: [number, number][] = [
-          [0.02, 0.02],
-          [-0.115, 0.005],
-          [-0.07, -0.14],
-          [-0.1, -0.165],
-          [-0.03, -0.42],
-          [0.012, -0.36],
-        ];
-        const start = pts[0] ?? [0, 0];
-        s.moveTo(sign * start[0], start[1]);
-        for (const [x, y] of pts.slice(1)) s.lineTo(sign * x, y);
-        s.closePath();
-        return s;
-      };
-      for (const side of [-1, 1]) {
-        const lapel = new THREE.Mesh(
-          new THREE.ExtrudeGeometry(lapelShape(side), {
-            depth: 0.02,
-            bevelEnabled: true,
-            bevelSize: 0.005,
-            bevelThickness: 0.005,
-            bevelSegments: 2,
-          }),
-          woolEdge,
-        );
-        lapel.position.set(side * 0.046, 1.4, 0.09);
-        lapel.rotation.set(-0.3, -side * 0.06, 0);
-        garment.add(lapel);
-      }
 
       // ---- sleeves, tucked into the shoulder and hanging with a cuff
       for (const side of [-1, 1]) {
         const arm = new THREE.Group();
         arm.position.set(side * 0.288, 1.31, 0);
         arm.rotation.z = side * 0.05;
-        const head = new THREE.Mesh(new THREE.SphereGeometry(1, 26, 18), wool);
-        head.scale.set(0.1, 0.085, 0.105);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(1, 26, 18), plaster);
+        head.scale.set(0.1, 0.088, 0.106);
         head.position.y = -0.02;
         arm.add(head);
-        const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.099, 0.078, 0.74, 30, 1, true), wool);
+        const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.099, 0.078, 0.74, 30, 1, true), plaster);
         sleeve.position.y = -0.36;
         arm.add(sleeve);
-        const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.05, 30, 1, true), woolEdge);
+        const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.081, 0.081, 0.05, 30, 1, true), plasterEdge);
         cuff.position.y = -0.71;
         arm.add(cuff);
         garment.add(arm);
       }
 
-      // ---- brass buttons on the front edge, pockets, breast welt
+      // ---- two brass buttons at the button stance
       for (const y of [0.6, 0.48]) {
         const button = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.01, 20), brass);
         button.rotation.x = Math.PI / 2;
         button.position.set(0, y, 0.172);
         garment.add(button);
       }
-      for (const side of [-1, 1]) {
-        const flap = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.028, 0.014), woolEdge);
-        flap.position.set(side * 0.15, 0.42, 0.15);
-        flap.rotation.y = side * 0.3;
-        garment.add(flap);
-      }
-      const welt = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.018, 0.012), woolEdge);
-      welt.position.set(0.134, 1.0, 0.176);
-      welt.rotation.y = 0.28;
-      garment.add(welt);
 
-      // ---- plinth, a fine brass edge, and a soft contact shadow
-      const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.48, 0.08, 56), stone);
-      plinth.position.y = -0.04;
+      // ---- plinth and a soft contact shadow
+      const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.09, 56), stone);
+      plinth.position.y = -0.045;
       garment.add(plinth);
 
       const shadowCanvas = document.createElement('canvas');
@@ -349,11 +263,11 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
       }
       const shadowTexture = new THREE.CanvasTexture(shadowCanvas);
       const contact = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.6, 1.6),
+        new THREE.PlaneGeometry(1.5, 1.5),
         new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false }),
       );
       contact.rotation.x = -Math.PI / 2;
-      contact.position.y = -0.082;
+      contact.position.y = -0.09;
       garment.add(contact);
 
       // ---- turning: drag to take hold of it, a slow sway otherwise
@@ -416,7 +330,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
           velocity *= 0.93;
         }
         phase += delta * 0.00016;
-        const sway = reduced ? 0 : Math.sin(phase) * 0.26;
+        const sway = reduced ? 0 : Math.sin(phase) * 0.24;
         currentY += (userY + sway - currentY) * 0.08;
         garment.rotation.y = currentY;
 
@@ -470,9 +384,9 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         canvas.removeEventListener('pointerup', onUp);
         canvas.removeEventListener('pointercancel', onUp);
         scene.traverse((object) => {
-          const mesh = object as { geometry?: { dispose: () => void }; material?: { dispose: () => void } };
+          const mesh = object as { geometry?: { dispose: () => void }; material?: { dispose?: () => void } };
           mesh.geometry?.dispose();
-          mesh.material?.dispose();
+          mesh.material?.dispose?.();
         });
         shadowTexture.dispose();
         envTexture.dispose();
