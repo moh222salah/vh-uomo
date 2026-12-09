@@ -230,7 +230,8 @@ export async function ensureSeed(): Promise<void> {
 
     const ownerEmail = (process.env.SEED_OWNER_EMAIL ?? 'owner@vhuomo.example').toLowerCase();
     const ownerPassword = process.env.SEED_OWNER_PASSWORD ?? 'ChangeMe!2026';
-    await run('INSERT INTO users (email, password_hash, name, phone, role, membership_tier, membership_since) VALUES (?, ?, ?, ?, ?, ?, datetime(\'now\'))', [
+    // The seeded password is written only when the account is created here; an existing account is never touched.
+    await run('INSERT INTO users (email, password_hash, name, phone, role, membership_tier, membership_since) VALUES (?, ?, ?, ?, ?, ?, datetime(\'now\')) ON CONFLICT (email) DO NOTHING', [
       ownerEmail, await hashPassword(ownerPassword), 'Maison Owner', '+201000000000', 'owner', 'noir',
     ]);
     await run('INSERT INTO users (email, password_hash, name, phone, role, membership_tier, membership_since) VALUES (?, ?, ?, ?, ?, ?, datetime(\'now\'))', [

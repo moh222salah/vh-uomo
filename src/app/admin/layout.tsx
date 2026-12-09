@@ -11,6 +11,7 @@ const NAV = [
   { href: '/admin/orders', key: 'admin.orders' },
   { href: '/admin/appointments', key: 'admin.appointments' },
   { href: '/admin/audit', key: 'admin.audit' },
+  { href: '/admin/password', key: 'admin.password' },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

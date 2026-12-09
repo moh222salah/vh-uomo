@@ -13,7 +13,7 @@ import {
   requireStaff, SESSION_COOKIE, sessionCookieOptions, verifyPassword,
 } from '@/lib/auth';
 import { LOCALE_COOKIE } from '@/lib/i18n';
-import { normalizePhone, validateCheckout, validateRegistration } from '@/lib/validation';
+import { normalizePhone, passwordProblem, validateCheckout, validateRegistration } from '@/lib/validation';
 import { rateLimit } from '@/lib/ratelimit';
 import { queryOne, run, audit } from '@/lib/db';
 import type { OrderStatus } from '@/lib/types';
@@ -97,6 +97,33 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
   const store = await cookies();
   store.set(SESSION_COOKIE, token, await sessionCookieOptions());
   redirect(next.startsWith('/') ? next : '/account');
+}
+
+export async function changePasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const user = await getCurrentUser();
+  if (!user) redirect('/login?next=%2Fadmin%2Fpassword');
+
+  const current = String(formData.get('current_password') ?? '');
+  const next = String(formData.get('new_password') ?? '');
+  const confirm = String(formData.get('confirm_password') ?? '');
+
+  const record = await findUserByEmail(user.email);
+  if (!record || !await verifyPassword(current, record.password_hash)) {
+    return { errors: { current_password: 'That is not the current password.' }, message: 'Password not changed.' };
+  }
+  const problem = passwordProblem(next);
+  if (problem) return { errors: { new_password: problem }, message: 'Password not changed.' };
+  if (next !== confirm) return { errors: { confirm_password: 'The two new passwords do not match.' }, message: 'Password not changed.' };
+  if (next === current) return { errors: { new_password: 'Choose a password you have not used here.' }, message: 'Password not changed.' };
+
+  await run('UPDATE users SET password_hash = ? WHERE id = ?', [await hashPassword(next), user.id]);
+  // Every other session on this account is dropped; the person changing it stays signed in on a fresh token.
+  await run('DELETE FROM sessions WHERE user_id = ?', [user.id]);
+  const token = await createSession(user.id);
+  const store = await cookies();
+  store.set(SESSION_COOKIE, token, await sessionCookieOptions());
+  await audit(user.email, 'user.password', 'user', user.id, 'changed from the console');
+  return { errors: {}, message: 'Password changed. Other devices were signed out.', ok: true };
 }
 
 export async function registerAction(_prev: FormState, formData: FormData): Promise<FormState> {

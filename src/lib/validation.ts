@@ -93,3 +93,12 @@ export function validateRegistration(form: FormData): { ok: true; value: { name:
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return { ok: true, value: { name, email, password, phone } };
 }
+
+/** At least 10 characters with a letter and a number, and not the seeded demo value. */
+export function passwordProblem(password: string): string | null {
+  if (password.length < 10) return 'Use at least 10 characters.';
+  if (password.length > 200) return 'Keep it under 200 characters.';
+  if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return 'Include at least one letter and one number.';
+  if (/^(changeme|password|vhuomo|atelier)/i.test(password)) return 'That password is too easy to guess.';
+  return null;
+}

@@ -101,6 +101,7 @@ const STRINGS: Record<string, Entry> = {
   'admin.appointments': { en: 'Appointments', ar: 'المواعيد' },
   'admin.audit': { en: 'Audit log', ar: 'سجل التدقيق' },
   'admin.export': { en: 'Export orders CSV', ar: 'تصدير الطلبات CSV' },
+  'admin.password': { en: 'Password', ar: 'كلمة المرور' },
   'common.save': { en: 'Save', ar: 'حفظ' },
   'common.cancel': { en: 'Cancel', ar: 'إلغاء' },
   'common.name': { en: 'Full name', ar: 'الاسم بالكامل' },
