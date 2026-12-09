@@ -8,7 +8,7 @@ import { getLocale, pick, t } from '@/lib/i18n';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const detail = getProduct(slug);
+  const detail = await getProduct(slug);
   if (!detail) return { title: 'Piece' };
   return {
     title: detail.product.name_en,
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const detail = getProduct(slug);
+  const detail = await getProduct(slug);
   if (!detail) notFound();
   const locale = await getLocale();
   const { product, variants, fabric, collection } = detail;

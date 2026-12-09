@@ -32,13 +32,13 @@ function orderNumber(): string {
 }
 
 /** Creates the order, decrements stock and empties the cart in one transaction. */
-export function placeOrder(token: string, customer: CheckoutInput, user: User | null): PlacedOrder {
-  return transaction(() => {
-    const lines = query<CartRow>(
-      `SELECT ci.variant_id AS variantId, ci.qty AS qty, v.stock AS stock,
-              p.price_cents AS unitPriceCents, p.made_to_measure AS madeToMeasure,
-              p.slug AS productSlug, p.name_en AS nameEn, p.name_ar AS nameAr,
-              v.size AS size, v.color_en AS colorEn, v.color_ar AS colorAr
+export async function placeOrder(token: string, customer: CheckoutInput, user: User | null): Promise<PlacedOrder> {
+  return await transaction(async () => {
+    const lines = await query<CartRow>(
+      `SELECT ci.variant_id AS "variantId", ci.qty AS qty, v.stock AS stock,
+              p.price_cents AS "unitPriceCents", p.made_to_measure AS "madeToMeasure",
+              p.slug AS "productSlug", p.name_en AS "nameEn", p.name_ar AS "nameAr",
+              v.size AS size, v.color_en AS "colorEn", v.color_ar AS "colorAr"
          FROM cart_items ci
          JOIN variants v ON v.id = ci.variant_id
          JOIN products p ON p.id = v.product_id
@@ -68,16 +68,16 @@ export function placeOrder(token: string, customer: CheckoutInput, user: User | 
 
     let number = orderNumber();
     for (let attempt = 0; attempt < 5; attempt += 1) {
-      const clash = queryOne<{ id: number }>('SELECT id FROM orders WHERE order_number = ?', [number]);
+      const clash = await queryOne<{ id: number }>('SELECT id FROM orders WHERE order_number = ?', [number]);
       if (!clash) break;
       number = orderNumber();
     }
 
-    const inserted = run(
+    const inserted = await run(
       `INSERT INTO orders (order_number, user_id, email, name, phone, line1, line2, city, governorate, notes,
                            payment_method, shipping_method, subtotal_cents, discount_cents, shipping_cents,
                            cod_fee_cents, total_cents, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending') RETURNING id`,
       [
         number, user?.id ?? null, customer.email, customer.name, customer.phone, customer.line1,
         customer.line2 || null, customer.city, customer.governorate, customer.notes || null,
@@ -88,7 +88,7 @@ export function placeOrder(token: string, customer: CheckoutInput, user: User | 
     const orderId = inserted.lastInsertRowid;
 
     for (const line of lines) {
-      run(
+      await run(
         `INSERT INTO order_items (order_id, variant_id, product_slug, name_en, name_ar, size, color_en, color_ar,
                                   unit_price_cents, qty, line_total_cents)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -97,28 +97,28 @@ export function placeOrder(token: string, customer: CheckoutInput, user: User | 
           line.colorEn, line.colorAr, line.unitPriceCents, line.qty, line.unitPriceCents * line.qty,
         ],
       );
-      run('UPDATE variants SET stock = stock - ? WHERE id = ?', [line.qty, line.variantId]);
+      await run('UPDATE variants SET stock = stock - ? WHERE id = ?', [line.qty, line.variantId]);
     }
 
-    run('DELETE FROM cart_items WHERE cart_token = ?', [token]);
-    audit(customer.email, 'order.created', 'order', number, `${lines.length} lines, total ${totals.totalCents}`);
+    await run('DELETE FROM cart_items WHERE cart_token = ?', [token]);
+    await audit(customer.email, 'order.created', 'order', number, `${lines.length} lines, total ${totals.totalCents}`);
     return { orderNumber: number, totals };
   });
 }
 
-export function getOrder(orderNumber: string): { order: Order; items: Array<Record<string, unknown>> } | null {
-  const order = queryOne<Order>('SELECT * FROM orders WHERE order_number = ?', [orderNumber]);
+export async function getOrder(orderNumber: string): Promise<{ order: Order; items: Array<Record<string, unknown>> } | null> {
+  const order = await queryOne<Order>('SELECT * FROM orders WHERE order_number = ?', [orderNumber]);
   if (!order) return null;
-  const items = query<Record<string, unknown>>('SELECT * FROM order_items WHERE order_id = ? ORDER BY id', [order.id]);
+  const items = await query<Record<string, unknown>>('SELECT * FROM order_items WHERE order_id = ? ORDER BY id', [order.id]);
   return { order, items };
 }
 
-export function listOrdersForUser(userId: number, email: string): Order[] {
-  return query<Order>('SELECT * FROM orders WHERE user_id = ? OR email = ? ORDER BY id DESC', [userId, email.toLowerCase()]);
+export async function listOrdersForUser(userId: number, email: string): Promise<Order[]> {
+  return await query<Order>('SELECT * FROM orders WHERE user_id = ? OR email = ? ORDER BY id DESC', [userId, email.toLowerCase()]);
 }
 
-export function listOrders(limit = 100): Order[] {
-  return query<Order>(`SELECT * FROM orders ORDER BY id DESC LIMIT ${Math.max(1, Math.min(500, limit))}`);
+export async function listOrders(limit = 100): Promise<Order[]> {
+  return await query<Order>(`SELECT * FROM orders ORDER BY id DESC LIMIT ${Math.max(1, Math.min(500, limit))}`);
 }
 
 const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
@@ -130,35 +130,35 @@ const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   cancelled: [],
 };
 
-export function nextStatuses(status: OrderStatus): OrderStatus[] {
+export async function nextStatuses(status: OrderStatus): Promise<OrderStatus[]> {
   return TRANSITIONS[status] ?? [];
 }
 
-export function updateOrderStatus(actorEmail: string, orderNumber: string, status: OrderStatus): void {
-  const order = queryOne<Order>('SELECT * FROM orders WHERE order_number = ?', [orderNumber]);
+export async function updateOrderStatus(actorEmail: string, orderNumber: string, status: OrderStatus): Promise<void> {
+  const order = await queryOne<Order>('SELECT * FROM orders WHERE order_number = ?', [orderNumber]);
   if (!order) throw new OrderError('Order not found.');
-  if (!nextStatuses(order.status).includes(status)) {
+  if (!(await nextStatuses(order.status)).includes(status)) {
     throw new OrderError(`An order cannot move from ${order.status} to ${status}.`);
   }
-  transaction(() => {
-    run('UPDATE orders SET status = ? WHERE id = ?', [status, order.id]);
+  await transaction(async () => {
+    await run('UPDATE orders SET status = ? WHERE id = ?', [status, order.id]);
     if (status === 'cancelled') {
-      const items = query<{ variant_id: number; qty: number }>('SELECT variant_id, qty FROM order_items WHERE order_id = ?', [order.id]);
+      const items = await query<{ variant_id: number; qty: number }>('SELECT variant_id, qty FROM order_items WHERE order_id = ?', [order.id]);
       for (const item of items) {
-        run('UPDATE variants SET stock = stock + ? WHERE id = ?', [item.qty, item.variant_id]);
+        await run('UPDATE variants SET stock = stock + ? WHERE id = ?', [item.qty, item.variant_id]);
       }
     }
-    audit(actorEmail, 'order.status', 'order', orderNumber, `${order.status} -> ${status}`);
+    await audit(actorEmail, 'order.status', 'order', orderNumber, `${order.status} -> ${status}`);
   });
 }
 
-export function ordersSummary(): { pending: number; confirmed: number; shipped: number; delivered: number; revenueCents: number } {
-  const row = queryOne<{ pending: number; confirmed: number; shipped: number; delivered: number; revenueCents: number }>(
+export async function ordersSummary(): Promise<{ pending: number; confirmed: number; shipped: number; delivered: number; revenueCents: number }> {
+  const row = await queryOne<{ pending: number; confirmed: number; shipped: number; delivered: number; revenueCents: number }>(
     `SELECT SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending,
             SUM(CASE WHEN status IN ('confirmed', 'in_atelier') THEN 1 ELSE 0 END) AS confirmed,
             SUM(CASE WHEN status = 'shipped' THEN 1 ELSE 0 END) AS shipped,
             SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) AS delivered,
-            COALESCE(SUM(CASE WHEN status IN ('confirmed', 'in_atelier', 'shipped', 'delivered') THEN total_cents ELSE 0 END), 0) AS revenueCents
+            COALESCE(SUM(CASE WHEN status IN ('confirmed', 'in_atelier', 'shipped', 'delivered') THEN total_cents ELSE 0 END), 0) AS "revenueCents"
        FROM orders`,
   );
   return {
@@ -170,8 +170,8 @@ export function ordersSummary(): { pending: number; confirmed: number; shipped: 
   };
 }
 
-export function ordersCsv(): string {
-  const rows = query<Order>('SELECT * FROM orders ORDER BY id DESC');
+export async function ordersCsv(): Promise<string> {
+  const rows = await query<Order>('SELECT * FROM orders ORDER BY id DESC');
   const header = [
     'order_number', 'created_at', 'status', 'name', 'email', 'phone', 'governorate', 'city',
     'payment_method', 'subtotal_egp', 'discount_egp', 'shipping_egp', 'total_egp',

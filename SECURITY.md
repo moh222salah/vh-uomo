@@ -30,7 +30,7 @@
 1. Change the seeded accounts, or delete them and create real ones.
 2. Set `SESSION_SECRET`, `SEED_DEMO=false`, and a database path on persistent storage.
 3. Put the app behind HTTPS only; HSTS is already sent.
-4. Add backups for the SQLite file (or move to PostgreSQL with point-in-time recovery).
+4. Enable point-in-time recovery and backups on the Postgres instance (Neon keeps a restore window).
 5. Replace the in-process rate limiter with Redis if more than one instance runs.
 
 ## Reporting

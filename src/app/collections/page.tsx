@@ -8,8 +8,8 @@ export const metadata: Metadata = { title: 'Collections' };
 
 export default async function CollectionsPage() {
   const locale = await getLocale();
-  const collections = listCollections();
-  const products = listProducts({ limit: 60 });
+  const collections = await listCollections();
+  const products = await listProducts({ limit: 60 });
 
   return (
     <div className="shell py-14">

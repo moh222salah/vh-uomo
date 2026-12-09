@@ -1,8 +1,19 @@
-import { rm } from 'node:fs/promises';
-import { join } from 'node:path';
+// Drops every table so the next request reapplies the schema and reseeds.
+import { Client } from 'pg';
 
-const path = process.env.DATABASE_PATH ?? join(process.cwd(), 'data', 'vh.db');
-for (const suffix of ['', '-wal', '-shm']) {
-  await rm(`${path}${suffix}`, { force: true });
+const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
+if (!url) {
+  console.error('DATABASE_URL is not set.');
+  process.exit(1);
 }
-console.log(`Removed ${path}. The next request reseeds the demo catalogue.`);
+
+const client = new Client({ connectionString: url, ssl: /localhost|127\.0\.0\.1/.test(url) ? undefined : { rejectUnauthorized: false } });
+await client.connect();
+const { rows } = await client.query(
+  "SELECT tablename FROM pg_tables WHERE schemaname = 'public'",
+);
+for (const { tablename } of rows) {
+  await client.query(`DROP TABLE IF EXISTS "${tablename}" CASCADE`);
+}
+await client.end();
+console.log(`Dropped ${rows.length} tables. The next request reapplies the schema and reseeds.`);

@@ -13,7 +13,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
   const { error } = await searchParams;
   const locale = await getLocale();
   const token = await readCartToken();
-  const lines = readCart(token);
+  const lines = await readCart(token);
   const user = await getCurrentUser();
   const totals = computeTotals({
     lines: lines.map((line) => ({

@@ -9,13 +9,13 @@ const SESSION_DAYS = 30;
 const KEY_LENGTH = 64;
 
 /** scrypt hash, stored as scrypt$<salt>$<hash>. */
-export function hashPassword(password: string): string {
+export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16).toString('hex');
   const hash = scryptSync(password, salt, KEY_LENGTH).toString('hex');
   return `scrypt$${salt}$${hash}`;
 }
 
-export function verifyPassword(password: string, stored: string): boolean {
+export async function verifyPassword(password: string, stored: string): Promise<boolean> {
   const [scheme, salt, hash] = stored.split('$');
   if (scheme !== 'scrypt' || !salt || !hash) return false;
   const candidate = scryptSync(password, salt, KEY_LENGTH);
@@ -29,14 +29,14 @@ function hashToken(token: string): string {
 }
 
 /** Creates a session row and returns the raw token for the cookie. */
-export function createSession(userId: number): string {
+export async function createSession(userId: number): Promise<string> {
   const token = randomBytes(32).toString('hex');
   const expires = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000).toISOString();
-  run('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)', [hashToken(token), userId, expires]);
+  await run('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)', [hashToken(token), userId, expires]);
   return token;
 }
 
-export function sessionCookieOptions(): { httpOnly: true; sameSite: 'lax'; path: '/'; secure: boolean; maxAge: number } {
+export async function sessionCookieOptions(): Promise<{ httpOnly: true; sameSite: 'lax'; path: '/'; secure: boolean; maxAge: number }> {
   return {
     httpOnly: true,
     sameSite: 'lax',
@@ -50,7 +50,7 @@ export async function getCurrentUser(): Promise<User | null> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;
-  const row = queryOne<User>(
+  const row = await queryOne<User>(
     `SELECT u.id, u.email, u.name, u.phone, u.role, u.membership_tier, u.membership_since
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = ? AND s.expires_at > datetime('now')`,
@@ -72,22 +72,22 @@ export async function requireStaff(next = '/admin'): Promise<User> {
   return user;
 }
 
-export function destroySessionToken(token: string): void {
-  run('DELETE FROM sessions WHERE token_hash = ?', [hashToken(token)]);
+export async function destroySessionToken(token: string): Promise<void> {
+  await run('DELETE FROM sessions WHERE token_hash = ?', [hashToken(token)]);
 }
 
-export function purgeExpiredSessions(): void {
-  run("DELETE FROM sessions WHERE expires_at <= datetime('now')");
+export async function purgeExpiredSessions(): Promise<void> {
+  await run("DELETE FROM sessions WHERE expires_at <= datetime('now')");
 }
 
-export function findUserByEmail(email: string): (User & { password_hash: string }) | null {
-  return queryOne<User & { password_hash: string }>(
+export async function findUserByEmail(email: string): Promise<(User & { password_hash: string }) | null> {
+  return await queryOne<User & { password_hash: string }>(
     `SELECT id, email, name, phone, role, membership_tier, membership_since, password_hash
        FROM users WHERE email = ?`,
     [email.toLowerCase()],
   );
 }
 
-export function listUsers(): User[] {
-  return query<User>('SELECT id, email, name, phone, role, membership_tier, membership_since FROM users ORDER BY id');
+export async function listUsers(): Promise<User[]> {
+  return await query<User>('SELECT id, email, name, phone, role, membership_tier, membership_since FROM users ORDER BY id');
 }

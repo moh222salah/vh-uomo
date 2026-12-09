@@ -1,11 +1,16 @@
 import { adminUpdateOrderStatusAction } from '@/app/actions';
 import { listOrders, nextStatuses } from '@/lib/orders';
+import type { OrderStatus } from '@/lib/types';
 import { formatMoney } from '@/lib/money';
 import { getLocale, t } from '@/lib/i18n';
 
 export default async function AdminOrdersPage() {
   const locale = await getLocale();
-  const orders = listOrders(200);
+  const orders = await listOrders(200);
+  const statusOptions: Record<number, OrderStatus[]> = {};
+  for (const order of orders) {
+    statusOptions[order.id] = await nextStatuses(order.status);
+  }
 
   return (
     <div>
@@ -47,7 +52,7 @@ export default async function AdminOrdersPage() {
                 <td className="py-3 text-brass">{order.status}</td>
                 <td className="py-3">
                   <div className="flex flex-wrap gap-2">
-                    {nextStatuses(order.status).map((status) => (
+                    {(statusOptions[order.id] ?? []).map((status) => (
                       <form key={status} action={adminUpdateOrderStatusAction}>
                         <input type="hidden" name="orderNumber" value={order.order_number} />
                         <input type="hidden" name="status" value={status} />

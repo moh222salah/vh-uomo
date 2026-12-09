@@ -12,7 +12,7 @@ This is a running application with a real database, not a mock-up.
 
 | Area | Status |
 | --- | --- |
-| Catalogue with collections, fabrics, sizes, colours, per-variant stock | Working, SQLite-backed |
+| Catalogue with collections, fabrics, sizes, colours, per-variant stock | Working, Postgres-backed |
 | Cart, quantity rules, stock validation, server-side pricing | Working |
 | Checkout: address, governorate delivery bands, VAT, COD fee, Prive discount | Working |
 | Order creation in one transaction with stock decrement, order number, audit entry | Working |
@@ -43,7 +43,7 @@ Demo accounts are created by the seed and must be changed before any deployment:
 
 ## Quick start
 
-Requirements: Node.js **22.5 or newer** (the app uses the built-in `node:sqlite` module, so there is no native build step).
+Requirements: Node.js **20 or newer** and a Postgres database. Locally that can be a container or a free Neon/Supabase instance; on Vercel the Neon integration supplies `DATABASE_URL` for you.
 
 ```bash
 npm install
@@ -51,7 +51,7 @@ cp .env.example .env          # set SESSION_SECRET, keep the rest for local work
 npm run dev                   # http://localhost:3000
 ```
 
-The first request creates `data/vh.db`, applies the schema and seeds the catalogue, the team accounts and the demo client. `npm run db:reset` removes the database so the next request reseeds it.
+Point `DATABASE_URL` at an empty database. The first request applies the schema and seeds the catalogue, the team accounts and the demo client. Data persists across restarts and cold starts because it lives in Postgres, not in the function's filesystem.
 
 ```bash
 npm run typecheck             # tsc --noEmit
@@ -85,7 +85,7 @@ src/
   components/                 header, footer, product card, client forms
   lib/
     schema.ts                 SQL schema, applied idempotently
-    db.ts                     SQLite handle, query helpers, transactions, audit writer
+    db.ts                     Postgres pool, query helpers, transactions, audit writer
     seed.ts                   catalogue, fabrics, variants, accounts
     catalog.ts cart.ts orders.ts appointments.ts   domain and persistence
     pricing.ts membership.ts money.ts validation.ts auth.ts ratelimit.ts

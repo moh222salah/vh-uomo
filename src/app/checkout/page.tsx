@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: 'Checkout' };
 export default async function CheckoutPage() {
   const locale = await getLocale();
   const token = await readCartToken();
-  const lines = readCart(token);
+  const lines = await readCart(token);
   if (lines.length === 0) redirect('/cart');
   const user = await getCurrentUser();
   const totals = computeTotals({

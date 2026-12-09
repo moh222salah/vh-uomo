@@ -32,7 +32,7 @@ export async function addToCartAction(formData: FormData): Promise<void> {
   if (!Number.isInteger(variantId) || variantId <= 0) redirect('/collections?error=variant');
   const token = await ensureCartToken();
   try {
-    addItem(token, variantId, Number.isFinite(qty) ? qty : 1);
+    await addItem(token, variantId, Number.isFinite(qty) ? qty : 1);
   } catch (error) {
     const message = error instanceof CartError ? error.message : 'Could not add this piece to the cart.';
     redirect(`/cart?error=${encodeURIComponent(message)}`);
@@ -45,7 +45,7 @@ export async function updateCartLineAction(formData: FormData): Promise<void> {
   const variantId = Number(formData.get('variantId'));
   const qty = Number(formData.get('qty'));
   const token = await ensureCartToken();
-  if (Number.isInteger(variantId)) setQty(token, variantId, Number.isFinite(qty) ? qty : 0);
+  if (Number.isInteger(variantId)) await setQty(token, variantId, Number.isFinite(qty) ? qty : 0);
   revalidatePath('/cart');
   redirect('/cart');
 }
@@ -53,7 +53,7 @@ export async function updateCartLineAction(formData: FormData): Promise<void> {
 export async function removeCartLineAction(formData: FormData): Promise<void> {
   const variantId = Number(formData.get('variantId'));
   const token = await ensureCartToken();
-  if (Number.isInteger(variantId)) removeItem(token, variantId);
+  if (Number.isInteger(variantId)) await removeItem(token, variantId);
   revalidatePath('/cart');
   redirect('/cart');
 }
@@ -66,7 +66,7 @@ export async function checkoutAction(_prev: FormState, formData: FormData): Prom
   const user = await getCurrentUser();
   let orderNumber: string;
   try {
-    const placed = placeOrder(token, parsed.value, user);
+    const placed = await placeOrder(token, parsed.value, user);
     orderNumber = placed.orderNumber;
   } catch (error) {
     if (error instanceof OrderError) return { errors: {}, message: error.message };
@@ -87,15 +87,15 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
     return { errors: {}, message: `Too many attempts. Try again in ${Math.ceil(limit.retryAfterSeconds / 60)} minutes.` };
   }
 
-  const user = findUserByEmail(email);
-  if (!user || !verifyPassword(password, user.password_hash)) {
+  const user = await findUserByEmail(email);
+  if (!user || !await verifyPassword(password, user.password_hash)) {
     return { errors: {}, message: 'Email or password is incorrect.' };
   }
 
-  purgeExpiredSessions();
-  const token = createSession(user.id);
+  await purgeExpiredSessions();
+  const token = await createSession(user.id);
   const store = await cookies();
-  store.set(SESSION_COOKIE, token, sessionCookieOptions());
+  store.set(SESSION_COOKIE, token, await sessionCookieOptions());
   redirect(next.startsWith('/') ? next : '/account');
 }
 
@@ -104,24 +104,24 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
   if (!parsed.ok) return { errors: parsed.errors };
   const { name, email, password, phone } = parsed.value;
 
-  const existing = queryOne<{ id: number }>('SELECT id FROM users WHERE email = ?', [email]);
+  const existing = await queryOne<{ id: number }>('SELECT id FROM users WHERE email = ?', [email]);
   if (existing) return { errors: { email: 'This email already has an account. Sign in instead.' } };
 
-  const inserted = run(
-    "INSERT INTO users (email, password_hash, name, phone, role, membership_tier) VALUES (?, ?, ?, ?, 'customer', 'none')",
-    [email, hashPassword(password), name, phone],
+  const inserted = await run(
+    "INSERT INTO users (email, password_hash, name, phone, role, membership_tier) VALUES (?, ?, ?, ?, 'customer', 'none') RETURNING id",
+    [email, await hashPassword(password), name, phone],
   );
-  audit(email, 'user.registered', 'user', inserted.lastInsertRowid);
-  const token = createSession(inserted.lastInsertRowid);
+  await audit(email, 'user.registered', 'user', inserted.lastInsertRowid);
+  const token = await createSession(inserted.lastInsertRowid);
   const store = await cookies();
-  store.set(SESSION_COOKIE, token, sessionCookieOptions());
+  store.set(SESSION_COOKIE, token, await sessionCookieOptions());
   redirect('/account');
 }
 
 export async function logoutAction(): Promise<void> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
-  if (token) destroySessionToken(token);
+  if (token) await destroySessionToken(token);
   store.delete(SESSION_COOKIE);
   redirect('/');
 }
@@ -148,7 +148,7 @@ export async function bookAppointmentAction(_prev: FormState, formData: FormData
 
   const user = await getCurrentUser();
   try {
-    bookAppointment({ name, email, phone: normalizedPhone as string, kind, date, slot, notes, userId: user?.id ?? null });
+    await bookAppointment({ name, email, phone: normalizedPhone as string, kind, date, slot, notes, userId: user?.id ?? null });
   } catch (error) {
     if (error instanceof AppointmentError) return { errors: {}, message: error.message };
     throw error;
@@ -173,12 +173,12 @@ export async function requestPriveAction(_prev: FormState, formData: FormData): 
   if (Object.keys(errors).length > 0) return { errors };
 
   const user = await getCurrentUser();
-  const existing = queryOne<{ id: number }>('SELECT id FROM prive_requests WHERE email = ?', [email]);
+  const existing = await queryOne<{ id: number }>('SELECT id FROM prive_requests WHERE email = ?', [email]);
   if (!existing) {
-    run('INSERT INTO prive_requests (user_id, name, email, phone, city, note) VALUES (?, ?, ?, ?, ?, ?)', [
+    await run('INSERT INTO prive_requests (user_id, name, email, phone, city, note) VALUES (?, ?, ?, ?, ?, ?)', [
       user?.id ?? null, name, email, phone, city, note || null,
     ]);
-    audit(email, 'prive.requested', 'prive_request', email);
+    await audit(email, 'prive.requested', 'prive_request', email);
   }
   return { errors: {}, ok: true, message: 'Request received. Membership is reviewed by the maison.' };
 }
@@ -187,9 +187,9 @@ export async function adminUpdateOrderStatusAction(formData: FormData): Promise<
   const staff = await requireStaff();
   const orderNumber = String(formData.get('orderNumber') ?? '');
   const status = String(formData.get('status') ?? '') as OrderStatus;
-  const order = queryOne<{ status: OrderStatus }>('SELECT status FROM orders WHERE order_number = ?', [orderNumber]);
-  if (order && nextStatuses(order.status).includes(status)) {
-    updateOrderStatus(staff.email, orderNumber, status);
+  const order = await queryOne<{ status: OrderStatus }>('SELECT status FROM orders WHERE order_number = ?', [orderNumber]);
+  if (order && (await nextStatuses(order.status)).includes(status)) {
+    await updateOrderStatus(staff.email, orderNumber, status);
   }
   revalidatePath('/admin/orders');
   revalidatePath('/admin');
@@ -201,7 +201,7 @@ export async function adminUpdateAppointmentAction(formData: FormData): Promise<
   const id = Number(formData.get('id'));
   const status = String(formData.get('status') ?? '');
   if (Number.isInteger(id) && ['confirmed', 'completed', 'cancelled'].includes(status)) {
-    updateAppointmentStatus(staff.email, id, status as 'confirmed' | 'completed' | 'cancelled');
+    await updateAppointmentStatus(staff.email, id, status as 'confirmed' | 'completed' | 'cancelled');
   }
   revalidatePath('/admin/appointments');
   redirect('/admin/appointments');
@@ -210,10 +210,10 @@ export async function adminUpdateAppointmentAction(formData: FormData): Promise<
 export async function adminToggleProductAction(formData: FormData): Promise<void> {
   const staff = await requireStaff();
   const slug = String(formData.get('slug') ?? '');
-  const product = queryOne<{ id: number; active: number }>('SELECT id, active FROM products WHERE slug = ?', [slug]);
+  const product = await queryOne<{ id: number; active: number }>('SELECT id, active FROM products WHERE slug = ?', [slug]);
   if (product) {
-    run('UPDATE products SET active = ? WHERE id = ?', [product.active ? 0 : 1, product.id]);
-    audit(staff.email, 'product.toggle', 'product', slug, product.active ? 'archived' : 'published');
+    await run('UPDATE products SET active = ? WHERE id = ?', [product.active ? 0 : 1, product.id]);
+    await audit(staff.email, 'product.toggle', 'product', slug, product.active ? 'archived' : 'published');
   }
   revalidatePath('/admin/products');
   revalidatePath('/collections');
@@ -225,8 +225,8 @@ export async function adminUpdateStockAction(formData: FormData): Promise<void> 
   const variantId = Number(formData.get('variantId'));
   const stock = Number(formData.get('stock'));
   if (Number.isInteger(variantId) && Number.isFinite(stock) && stock >= 0) {
-    run('UPDATE variants SET stock = ? WHERE id = ?', [Math.floor(stock), variantId]);
-    audit(staff.email, 'stock.updated', 'variant', variantId, `stock=${Math.floor(stock)}`);
+    await run('UPDATE variants SET stock = ? WHERE id = ?', [Math.floor(stock), variantId]);
+    await audit(staff.email, 'stock.updated', 'variant', variantId, `stock=${Math.floor(stock)}`);
   }
   revalidatePath('/admin/products');
   redirect('/admin/products');

@@ -6,8 +6,8 @@ import { t } from '@/lib/i18n';
 import type { Locale } from '@/lib/types';
 
 export default async function Header({ locale }: { locale: Locale }) {
-  const [user, token] = await Promise.all([getCurrentUser(), readCartToken()]);
-  const count = cartCount(token);
+  const [user, token] = await Promise.all([await getCurrentUser(), await readCartToken()]);
+  const count = await cartCount(token);
   const otherLocale: Locale = locale === 'ar' ? 'en' : 'ar';
 
   return (

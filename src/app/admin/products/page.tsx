@@ -6,9 +6,9 @@ import { getLocale, t } from '@/lib/i18n';
 
 export default async function AdminProductsPage() {
   const locale = await getLocale();
-  const products = listAllProductsForAdmin();
-  const stock = lowStock(2);
-  const variants = query<{ id: number; sku: string; size: string; color_en: string; stock: number; product: string }>(
+  const products = await listAllProductsForAdmin();
+  const stock = await lowStock(2);
+  const variants = await query<{ id: number; sku: string; size: string; color_en: string; stock: number; product: string }>(
     `SELECT v.id, v.sku, v.size, v.color_en, v.stock, p.name_en AS product
        FROM variants v JOIN products p ON p.id = v.product_id
       WHERE v.stock <= 2 AND p.made_to_measure = 0

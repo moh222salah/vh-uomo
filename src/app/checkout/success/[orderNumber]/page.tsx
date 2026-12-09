@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Order confirmed', robots: { index: f
 
 export default async function OrderSuccessPage({ params }: { params: Promise<{ orderNumber: string }> }) {
   const { orderNumber } = await params;
-  const record = getOrder(orderNumber);
+  const record = await getOrder(orderNumber);
   if (!record) notFound();
   const locale = await getLocale();
   const { order, items } = record;

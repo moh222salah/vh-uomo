@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 export default async function AtelierPage() {
   const locale = await getLocale();
   const user = await getCurrentUser();
-  const dates = bookableDates();
+  const dates = await bookableDates();
   const availability: Record<string, Array<{ slot: string; remaining: number }>> = {};
-  for (const date of dates) availability[date] = slotAvailability(date);
+  for (const date of dates) availability[date] = await slotAvailability(date);
 
   return (
     <div className="shell grid gap-12 py-14 md:grid-cols-[0.9fr_1.1fr]">

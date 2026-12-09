@@ -1,14 +1,25 @@
 services:
-  web:
-    build: .
-    ports: ["3000:3000"]
+  db:
+    image: postgres:16-alpine
     environment:
-      DATABASE_PATH: /app/data/vh.db
-      SESSION_SECRET: ${SESSION_SECRET:-dev-only-change-me}
-      SEED_DEMO: "true"
-      SEED_OWNER_EMAIL: ${SEED_OWNER_EMAIL:-owner@vhuomo.example}
-      SEED_OWNER_PASSWORD: ${SEED_OWNER_PASSWORD:-ChangeMe!2026}
+      POSTGRES_USER: vh
+      POSTGRES_PASSWORD: vh
+      POSTGRES_DB: vh_uomo
+    ports:
+      - '5432:5432'
     volumes:
-      - vh-data:/app/data
+      - vh-data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgres://vh:vh@db:5432/vh_uomo
+      NODE_ENV: production
+      SEED_DEMO: 'true'
+    ports:
+      - '3000:3000'
+
 volumes:
   vh-data:

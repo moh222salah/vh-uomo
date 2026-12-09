@@ -4,7 +4,7 @@ import { getLocale, t } from '@/lib/i18n';
 
 export default async function AdminAppointmentsPage() {
   const locale = await getLocale();
-  const appointments = listAppointments(200);
+  const appointments = await listAppointments(200);
 
   return (
     <div>

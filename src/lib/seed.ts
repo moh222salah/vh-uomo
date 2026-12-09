@@ -184,29 +184,29 @@ function stockFor(productIndex: number, sizeIndex: number, colourIndex: number):
   return 2 + ((productIndex * 5 + sizeIndex * 2 + colourIndex) % 6);
 }
 
-export function ensureSeed(): void {
-  const existing = queryOne<{ count: number }>('SELECT COUNT(*) AS count FROM collections');
+export async function ensureSeed(): Promise<void> {
+  const existing = await queryOne<{ count: number }>('SELECT COUNT(*) AS count FROM collections');
   if (existing && Number(existing.count) > 0) return;
   if (process.env.SEED_DEMO === 'false') return;
 
-  transaction(() => {
+  await transaction(async () => {
     for (const [index, collection] of COLLECTIONS.entries()) {
-      run('INSERT INTO collections (slug, name_en, name_ar, tagline_en, tagline_ar, position) VALUES (?, ?, ?, ?, ?, ?)', [
+      await run('INSERT INTO collections (slug, name_en, name_ar, tagline_en, tagline_ar, position) VALUES (?, ?, ?, ?, ?, ?)', [
         collection.slug, collection.name[0], collection.name[1], collection.tagline[0], collection.tagline[1], index,
       ]);
     }
 
     for (const fabric of FABRICS) {
-      run(
+      await run(
         'INSERT INTO fabrics (slug, name_en, name_ar, mill, composition, weight_gsm, season, note_en, note_ar) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [fabric.slug, fabric.name[0], fabric.name[1], fabric.mill, fabric.composition, fabric.weight, fabric.season, fabric.note[0], fabric.note[1]],
       );
     }
 
     for (const [productIndex, product] of PRODUCTS.entries()) {
-      const inserted = run(
+      const inserted = await run(
         `INSERT INTO products (slug, collection_slug, fabric_slug, name_en, name_ar, summary_en, summary_ar, story_en, story_ar, price_cents, made_to_measure, featured)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
         [
           product.slug, product.collection, product.fabric, product.name[0], product.name[1],
           product.summary[0], product.summary[1], product.story[0], product.story[1],
@@ -220,7 +220,7 @@ export function ensureSeed(): void {
           const [colourEn, colourAr, hex] = colour;
           const sku = `${product.slug}-${size}-${colourSlug(colourEn)}`.toUpperCase();
           const stock = product.mtm ? 25 : stockFor(productIndex, sizeIndex, colourIndex);
-          run(
+          await run(
             'INSERT INTO variants (product_id, size, color_en, color_ar, color_hex, sku, stock) VALUES (?, ?, ?, ?, ?, ?, ?)',
             [productId, size, colourEn, colourAr, hex, sku, stock],
           );
@@ -230,20 +230,20 @@ export function ensureSeed(): void {
 
     const ownerEmail = (process.env.SEED_OWNER_EMAIL ?? 'owner@vhuomo.example').toLowerCase();
     const ownerPassword = process.env.SEED_OWNER_PASSWORD ?? 'ChangeMe!2026';
-    run('INSERT INTO users (email, password_hash, name, phone, role, membership_tier, membership_since) VALUES (?, ?, ?, ?, ?, ?, datetime(\'now\'))', [
-      ownerEmail, hashPassword(ownerPassword), 'Maison Owner', '+201000000000', 'owner', 'noir',
+    await run('INSERT INTO users (email, password_hash, name, phone, role, membership_tier, membership_since) VALUES (?, ?, ?, ?, ?, ?, datetime(\'now\'))', [
+      ownerEmail, await hashPassword(ownerPassword), 'Maison Owner', '+201000000000', 'owner', 'noir',
     ]);
-    run('INSERT INTO users (email, password_hash, name, phone, role, membership_tier, membership_since) VALUES (?, ?, ?, ?, ?, ?, datetime(\'now\'))', [
-      'atelier@vhuomo.example', hashPassword('Atelier!2026'), 'Atelier Manager', '+201000000001', 'staff', 'gold',
+    await run('INSERT INTO users (email, password_hash, name, phone, role, membership_tier, membership_since) VALUES (?, ?, ?, ?, ?, ?, datetime(\'now\'))', [
+      'atelier@vhuomo.example', await hashPassword('Atelier!2026'), 'Atelier Manager', '+201000000001', 'staff', 'gold',
     ]);
-    run('INSERT INTO users (email, password_hash, name, phone, role, membership_tier, membership_since) VALUES (?, ?, ?, ?, ?, ?, datetime(\'now\'))', [
-      'client@example.com', hashPassword('Client!2026'), 'Demo Client', '+201000000002', 'customer', 'silver',
+    await run('INSERT INTO users (email, password_hash, name, phone, role, membership_tier, membership_since) VALUES (?, ?, ?, ?, ?, ?, datetime(\'now\'))', [
+      'client@example.com', await hashPassword('Client!2026'), 'Demo Client', '+201000000002', 'customer', 'silver',
     ]);
   });
 }
 
 export const SEED_COUNTS = { collections: COLLECTIONS.length, fabrics: FABRICS.length, products: PRODUCTS.length };
 
-export function resetSeedGuard(): void {
+export async function resetSeedGuard(): Promise<void> {
   db();
 }

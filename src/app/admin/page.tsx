@@ -8,14 +8,14 @@ import { getLocale, t } from '@/lib/i18n';
 
 export default async function AdminDashboard() {
   const locale = await getLocale();
-  const catalogue = catalogueStats();
-  const orders = ordersSummary();
-  const appointments = listAppointments(50);
+  const catalogue = await catalogueStats();
+  const orders = await ordersSummary();
+  const appointments = await listAppointments(50);
   const pendingAppointments = appointments.filter((item) => item.status === 'requested').length;
-  const stock = lowStock(2);
-  const recent = listOrders(6);
-  const priveRequests = queryOne<{ count: number }>("SELECT COUNT(*) AS count FROM prive_requests WHERE status = 'pending'");
-  const auditTail = query<{ created_at: string; actor_email: string; action: string; entity: string; entity_id: string }>(
+  const stock = await lowStock(2);
+  const recent = await listOrders(6);
+  const priveRequests = await queryOne<{ count: number }>("SELECT COUNT(*) AS count FROM prive_requests WHERE status = 'pending'");
+  const auditTail = await query<{ created_at: string; actor_email: string; action: string; entity: string; entity_id: string }>(
     'SELECT created_at, actor_email, action, entity, entity_id FROM audit_log ORDER BY id DESC LIMIT 8',
   );
 

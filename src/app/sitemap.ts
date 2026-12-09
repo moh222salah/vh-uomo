@@ -1,7 +1,9 @@
+export const dynamic = 'force-dynamic';
+
 import type { MetadataRoute } from 'next';
 import { listCollections, listProducts } from '@/lib/catalog';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.SITE_URL ?? 'http://localhost:3000';
   const staticRoutes = ['', '/collections', '/atelier', '/prive'].map((path) => ({
     url: `${base}${path}`,
@@ -10,14 +12,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: path === '' ? 1 : 0.7,
   }));
 
-  const collections = listCollections().map((collection) => ({
+  const collections = (await listCollections()).map((collection) => ({
     url: `${base}/collections/${collection.slug}`,
     lastModified: new Date(),
     changeFrequency: 'weekly' as const,
     priority: 0.6,
   }));
 
-  const products = listProducts({ limit: 60 }).map((product) => ({
+  const products = (await listProducts({ limit: 60 })).map((product) => ({
     url: `${base}/product/${product.slug}`,
     lastModified: new Date(product.created_at),
     changeFrequency: 'weekly' as const,

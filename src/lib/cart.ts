@@ -27,81 +27,82 @@ export async function ensureCartToken(): Promise<string> {
   return token;
 }
 
-export function readCart(token: string | null): CartLine[] {
+export async function readCart(token: string | null): Promise<CartLine[]> {
   if (!token) return [];
-  return query<CartLine>(
-    `SELECT ci.variant_id AS variantId,
-            p.slug AS productSlug,
-            p.name_en AS productName,
+  const rows = await query<CartLine>(
+    `SELECT ci.variant_id AS "variantId",
+            p.slug AS "productSlug",
+            p.name_en AS "productName",
             v.size AS size,
             v.color_en AS color,
-            p.price_cents AS unitPriceCents,
+            p.price_cents AS "unitPriceCents",
             ci.qty AS qty,
             v.stock AS stock,
-            p.made_to_measure AS madeToMeasure
+            p.made_to_measure AS "madeToMeasure"
        FROM cart_items ci
        JOIN variants v ON v.id = ci.variant_id
        JOIN products p ON p.id = v.product_id
       WHERE ci.cart_token = ?
       ORDER BY ci.added_at, ci.id`,
     [token],
-  ).map((line) => ({ ...line, madeToMeasure: Boolean(line.madeToMeasure) }));
+  );
+  return rows.map((line) => ({ ...line, madeToMeasure: Boolean(line.madeToMeasure) }));
 }
 
-export function cartCount(token: string | null): number {
+export async function cartCount(token: string | null): Promise<number> {
   if (!token) return 0;
-  const row = queryOne<{ qty: number }>('SELECT COALESCE(SUM(qty), 0) AS qty FROM cart_items WHERE cart_token = ?', [token]);
+  const row = await queryOne<{ qty: number }>('SELECT COALESCE(SUM(qty), 0) AS qty FROM cart_items WHERE cart_token = ?', [token]);
   return Number(row?.qty ?? 0);
 }
 
 export class CartError extends Error {}
 
-export function addItem(token: string, variantId: number, qty = 1): void {
-  const variant = queryOne<{ id: number; stock: number }>('SELECT id, stock FROM variants WHERE id = ?', [variantId]);
+export async function addItem(token: string, variantId: number, qty = 1): Promise<void> {
+  const variant = await queryOne<{ id: number; stock: number }>('SELECT id, stock FROM variants WHERE id = ?', [variantId]);
   if (!variant) throw new CartError('This size is no longer available.');
-  const current = queryOne<{ qty: number }>('SELECT qty FROM cart_items WHERE cart_token = ? AND variant_id = ?', [token, variantId]);
+  const current = await queryOne<{ qty: number }>('SELECT qty FROM cart_items WHERE cart_token = ? AND variant_id = ?', [token, variantId]);
   const next = Math.min(MAX_QTY, (current?.qty ?? 0) + Math.max(1, qty));
   if (next > variant.stock) throw new CartError(`Only ${variant.stock} left in this size.`);
   if (current) {
-    run('UPDATE cart_items SET qty = ? WHERE cart_token = ? AND variant_id = ?', [next, token, variantId]);
+    await run('UPDATE cart_items SET qty = ? WHERE cart_token = ? AND variant_id = ?', [next, token, variantId]);
   } else {
-    run('INSERT INTO cart_items (cart_token, variant_id, qty) VALUES (?, ?, ?)', [token, variantId, next]);
+    await run('INSERT INTO cart_items (cart_token, variant_id, qty) VALUES (?, ?, ?)', [token, variantId, next]);
   }
 }
 
-export function setQty(token: string, variantId: number, qty: number): void {
+export async function setQty(token: string, variantId: number, qty: number): Promise<void> {
   if (qty <= 0) {
-    removeItem(token, variantId);
+    await removeItem(token, variantId);
     return;
   }
-  const variant = queryOne<{ stock: number }>('SELECT stock FROM variants WHERE id = ?', [variantId]);
+  const variant = await queryOne<{ stock: number }>('SELECT stock FROM variants WHERE id = ?', [variantId]);
   if (!variant) return;
   const next = Math.min(qty, MAX_QTY, variant.stock);
   if (next <= 0) {
-    removeItem(token, variantId);
+    await removeItem(token, variantId);
     return;
   }
-  run('UPDATE cart_items SET qty = ? WHERE cart_token = ? AND variant_id = ?', [next, token, variantId]);
+  await run('UPDATE cart_items SET qty = ? WHERE cart_token = ? AND variant_id = ?', [next, token, variantId]);
 }
 
-export function removeItem(token: string, variantId: number): void {
-  run('DELETE FROM cart_items WHERE cart_token = ? AND variant_id = ?', [token, variantId]);
+export async function removeItem(token: string, variantId: number): Promise<void> {
+  await run('DELETE FROM cart_items WHERE cart_token = ? AND variant_id = ?', [token, variantId]);
 }
 
-export function clearCart(token: string): void {
-  run('DELETE FROM cart_items WHERE cart_token = ?', [token]);
+export async function clearCart(token: string): Promise<void> {
+  await run('DELETE FROM cart_items WHERE cart_token = ?', [token]);
 }
 
 /** Merges a guest cart into the client's saved cart after sign-in. */
-export function mergeCarts(fromToken: string, toToken: string): void {
-  const lines = query<{ variant_id: number; qty: number }>('SELECT variant_id, qty FROM cart_items WHERE cart_token = ?', [fromToken]);
+export async function mergeCarts(fromToken: string, toToken: string): Promise<void> {
+  const lines = await query<{ variant_id: number; qty: number }>('SELECT variant_id, qty FROM cart_items WHERE cart_token = ?', [fromToken]);
   for (const line of lines) {
-    const existing = queryOne<{ qty: number }>('SELECT qty FROM cart_items WHERE cart_token = ? AND variant_id = ?', [toToken, line.variant_id]);
+    const existing = await queryOne<{ qty: number }>('SELECT qty FROM cart_items WHERE cart_token = ? AND variant_id = ?', [toToken, line.variant_id]);
     if (existing) {
-      run('UPDATE cart_items SET qty = ? WHERE cart_token = ? AND variant_id = ?', [Math.min(MAX_QTY, existing.qty + line.qty), toToken, line.variant_id]);
+      await run('UPDATE cart_items SET qty = ? WHERE cart_token = ? AND variant_id = ?', [Math.min(MAX_QTY, existing.qty + line.qty), toToken, line.variant_id]);
     } else {
-      run('INSERT INTO cart_items (cart_token, variant_id, qty) VALUES (?, ?, ?)', [toToken, line.variant_id, line.qty]);
+      await run('INSERT INTO cart_items (cart_token, variant_id, qty) VALUES (?, ?, ?)', [toToken, line.variant_id, line.qty]);
     }
   }
-  clearCart(fromToken);
+  await clearCart(fromToken);
 }

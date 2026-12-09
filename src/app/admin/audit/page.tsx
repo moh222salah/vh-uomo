@@ -3,7 +3,7 @@ import { getLocale, t } from '@/lib/i18n';
 
 export default async function AdminAuditPage() {
   const locale = await getLocale();
-  const rows = query<{ created_at: string; actor_email: string; action: string; entity: string; entity_id: string; detail: string | null }>(
+  const rows = await query<{ created_at: string; actor_email: string; action: string; entity: string; entity_id: string; detail: string | null }>(
     'SELECT created_at, actor_email, action, entity, entity_id, detail FROM audit_log ORDER BY id DESC LIMIT 200',
   );
 

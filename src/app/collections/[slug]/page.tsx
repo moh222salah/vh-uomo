@@ -7,17 +7,17 @@ import { getLocale, pick, t } from '@/lib/i18n';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const collection = getCollection(slug);
+  const collection = await getCollection(slug);
   if (!collection) return { title: 'Collection' };
   return { title: collection.name_en, description: collection.tagline_en };
 }
 
 export default async function CollectionPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const collection = getCollection(slug);
+  const collection = await getCollection(slug);
   if (!collection) notFound();
   const locale = await getLocale();
-  const products = listProducts({ collection: slug, limit: 40 });
+  const products = await listProducts({ collection: slug, limit: 40 });
 
   return (
     <div className="shell py-14">

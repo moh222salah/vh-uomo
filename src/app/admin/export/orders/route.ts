@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(): Promise<Response> {
   await requireStaff();
-  const csv = ordersCsv();
+  const csv = await ordersCsv();
   return new Response(csv, {
     headers: {
       'content-type': 'text/csv; charset=utf-8',

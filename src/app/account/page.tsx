@@ -13,8 +13,8 @@ export const metadata: Metadata = { title: 'Account', robots: { index: false } }
 export default async function AccountPage() {
   const user = await requireUser();
   const locale = await getLocale();
-  const orders = listOrdersForUser(user.id, user.email);
-  const appointments = listAppointmentsForEmail(user.email);
+  const orders = await listOrdersForUser(user.id, user.email);
+  const appointments = await listAppointmentsForEmail(user.email);
   const upcoming = nextTier(user.membership_tier);
 
   return (

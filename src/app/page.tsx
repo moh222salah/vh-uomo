@@ -5,8 +5,8 @@ import { getLocale, pick, t } from '@/lib/i18n';
 
 export default async function HomePage() {
   const locale = await getLocale();
-  const collections = listCollections();
-  const featured = listProducts({ featured: true, limit: 4 });
+  const collections = await listCollections();
+  const featured = await listProducts({ featured: true, limit: 4 });
 
   return (
     <div>

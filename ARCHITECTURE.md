@@ -2,7 +2,7 @@
 
 ## Shape of the system
 
-One Next.js 16 application (App Router, React 19, TypeScript, Tailwind CSS 4) serving both the storefront and the administration panel, with a server-only data layer over SQLite. Every mutation runs as a server action, so there is no separate REST tier to keep in sync and no client-side pricing logic to trust.
+One Next.js 16 application (App Router, React 19, TypeScript, Tailwind CSS 4) serving both the storefront and the administration panel, with a server-only data layer over Postgres. Every mutation runs as a server action, so there is no separate REST tier to keep in sync and no client-side pricing logic to trust.
 
 ```
 Browser
@@ -12,7 +12,7 @@ Next.js server ─────────────────────�
   app/**/page.tsx     read path: lib/catalog, lib/orders, ...
   app/actions.ts      write path: cart, auth, checkout, booking, admin
   lib/*.ts            domain rules (pure) + persistence (SQL)
-  node:sqlite         one process-wide handle, WAL, foreign keys on
+  pg                  pooled connections, schema applied once per process
   data/vh.db          orders, clients, catalogue, appointments, audit
 ```
 
@@ -37,9 +37,11 @@ Order placement runs inside `BEGIN IMMEDIATE`: re-read the cart, re-check stock,
 
 `lib/strings.ts` holds the bilingual dictionary and is safe in client components. `lib/i18n.ts` adds the server-only locale reader (a cookie, `vh_locale`). The root layout sets `lang` and `dir`, so the same markup flips to RTL without a second stylesheet.
 
-## Why SQLite, and how to move to PostgreSQL
+## Postgres, and why the first version was not
 
-The roadmap names PostgreSQL. SQLite through `node:sqlite` was chosen for this first implementation because it needs no service, no native build and no credentials, which means the repository runs for anyone who clones it and the tests run in memory. Everything that would change under PostgreSQL is confined to `lib/db.ts` (connection, pragmas, parameter binding) plus the SQL dialects in the repository modules. The path to Postgres is: swap `db.ts` for `pg` with the same four helpers, translate `INTEGER PRIMARY KEY AUTOINCREMENT` to `GENERATED ALWAYS AS IDENTITY`, keep piastres as `bigint`, and add Redis for rate limiting when the app runs on more than one instance (today the limiter is per-process).
+The first implementation used SQLite through `node:sqlite` so the repository ran with no service and no credentials. That does not survive a serverless deployment: the function filesystem is ephemeral, so every cold start would silently discard orders and accounts. The data layer is now `pg` against a hosted Postgres (Neon, provisioned through Vercel).
+
+The migration touched only `lib/db.ts`, `lib/schema.ts` and the call sites: the four helpers became async, `?` placeholders are rewritten to `$n` by `toPostgres`, identity columns replace `AUTOINCREMENT`, `timestamptz` replaces text timestamps, and camelCase column aliases are quoted because Postgres folds unquoted names to lower case. Tests run the same schema and queries against PGlite, a real Postgres compiled to WebAssembly, so the dialect is exercised without a server.
 
 ## Known limits
 
