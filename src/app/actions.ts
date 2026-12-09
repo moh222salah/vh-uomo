@@ -258,3 +258,18 @@ export async function adminUpdateStockAction(formData: FormData): Promise<void> 
   revalidatePath('/admin/products');
   redirect('/admin/products');
 }
+
+/** Stores the WhatsApp number a customer adds on the confirmation page. */
+export async function saveOrderPhoneAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const orderNumber = String(form.get('order_number') ?? '').trim();
+  const phone = normalizePhone(String(form.get('phone') ?? ''));
+  if (!phone) {
+    return { errors: { phone: 'Enter a number with the country code, for example +20 100 000 0000.' }, message: 'Not saved.' };
+  }
+  const order = await queryOne<{ id: number }>('SELECT id FROM orders WHERE order_number = ?', [orderNumber]);
+  if (!order) return { errors: {}, message: 'That order was not found.' };
+  await run('UPDATE orders SET phone = ? WHERE id = ?', [phone, order.id]);
+  await audit('customer', 'order.phone', 'orders', order.id, 'WhatsApp number added on the confirmation page');
+  revalidatePath(`/checkout/success/${orderNumber}`);
+  return { ok: true, errors: {}, message: 'Number saved. The WhatsApp button is ready.' };
+}

@@ -4,6 +4,9 @@ import { notFound } from 'next/navigation';
 import { getOrder } from '@/lib/orders';
 import { formatMoney } from '@/lib/money';
 import { getLocale, t } from '@/lib/i18n';
+import OrderPhoneForm from '@/components/OrderPhoneForm';
+import { WhatsAppMessage } from '@/components/WhatsAppContext';
+import { customerConfirmationText, shopWhatsAppNumber, toDialableNumber, whatsAppHref } from '@/lib/whatsapp';
 
 export const metadata: Metadata = { title: 'Order confirmed', robots: { index: false } };
 
@@ -13,12 +16,56 @@ export default async function OrderSuccessPage({ params }: { params: Promise<{ o
   if (!record) notFound();
   const locale = await getLocale();
   const { order, items } = record;
+  const lines = items.map((item) => ({
+    name: String(locale === 'ar' ? item.name_ar ?? item.name_en : item.name_en),
+    color: String(locale === 'ar' ? item.color_ar ?? item.color_en : item.color_en),
+    size: String(item.size),
+    qty: Number(item.qty),
+    totalCents: Number(item.line_total_cents),
+  }));
+  const shopNumber = shopWhatsAppNumber();
+  const customerNumber = toDialableNumber(order.phone);
+  const ar = locale === 'ar';
+  const waText = ar
+    ? `تأكيد طلب ${order.order_number} — الإجمالي ${formatMoney(order.total_cents, 'ar')}`
+    : `Order ${order.order_number} confirmation — total ${formatMoney(order.total_cents, 'en')}`;
 
   return (
+    <>
+      <WhatsAppMessage text={waText} />
     <div className="shell max-w-3xl py-16">
       <p className="eyebrow">{t(locale, 'checkout.success.title')}</p>
       <h1 className="mt-4 text-3xl md:text-4xl">{order.order_number}</h1>
       <p className="mt-3 text-sm text-ink/70">{t(locale, 'checkout.success.body')}</p>
+
+      {shopNumber ? (
+        <div className="card mt-6 border-brass/40 bg-brass/5 p-6">
+          <p className="eyebrow">{ar ? 'تأكيد الطلب' : 'Confirm the order'}</p>
+          <h2 className="mt-2 text-lg">{ar ? 'أكّد طلبك على واتساب' : 'Confirm your order on WhatsApp'}</h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink/70">
+            {ar
+              ? 'اضغط الزر، ستُفتح واتساب ورسالة جاهزة فيها رقم الطلب والقطع والإجمالي وعنوان التوصيل. أرسلها كما هي.'
+              : 'Tap the button: WhatsApp opens with a ready message holding the order number, the items, the total and the delivery address. Send it as it is.'}
+          </p>
+          {customerNumber ? (
+            <a
+              href={whatsAppHref(shopNumber, customerConfirmationText(order, lines, locale))}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn mt-5 w-full sm:w-auto"
+            >
+              {ar ? 'أكّد على واتساب' : 'Confirm on WhatsApp'}
+            </a>
+          ) : (
+            <>
+              <p className="mt-3 text-sm text-ink/70">
+                {ar ? 'نحتاج رقم واتساب لإرسال التأكيد.' : 'We need a WhatsApp number to send the confirmation.'}
+              </p>
+              <OrderPhoneForm orderNumber={order.order_number} locale={locale} />
+            </>
+          )}
+        </div>
+      ) : null}
 
       <div className="card mt-8 p-6">
         <ul className="divide-y divide-stone">
@@ -71,5 +118,6 @@ export default async function OrderSuccessPage({ params }: { params: Promise<{ o
         <Link href="/account" className="btn">{t(locale, 'account.orders')}</Link>
       </div>
     </div>
+    </>
   );
 }

@@ -6,6 +6,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { computeTotals } from '@/lib/pricing';
 import { formatMoney } from '@/lib/money';
 import { getLocale, t } from '@/lib/i18n';
+import { WhatsAppMessage } from '@/components/WhatsAppContext';
 
 export const metadata: Metadata = { title: 'Checkout' };
 
@@ -26,8 +27,14 @@ export default async function CheckoutPage() {
     paymentMethod: 'cod',
   });
 
+  const waText =
+    locale === 'ar'
+      ? `مرحباً، عندي سؤال قبل إتمام الطلب: ${lines.length} ${lines.length === 1 ? 'قطعة' : 'قطع'} بإجمالي ${formatMoney(totals.totalCents, 'ar')}.`
+      : `Hello, I have a question before checking out: ${lines.length} ${lines.length === 1 ? 'piece' : 'pieces'} totalling ${formatMoney(totals.totalCents, 'en')}.`;
+
   return (
     <div className="shell py-14">
+      <WhatsAppMessage text={waText} />
       <h1 className="text-3xl md:text-4xl">{t(locale, 'checkout.title')}</h1>
       <div className="mt-10 grid gap-12 md:grid-cols-[1.3fr_0.7fr]">
         <CheckoutForm

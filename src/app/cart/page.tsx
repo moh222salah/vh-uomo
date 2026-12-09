@@ -6,6 +6,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { computeTotals } from '@/lib/pricing';
 import { formatMoney } from '@/lib/money';
 import { getLocale, t } from '@/lib/i18n';
+import { WhatsAppMessage } from '@/components/WhatsAppContext';
 
 export const metadata: Metadata = { title: 'Cart' };
 
@@ -26,8 +27,18 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
     paymentMethod: 'cod',
   });
 
+  const waText =
+    lines.length === 0
+      ? locale === 'ar'
+        ? 'مرحباً، عندي استفسار عن VH أومو.'
+        : 'Hello, I have a question about VH Uomo.'
+      : locale === 'ar'
+        ? `مرحباً، عندي سؤال عن سلتي: ${lines.length} ${lines.length === 1 ? 'قطعة' : 'قطع'} بإجمالي ${formatMoney(totals.totalCents, 'ar')}.`
+        : `Hello, I have a question about my basket: ${lines.length} ${lines.length === 1 ? 'piece' : 'pieces'} totalling ${formatMoney(totals.totalCents, 'en')}.`;
+
   return (
     <div className="shell py-14">
+      <WhatsAppMessage text={waText} />
       <h1 className="text-3xl md:text-4xl">{t(locale, 'cart.title')}</h1>
       {error ? <p className="mt-4 border border-clay/30 bg-clay/5 p-3 text-sm text-clay">{error}</p> : null}
 

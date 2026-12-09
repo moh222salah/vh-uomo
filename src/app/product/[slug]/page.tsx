@@ -6,6 +6,7 @@ import { getProduct } from '@/lib/catalog';
 import { formatMoney } from '@/lib/money';
 import { getLocale, pick, t } from '@/lib/i18n';
 import Photo from '@/components/Photo';
+import { WhatsAppMessage } from '@/components/WhatsAppContext';
 import { productPhoto } from '@/lib/imagery';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -25,6 +26,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!detail) notFound();
   const locale = await getLocale();
   const { product, variants, fabric, collection } = detail;
+  const siteUrl = process.env.SITE_URL ?? 'https://vh-uomo.vercel.app';
+  const waText =
+    locale === 'ar'
+      ? `مرحباً، أستفسر عن ${product.name_ar} (${formatMoney(product.price_cents, 'ar')}) — ${siteUrl}/product/${product.slug}`
+      : `Hello, I would like to ask about ${product.name_en} (${formatMoney(product.price_cents, 'en')}) — ${siteUrl}/product/${product.slug}`;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -43,6 +49,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   };
 
   return (
+    <>
+      <WhatsAppMessage text={waText} />
     <div className="shell py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <nav className="text-[11px] uppercase tracking-[0.18em] text-ink/50">
@@ -123,5 +131,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </div>
       </div>
     </div>
+    </>
   );
 }

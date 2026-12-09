@@ -21,14 +21,15 @@ This is a running application with a real database, not a mock-up.
 | VH Prive: tiers, thresholds, discount application, membership requests | Working |
 | Admin: dashboard, products and stock, orders with a status machine, appointments, audit log, CSV export | Working |
 | Arabic / English with RTL | Working |
+| WhatsApp order confirmation through `wa.me` deep links (no WhatsApp API): the customer's button carries order number, items, total incl. VAT and the delivery address; the console has a matching action to the customer's number | Working, number from `NEXT_PUBLIC_WHATSAPP_NUMBER` |
+| Floating WhatsApp action on every page, with a page-aware message (product, cart, checkout, order) | Working |
 | SEO: metadata, Product JSON-LD, sitemap, robots | Working |
 | Tests: pricing, membership, validation, auth, appointments, order placement | 31 passing |
 
 ### What is not wired yet (and is not claimed to be)
 
-- **Card payments.** Checkout offers cash on delivery, bank transfer and atelier payment only. Adding a gateway (Paymob, Fawry, Stripe) is a scope decision plus merchant keys; the `payment_method` column and order lifecycle are ready for it.
+- **Card payments, later phase.** Checkout offers cash on delivery, bank transfer and atelier payment only. Online payment is a later phase of this project, not a defect: it needs a provider choice (Paymob, Fawry, Stripe) and merchant keys. The `payment_method` column and the order lifecycle are already shaped for it.
 - **Transactional email.** No SMTP or provider is configured, so order and booking confirmations are shown on screen, not sent. The audit log records every state change for the operations team.
-- **Product photography.** Cards use a typographic panel tinted with the garment colour. Real photography is a content-readiness task, not a code gap.
 - **Postgres and Redis.** The roadmap stack names PostgreSQL with Redis for caching. The data layer is written behind a small repository module so the swap is contained; see `ARCHITECTURE.md`.
 
 Demo accounts are created by the seed and must be changed before any deployment:
@@ -125,6 +126,16 @@ scripts/e2e.mjs               full browser run against a built server
 Two gates are therefore **not** met yet: staging/production proof (no host) and client acceptance. Nothing in this repository claims a production delivery.
 
 ---
+
+## WhatsApp confirmation
+
+There is no WhatsApp Business API here. The confirmation is a deep link:
+
+- `NEXT_PUBLIC_WHATSAPP_NUMBER` holds the shop number in international digits (`201113903070`). Nothing is hardcoded; with the value missing, the WhatsApp actions do not render at all.
+- The success page shows **أكّد على واتساب** with a prefilled message: order number, every line with size, colour and quantity, the total including VAT, the payment method and the delivery address. The message follows the site language.
+- When the order has no phone number, the success page asks for one, stores it on the order, then shows the button.
+- The admin order list has a per-order WhatsApp action that opens the chat with that customer and the same order summary.
+- The text is URL-encoded, so Arabic, newlines and the EGP amount survive the trip into WhatsApp.
 
 ## Photography and licences
 

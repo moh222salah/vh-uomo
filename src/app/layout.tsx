@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import FloatingWhatsApp from '@/components/FloatingWhatsApp';
+import { WhatsAppProvider } from '@/components/WhatsAppContext';
 import { dir, getLocale } from '@/lib/i18n';
 
 const siteUrl = process.env.SITE_URL ?? 'http://localhost:3000';
@@ -30,6 +32,7 @@ export const viewport: Viewport = {
   themeColor: '#f8f4ee',
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -43,9 +46,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           {locale === 'ar' ? 'تخطَّ إلى المحتوى' : 'Skip to content'}
         </a>
-        <Header locale={locale} />
-        <main id="main">{children}</main>
-        <Footer locale={locale} />
+        <WhatsAppProvider locale={locale}>
+          <Header locale={locale} />
+          <main id="main">{children}</main>
+          <Footer locale={locale} />
+          <FloatingWhatsApp />
+        </WhatsAppProvider>
       </body>
     </html>
   );

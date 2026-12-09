@@ -1,12 +1,16 @@
 import { adminUpdateOrderStatusAction } from '@/app/actions';
-import { listOrders, nextStatuses } from '@/lib/orders';
+import { listOrdersWithItems, nextStatuses } from '@/lib/orders';
+import { shopConfirmationText, shopWhatsAppNumber, toDialableNumber, whatsAppHref } from '@/lib/whatsapp';
 import type { OrderStatus } from '@/lib/types';
 import { formatMoney } from '@/lib/money';
 import { getLocale, t } from '@/lib/i18n';
 
 export default async function AdminOrdersPage() {
   const locale = await getLocale();
-  const orders = await listOrders(200);
+  const rows = await listOrdersWithItems(200);
+  const orders = rows.map((row) => row.order);
+  const itemsFor = new Map(rows.map((row) => [row.order.id, row.items]));
+  const shopNumber = shopWhatsAppNumber();
   const statusOptions: Record<number, OrderStatus[]> = {};
   for (const order of orders) {
     statusOptions[order.id] = await nextStatuses(order.status);
@@ -43,6 +47,29 @@ export default async function AdminOrdersPage() {
                 <td className="py-3">
                   {order.name}
                   <span className="block text-[11px] text-ink/45">{order.phone} · {order.email}</span>
+                  {shopNumber && toDialableNumber(order.phone) ? (
+                    <a
+                      href={whatsAppHref(
+                        toDialableNumber(order.phone) as string,
+                        shopConfirmationText(
+                          order,
+                          (itemsFor.get(order.id) ?? []).map((item) => ({
+                            name: String(item.name_en),
+                            color: String(item.color_en),
+                            size: String(item.size),
+                            qty: Number(item.qty),
+                            totalCents: Number(item.line_total_cents),
+                          })),
+                          'en',
+                        ),
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 inline-block text-[11px] uppercase tracking-[0.16em] text-brass underline"
+                    >
+                      WhatsApp
+                    </a>
+                  ) : null}
                 </td>
                 <td className="py-3 text-ink/60">
                   {order.governorate}, {order.city}

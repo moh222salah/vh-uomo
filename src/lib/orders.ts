@@ -184,3 +184,19 @@ export async function ordersCsv(): Promise<string> {
   ]);
   return [header, ...lines].map((line) => line.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
 }
+
+/** Orders with their line items in one round trip, for the console and the WhatsApp links. */
+export async function listOrdersWithItems(limit = 100): Promise<Array<{ order: Order; items: Array<Record<string, unknown>> }>> {
+  const orders = await listOrders(limit);
+  if (orders.length === 0) return [];
+  const ids = orders.map((order) => order.id);
+  const items = await query<Record<string, unknown>>('SELECT * FROM order_items WHERE order_id = ANY(?) ORDER BY id', [ids]);
+  const byOrder = new Map<number, Array<Record<string, unknown>>>();
+  for (const item of items) {
+    const key = Number(item.order_id);
+    const list = byOrder.get(key) ?? [];
+    list.push(item);
+    byOrder.set(key, list);
+  }
+  return orders.map((order) => ({ order, items: byOrder.get(order.id) ?? [] }));
+}
