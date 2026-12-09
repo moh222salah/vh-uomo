@@ -7,6 +7,8 @@ import { getLocale, t } from '@/lib/i18n';
 import OrderPhoneForm from '@/components/OrderPhoneForm';
 import { WhatsAppMessage } from '@/components/WhatsAppContext';
 import { customerConfirmationText, shopWhatsAppNumber, toDialableNumber, whatsAppHref } from '@/lib/whatsapp';
+import Photo from '@/components/Photo';
+import { productPhoto } from '@/lib/imagery';
 
 export const metadata: Metadata = { title: 'Order confirmed', robots: { index: false } };
 
@@ -70,11 +72,16 @@ export default async function OrderSuccessPage({ params }: { params: Promise<{ o
       <div className="card mt-8 p-6">
         <ul className="divide-y divide-stone">
           {items.map((item) => (
-            <li key={String(item.id)} className="flex justify-between gap-4 py-3 text-sm">
-              <span>
+            <li key={String(item.id)} className="flex items-center justify-between gap-4 py-3 text-sm">
+              <span className="flex items-center gap-3">
+                <span className="h-12 w-10 shrink-0 overflow-hidden border border-stone bg-mist">
+                  <Photo photo={productPhoto(String(item.product_slug))} alt={String(item.name_en)} sizes="40px" />
+                </span>
+                <span>
                 {String(item.name_en)}
                 <span className="block text-[11px] text-ink/45">
                   {String(item.color_en)} · {String(item.size)} · ×{String(item.qty)}
+                </span>
                 </span>
               </span>
               <span>{formatMoney(Number(item.line_total_cents), locale)}</span>
@@ -109,7 +116,7 @@ export default async function OrderSuccessPage({ params }: { params: Promise<{ o
           </div>
         </dl>
         <p className="mt-4 text-[11px] text-ink/50">
-          {order.payment_method} · {order.governorate} · {order.status}
+          {t(locale, `payment.${order.payment_method}`)} · {order.governorate} · {t(locale, `status.${order.status}`)}
         </p>
       </div>
 

@@ -15,7 +15,7 @@ export default async function AdminPasswordPage() {
         signed in here. At least 10 characters, with a letter and a number.
       </p>
       <div className="mt-6">
-        <PasswordForm />
+        <PasswordForm locale={locale} />
       </div>
     </div>
   );

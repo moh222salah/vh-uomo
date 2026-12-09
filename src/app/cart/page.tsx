@@ -7,6 +7,8 @@ import { computeTotals } from '@/lib/pricing';
 import { formatMoney } from '@/lib/money';
 import { getLocale, t } from '@/lib/i18n';
 import { WhatsAppMessage } from '@/components/WhatsAppContext';
+import Photo from '@/components/Photo';
+import { productPhoto } from '@/lib/imagery';
 
 export const metadata: Metadata = { title: 'Cart' };
 
@@ -52,14 +54,16 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
           <div className="divide-y divide-stone border-y border-stone">
             {lines.map((line) => (
               <div key={line.variantId} className="flex flex-wrap items-center gap-4 py-5">
-                <div className="h-16 w-14 border border-stone bg-mist/60" />
+                <div className="h-16 w-14 shrink-0 overflow-hidden border border-stone bg-mist">
+                  <Photo photo={productPhoto(line.productSlug)} alt={line.productName} sizes="56px" />
+                </div>
                 <div className="min-w-40 flex-1">
                   <Link href={`/product/${line.productSlug}`} className="text-sm font-medium hover:text-brass">
                     {line.productName}
                   </Link>
                   <p className="mt-1 text-xs text-ink/60">
                     {line.color} · {line.size}
-                    {line.madeToMeasure ? ' · Made to measure' : ''}
+                    {line.madeToMeasure ? ` · ${t(locale, 'cart.mtm')}` : ''}
                   </p>
                 </div>
                 <form action={updateCartLineAction} className="flex items-center gap-2">
@@ -122,7 +126,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
             </dl>
             <Link href="/checkout" className="btn mt-6 w-full">{t(locale, 'cart.checkout')}</Link>
             <p className="mt-3 text-[11px] leading-relaxed text-ink/50">
-              Delivery is calculated from the governorate at checkout.
+              {t(locale, 'cart.deliveryNote')}
             </p>
           </aside>
         </div>

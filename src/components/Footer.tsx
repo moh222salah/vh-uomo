@@ -11,7 +11,7 @@ export default function Footer({ locale }: { locale: Locale }) {
           <p className="mt-3 text-xs leading-relaxed text-ink/70">
             12 Abdel Khalek Tharwat, Downtown Cairo
             <br />
-            Sunday to Thursday, 11:00 – 20:00
+            {t(locale, 'footer.hours')}
           </p>
         </div>
         <div>

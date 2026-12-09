@@ -43,7 +43,7 @@ export default async function AccountPage() {
           <p className="mt-2 text-xl">{(user.membership_since ?? '').slice(0, 10) || '—'}</p>
         </div>
         <div className="bg-ivory p-5">
-          <div className="eyebrow">Next tier</div>
+          <div className="eyebrow">{t(locale, 'account.nextTier')}</div>
           <p className="mt-2 text-xl capitalize">{upcoming?.tier ?? '—'}</p>
           {upcoming ? (
             <p className="mt-1 text-xs text-ink/60">From {formatMoney(upcoming.remainingCents, locale)} lifetime</p>
@@ -59,10 +59,10 @@ export default async function AccountPage() {
           <table className="mt-4 w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-stone text-left text-[11px] uppercase tracking-[0.16em] text-ink/50">
-                <th className="py-2">Order</th>
+                <th className="py-2">{t(locale, 'account.order')}</th>
                 <th className="py-2">Date</th>
-                <th className="py-2">Status</th>
-                <th className="py-2 text-right">Total</th>
+                <th className="py-2">{t(locale, 'account.status')}</th>
+                <th className="py-2 text-right">{t(locale, 'account.total')}</th>
               </tr>
             </thead>
             <tbody>
@@ -86,7 +86,7 @@ export default async function AccountPage() {
       <section className="mt-12">
         <h2 className="text-xl">{t(locale, 'nav.atelier')}</h2>
         {appointments.length === 0 ? (
-          <p className="mt-4 text-sm text-ink/60">No appointments yet.</p>
+          <p className="mt-4 text-sm text-ink/60">{t(locale, 'account.noAppointments')}</p>
         ) : (
           <ul className="mt-4 divide-y divide-stone border-y border-stone text-sm">
             {appointments.map((appointment) => (

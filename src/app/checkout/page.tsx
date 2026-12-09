@@ -72,7 +72,7 @@ export default async function CheckoutPage() {
             </div>
           ) : null}
           <p className="mt-3 text-[11px] leading-relaxed text-ink/50">
-            The total is confirmed on the next screen with the delivery band for the chosen governorate.
+            {t(locale, 'checkout.totalNote')}
           </p>
         </aside>
       </div>
