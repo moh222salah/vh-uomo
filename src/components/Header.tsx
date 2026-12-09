@@ -9,50 +9,52 @@ export default async function Header({ locale }: { locale: Locale }) {
   const [user, token] = await Promise.all([await getCurrentUser(), await readCartToken()]);
   const count = await cartCount(token);
   const otherLocale: Locale = locale === 'ar' ? 'en' : 'ar';
+  const staff = user?.role === 'owner' || user?.role === 'staff';
 
   return (
-    <header className="border-b border-stone bg-ivory/90 backdrop-blur sticky top-0 z-30">
-      <div className="shell flex items-center justify-between gap-4 py-4">
-        <Link href="/" className="flex flex-col leading-none">
-          <span className="font-display text-2xl tracking-[0.18em]">VH</span>
-          <span className="text-[10px] uppercase tracking-[0.4em] text-brass">Uomo · Cairo</span>
+    <header className="sticky top-0 z-30 border-b border-stone/80 bg-ivory/85 backdrop-blur-xl">
+      <div className="shell flex items-center justify-between gap-6 py-3.5">
+        <Link href="/" className="group flex items-baseline gap-2.5" aria-label="VH Uomo">
+          <span className="font-display text-[26px] leading-none tracking-[0.16em]">VH</span>
+          <span className="hidden text-[9px] uppercase tracking-[0.46em] text-brass transition-opacity group-hover:opacity-70 sm:block">
+            Uomo
+          </span>
         </Link>
 
-        <nav className="hidden items-center gap-7 text-[11px] uppercase tracking-[0.22em] md:flex">
-          <Link href="/collections" className="hover:text-brass">{t(locale, 'nav.collections')}</Link>
-          <Link href="/atelier" className="hover:text-brass">{t(locale, 'nav.atelier')}</Link>
-          <Link href="/prive" className="hover:text-brass">{t(locale, 'nav.prive')}</Link>
-          <Link href="/account" className="hover:text-brass">{t(locale, 'nav.account')}</Link>
-          {(user?.role === 'owner' || user?.role === 'staff') && (
-            <Link href="/admin" className="text-brass hover:text-ink">{t(locale, 'nav.admin')}</Link>
-          )}
+        <nav className="hidden items-center gap-8 text-[10.5px] uppercase tracking-[0.24em] text-ink/75 md:flex">
+          <Link href="/collections" className="navlink hover:text-ink">{t(locale, 'nav.collections')}</Link>
+          <Link href="/atelier" className="navlink hover:text-ink">{t(locale, 'nav.atelier')}</Link>
+          <Link href="/prive" className="navlink hover:text-ink">{t(locale, 'nav.prive')}</Link>
+          <Link href="/account" className="navlink hover:text-ink">{t(locale, 'nav.account')}</Link>
+          {staff && <Link href="/admin" className="navlink text-brass hover:text-brass">{t(locale, 'nav.admin')}</Link>}
         </nav>
 
-        <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.18em]">
+        <div className="flex items-center gap-4 text-[10.5px] uppercase tracking-[0.2em]">
           <form action={setLocale}>
             <input type="hidden" name="locale" value={otherLocale} />
-            <button type="submit" className="hover:text-brass">{t(locale, 'common.language')}</button>
+            <button type="submit" className="navlink text-ink/60 hover:text-ink">{t(locale, 'common.language')}</button>
           </form>
-          <Link href="/cart" className="border border-ink px-3 py-2 hover:bg-ink hover:text-ivory">
-            {t(locale, 'nav.cart')}{count > 0 ? ` · ${count}` : ''}
+          <Link href="/cart" className="flex items-center gap-2 border border-stone px-3 py-2 transition-colors hover:border-brass hover:text-brass">
+            <span>{t(locale, 'nav.cart')}</span>
+            <span className="numeral text-[11px] text-brass">{String(count).padStart(2, '0')}</span>
           </Link>
         </div>
       </div>
 
-      <details className="group border-t border-stone md:hidden">
-        <summary className="shell flex cursor-pointer list-none items-center justify-between py-3 text-[11px] uppercase tracking-[0.22em] text-ink/70">
+      <details className="group border-t border-stone/70 md:hidden">
+        <summary className="shell flex cursor-pointer list-none items-center justify-between py-3 text-[10.5px] uppercase tracking-[0.26em] text-ink/70">
           <span>{t(locale, 'nav.menu')}</span>
-          <span aria-hidden className="text-base leading-none group-open:hidden">+</span>
-          <span aria-hidden className="hidden text-base leading-none group-open:inline">×</span>
+          <span aria-hidden className="relative block h-3 w-4">
+            <span className="absolute inset-x-0 top-0 h-px bg-current transition group-open:top-1.5 group-open:rotate-45" />
+            <span className="absolute inset-x-0 bottom-0 h-px bg-current transition group-open:bottom-1.5 group-open:-rotate-45" />
+          </span>
         </summary>
-        <nav className="shell grid gap-1 pb-4 text-[12px] uppercase tracking-[0.18em]">
-          <Link href="/collections" className="border-b border-stone/60 py-3">{t(locale, 'nav.collections')}</Link>
-          <Link href="/atelier" className="border-b border-stone/60 py-3">{t(locale, 'nav.atelier')}</Link>
-          <Link href="/prive" className="border-b border-stone/60 py-3">{t(locale, 'nav.prive')}</Link>
-          <Link href="/account" className="border-b border-stone/60 py-3">{t(locale, 'nav.account')}</Link>
-          {(user?.role === 'owner' || user?.role === 'staff') && (
-            <Link href="/admin" className="py-3 text-brass">{t(locale, 'nav.admin')}</Link>
-          )}
+        <nav className="shell grid pb-5 text-[12px] uppercase tracking-[0.2em]">
+          <Link href="/collections" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.collections')}</Link>
+          <Link href="/atelier" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.atelier')}</Link>
+          <Link href="/prive" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.prive')}</Link>
+          <Link href="/account" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.account')}</Link>
+          {staff && <Link href="/admin" className="border-t border-stone/70 py-3.5 text-brass">{t(locale, 'nav.admin')}</Link>}
         </nav>
       </details>
     </header>

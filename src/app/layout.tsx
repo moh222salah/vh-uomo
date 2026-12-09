@@ -1,10 +1,14 @@
 import type { Metadata, Viewport } from 'next';
+import { Fraunces, Inter } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import FloatingWhatsApp from '@/components/FloatingWhatsApp';
 import { WhatsAppProvider } from '@/components/WhatsAppContext';
 import { dir, getLocale } from '@/lib/i18n';
+
+const display = Fraunces({ subsets: ['latin'], weight: ['300', '400', '500'], style: ['normal'], variable: '--font-fraunces', display: 'swap' });
+const sans = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 
 const siteUrl = process.env.SITE_URL ?? 'http://localhost:3000';
 
@@ -38,7 +42,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale} dir={dir(locale)}>
+    <html lang={locale} dir={dir(locale)} className={`${display.variable} ${sans.variable}`}>
       <body className="min-h-screen bg-ivory text-ink antialiased">
         <a
           href="#main"
