@@ -12,7 +12,7 @@ export function LoginForm({ locale, next }: { locale: Locale; next: string }) {
   return (
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="next" value={next} />
-      {state.message ? <p className="border border-clay/30 bg-clay/5 p-3 text-sm text-clay">{state.message}</p> : null}
+      {state.message ? <p role="status" aria-live="polite" className="border border-clay/30 bg-clay/5 p-3 text-sm text-clay">{state.message}</p> : null}
       <div>
         <label className="label" htmlFor="email">{t(locale, 'common.email')}</label>
         <input id="email" name="email" type="email" className="field" required autoComplete="email" />
@@ -32,7 +32,7 @@ export function RegisterForm({ locale }: { locale: Locale }) {
   const [state, formAction] = useActionState(registerAction, emptyFormState);
   return (
     <form action={formAction} className="space-y-4">
-      {state.message ? <p className="border border-clay/30 bg-clay/5 p-3 text-sm text-clay">{state.message}</p> : null}
+      {state.message ? <p role="status" aria-live="polite" className="border border-clay/30 bg-clay/5 p-3 text-sm text-clay">{state.message}</p> : null}
       <div>
         <label className="label" htmlFor="name">{t(locale, 'common.name')}</label>
         <input id="name" name="name" className="field" required minLength={3} autoComplete="name" />

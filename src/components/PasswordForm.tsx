@@ -10,7 +10,7 @@ export function PasswordForm() {
   return (
     <form action={formAction} className="max-w-md space-y-4">
       {state.message ? (
-        <p className={`border p-3 text-sm ${state.ok ? 'border-stone bg-stone/30 text-ink/70' : 'border-clay/30 bg-clay/5 text-clay'}`}>
+        <p role="status" aria-live="polite" className={`border p-3 text-sm ${state.ok ? 'border-stone bg-stone/30 text-ink/70' : 'border-clay/30 bg-clay/5 text-clay'}`}>
           {state.message}
         </p>
       ) : null}

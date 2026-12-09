@@ -25,7 +25,7 @@ export default function AppointmentForm({
   return (
     <form action={formAction} className="space-y-5">
       {state.message ? (
-        <p className={`border p-3 text-sm ${state.ok ? 'border-brass/40 bg-brass/5 text-brass' : 'border-clay/30 bg-clay/5 text-clay'}`}>
+        <p role="status" aria-live="polite" className={`border p-3 text-sm ${state.ok ? 'border-brass/40 bg-brass/5 text-brass' : 'border-clay/30 bg-clay/5 text-clay'}`}>
           {state.message}
         </p>
       ) : null}

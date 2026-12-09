@@ -37,8 +37,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} dir={dir(locale)}>
       <body className="min-h-screen bg-ivory text-ink antialiased">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:border focus:border-ink focus:bg-ivory focus:px-4 focus:py-2 focus:text-xs focus:uppercase focus:tracking-[0.2em]"
+        >
+          {locale === 'ar' ? 'تخطَّ إلى المحتوى' : 'Skip to content'}
+        </a>
         <Header locale={locale} />
-        <main>{children}</main>
+        <main id="main">{children}</main>
         <Footer locale={locale} />
       </body>
     </html>
