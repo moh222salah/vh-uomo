@@ -3,6 +3,8 @@ import AppointmentForm from '@/components/AppointmentForm';
 import { bookableDates, slotAvailability } from '@/lib/appointments';
 import { getCurrentUser } from '@/lib/auth';
 import { getLocale, t } from '@/lib/i18n';
+import Photo from '@/components/Photo';
+import { photos } from '@/lib/imagery';
 
 export const metadata: Metadata = {
   title: 'Atelier',
@@ -27,6 +29,17 @@ export default async function AtelierPage() {
           <li>· Three fittings included in every commission</li>
           <li>· {t(locale, 'atelier.closed')}</li>
         </ul>
+        <div className="mt-10 grid gap-3 sm:grid-cols-2">
+          <div className="aspect-[3/2] overflow-hidden border border-stone bg-mist sm:col-span-2">
+            <Photo photo={photos['atelier-workshop']} alt={photos['atelier-workshop'].alt[locale]} sizes="(min-width: 768px) 44vw, 92vw" />
+          </div>
+          <div className="aspect-[3/2] overflow-hidden border border-stone bg-mist">
+            <Photo photo={photos['atelier-fitting']} alt={photos['atelier-fitting'].alt[locale]} sizes="(min-width: 768px) 22vw, 45vw" />
+          </div>
+          <div className="aspect-[3/2] overflow-hidden border border-stone bg-mist">
+            <Photo photo={photos['atelier-fabric']} alt={photos['atelier-fabric'].alt[locale]} sizes="(min-width: 768px) 22vw, 45vw" />
+          </div>
+        </div>
       </div>
       <div className="card p-6">
         <AppointmentForm

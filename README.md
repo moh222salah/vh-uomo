@@ -126,6 +126,37 @@ Two gates are therefore **not** met yet: staging/production proof (no host) and 
 
 ---
 
+## Photography and licences
+
+Every photograph on the storefront is licensed stock from [Pexels](https://www.pexels.com) under the
+[Pexels License](https://www.pexels.com/license/): free to use, including commercially, with no
+attribution required. Attribution is recorded here anyway so the source of each image is traceable.
+
+The photographs illustrate the category of each garment. They are **not** photographs of VH Uomo stock,
+of VH Uomo clients, or of the atelier on Sherif Street. Replacing them with the maison's own
+photography means dropping new files into `public/images/` with the same names and widths.
+
+Each source file is served as WebP at two widths (800 and 400 px for portraits, 1200 and 600 px for
+landscapes), cropped to the ratio the layout uses, and the markup carries `srcset`, `sizes`, an
+intrinsic `width`/`height` and lazy loading below the fold.
+
+| File base | Subject | Source |
+|---|---|---|
+| `hero-fitting` | A tailor measuring a client with a tape measure | https://www.pexels.com/photo/a-tailor-measuring-a-client-using-a-tape-measure-6766382/ |
+| `atelier-workshop` | Tailor's workshop with custom suits and tools | https://www.pexels.com/photo/tailor-s-workshop-with-elegant-custom-suits-and-tools-41067767/ |
+| `atelier-fabric` | Rolls of suiting fabrics and paper patterns | https://www.pexels.com/photo/rolls-of-assorted-fabrics-and-textiles-and-sewing-patterns-inside-tailor-atelier-3965543/ |
+| `atelier-fitting` | A tailor measuring a man's sleeves | https://www.pexels.com/photo/a-tailor-measuring-a-man-s-sleeves-6765645/ |
+| `studio-ties` | Interior of a modern tailor atelier and studio | https://www.pexels.com/photo/interior-of-modern-tailor-atelier-or-studio-3965556/ |
+| `suit-blue` | Model in a navy dinner jacket | https://www.pexels.com/photo/handsome-model-in-dinner-jacket-20440142/ |
+| `suit-tuxedo` | Portrait in a black suit and bow tie | https://www.pexels.com/photo/elegant-portrait-of-man-in-a-black-suit-and-bow-tie-34946637/ |
+| `overcoat-camel` | Man in a beige overcoat on a city street | https://www.pexels.com/photo/stylish-man-in-beige-overcoat-on-city-street-29571692/ |
+| `knit-linen` | Man in a light natural-fibre shirt | https://www.pexels.com/photo/man-in-a-linen-sweatshirt-18312640/ |
+| `street-coat` | Man in an overcoat crossing the street | https://www.pexels.com/photo/a-stylish-man-in-an-overcoat-crossing-the-street-11585501/ |
+| `accessories-watch` | Flat lay of a leather belt, a watch and fragrance | https://www.pexels.com/photo/elegant-men-s-fashion-accessories-flat-lay-34150927/ |
+| `accessories-shoes` | Leather shoes and a belt in dramatic light | https://www.pexels.com/photo/elegant-men-s-accessories-in-dramatic-light-36028865/ |
+
+Which photograph a product or collection uses is set in `src/lib/imagery.ts`.
+
 ## License
 
 Proprietary. Client work for VH Uomo / NDS Digital; all rights reserved. See `LICENSE`.

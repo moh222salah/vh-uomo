@@ -1,5 +1,7 @@
 import Link from 'next/link';
+import Photo from '@/components/Photo';
 import ProductCard from '@/components/ProductCard';
+import { collectionPhoto, photos } from '@/lib/imagery';
 import { listCollections, listProducts } from '@/lib/catalog';
 import { getLocale, pick, t } from '@/lib/i18n';
 
@@ -21,12 +23,17 @@ export default async function HomePage() {
               <Link href="/atelier" className="btn btn-ghost">{t(locale, 'home.hero.secondary')}</Link>
             </div>
           </div>
-          <div className="relative flex items-end justify-center border border-stone bg-[#fffdf9] p-8">
-            <div className="absolute inset-6 border border-stone/70" />
-            <div className="relative text-center">
-              <div className="font-display text-6xl tracking-[0.2em]">VH</div>
-              <div className="mt-2 text-[10px] uppercase tracking-[0.45em] text-brass">Maison Prive</div>
-              <p className="mx-auto mt-6 max-w-[15rem] text-xs leading-relaxed text-ink/60">
+          <div className="relative aspect-[4/5] overflow-hidden border border-stone bg-mist">
+            <Photo
+              photo={photos['hero-fitting']}
+              alt={photos['hero-fitting'].alt[locale]}
+              sizes="(min-width: 768px) 44vw, 92vw"
+              priority
+            />
+            <div className="absolute inset-x-4 bottom-4 border border-white/50 bg-[#fffdf9]/92 px-5 py-4 text-center backdrop-blur-sm">
+              <div className="font-display text-4xl tracking-[0.22em]">VH</div>
+              <div className="mt-1 text-[9px] uppercase tracking-[0.45em] text-brass">Maison Prive</div>
+              <p className="mx-auto mt-3 max-w-[16rem] text-[11px] leading-relaxed text-ink/60">
                 {t(locale, 'brand.tagline')} · Est. 2014
               </p>
             </div>
@@ -46,13 +53,22 @@ export default async function HomePage() {
             <Link
               key={collection.slug}
               href={`/collections/${collection.slug}`}
-              className="group bg-ivory p-6 transition hover:bg-mist"
+              className="group bg-ivory transition hover:bg-mist"
             >
-              <div className="eyebrow">{String(collection.position + 1).padStart(2, '0')}</div>
-              <h3 className="mt-3 text-lg">{pick(collection as unknown as Record<string, unknown>, 'name', locale)}</h3>
-              <p className="mt-2 text-xs leading-relaxed text-ink/60">
-                {pick(collection as unknown as Record<string, unknown>, 'tagline', locale)}
-              </p>
+              <div className="aspect-[3/2] overflow-hidden border-b border-stone">
+                <Photo
+                  photo={collectionPhoto(collection.slug)}
+                  alt={collectionPhoto(collection.slug).alt[locale]}
+                  sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 90vw"
+                />
+              </div>
+              <div className="p-6">
+                <div className="eyebrow">{String(collection.position + 1).padStart(2, '0')}</div>
+                <h3 className="mt-3 text-lg">{pick(collection as unknown as Record<string, unknown>, 'name', locale)}</h3>
+                <p className="mt-2 text-xs leading-relaxed text-ink/60">
+                  {pick(collection as unknown as Record<string, unknown>, 'tagline', locale)}
+                </p>
+              </div>
             </Link>
           ))}
         </div>
@@ -62,7 +78,7 @@ export default async function HomePage() {
         <h2 className="text-2xl md:text-3xl">{t(locale, 'home.edit.title')}</h2>
         <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {featured.map((product) => (
-            <ProductCard key={product.id} product={product} locale={locale} swatch="#1c2434" />
+            <ProductCard key={product.id} product={product} locale={locale} />
           ))}
         </div>
       </section>

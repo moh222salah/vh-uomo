@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import ProductCard from '@/components/ProductCard';
 import { getCollection, listProducts } from '@/lib/catalog';
 import { getLocale, pick, t } from '@/lib/i18n';
+import Photo from '@/components/Photo';
+import { collectionPhoto } from '@/lib/imagery';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -22,8 +24,20 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
   return (
     <div className="shell py-14">
       <Link href="/collections" className="text-[11px] uppercase tracking-[0.2em] text-brass">← {t(locale, 'collections.title')}</Link>
-      <h1 className="mt-5 text-3xl md:text-4xl">{pick(collection as unknown as Record<string, unknown>, 'name', locale)}</h1>
-      <p className="mt-3 max-w-xl text-sm text-ink/65">{pick(collection as unknown as Record<string, unknown>, 'tagline', locale)}</p>
+      <div className="mt-5 grid gap-8 md:grid-cols-[1.1fr_0.9fr] md:items-center">
+        <div>
+          <h1 className="text-3xl md:text-4xl">{pick(collection as unknown as Record<string, unknown>, 'name', locale)}</h1>
+          <p className="mt-3 max-w-xl text-sm text-ink/65">{pick(collection as unknown as Record<string, unknown>, 'tagline', locale)}</p>
+        </div>
+        <div className="aspect-[3/2] overflow-hidden border border-stone bg-mist">
+          <Photo
+            photo={collectionPhoto(collection.slug)}
+            alt={collectionPhoto(collection.slug).alt[locale]}
+            sizes="(min-width: 768px) 40vw, 92vw"
+            priority
+          />
+        </div>
+      </div>
 
       {products.length === 0 ? (
         <p className="mt-12 text-sm text-ink/60">{t(locale, 'collections.empty')}</p>

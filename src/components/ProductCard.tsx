@@ -1,26 +1,26 @@
 import Link from 'next/link';
+import Photo from '@/components/Photo';
 import { formatMoney } from '@/lib/money';
-import { pick, t } from '@/lib/i18n';
+import { getLocale, pick, t } from '@/lib/i18n';
+import { productPhoto } from '@/lib/imagery';
 import type { Locale, Product } from '@/lib/types';
 
-export default function ProductCard({
+export default async function ProductCard({
   product,
   locale,
-  swatch,
 }: {
   product: Product;
   locale: Locale;
   swatch?: string;
 }) {
+  const photo = productPhoto(product.slug);
+  const alt = photo.alt[locale];
   return (
     <Link href={`/product/${product.slug}`} className="group block">
-      <div
-        className="relative flex aspect-[4/5] items-end justify-between overflow-hidden border border-stone p-5 transition group-hover:border-ink"
-        style={{ background: `linear-gradient(150deg, ${swatch ?? product.accent ?? '#ded6c8'}30, #fffdf9 62%)` }}
-      >
-        <span className="font-display text-4xl leading-none text-ink/30">{product.name_en.slice(0, 1)}</span>
+      <div className="relative aspect-[4/5] overflow-hidden border border-stone bg-mist transition group-hover:border-ink">
+        <Photo photo={photo} alt={alt} sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 90vw" />
         {product.made_to_measure ? (
-          <span className="border border-ink/20 px-2 py-1 text-[9px] uppercase tracking-[0.2em] text-ink/60">
+          <span className="absolute bottom-4 left-4 border border-white/60 bg-ivory/90 px-2 py-1 text-[9px] uppercase tracking-[0.2em] text-ink/70">
             {t(locale, 'product.mtm')}
           </span>
         ) : null}

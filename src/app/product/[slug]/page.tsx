@@ -5,6 +5,8 @@ import AddToCartForm from '@/components/AddToCartForm';
 import { getProduct } from '@/lib/catalog';
 import { formatMoney } from '@/lib/money';
 import { getLocale, pick, t } from '@/lib/i18n';
+import Photo from '@/components/Photo';
+import { productPhoto } from '@/lib/imagery';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -56,12 +58,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </nav>
 
       <div className="mt-8 grid gap-12 md:grid-cols-[1.05fr_0.95fr]">
-        <div
-          className="flex aspect-[4/5] items-end justify-between border border-stone p-8"
-          style={{ background: `linear-gradient(160deg, ${variants[0]?.color_hex ?? '#ded6c8'}22, #fffdf9 70%)` }}
-        >
-          <span className="font-display text-6xl leading-none text-ink/20">{product.name_en.slice(0, 1)}</span>
-          <span className="text-[10px] uppercase tracking-[0.3em] text-ink/40">{fabric?.mill ?? 'Maison cloth'}</span>
+        <div className="relative aspect-[4/5] overflow-hidden border border-stone bg-mist">
+          <Photo
+            photo={productPhoto(product.slug)}
+            alt={productPhoto(product.slug).alt[locale]}
+            sizes="(min-width: 768px) 46vw, 92vw"
+            priority
+          />
+          <span className="absolute bottom-4 left-4 bg-ivory/90 px-3 py-1 text-[10px] uppercase tracking-[0.3em] text-ink/60">
+            {fabric?.mill ?? 'Maison cloth'}
+          </span>
         </div>
 
         <div>
