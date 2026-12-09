@@ -100,7 +100,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
 
       const key = new THREE.DirectionalLight(0xfff3e4, 3.6);
       key.position.set(2.0, 3.1, 2.6);
-      const fill = new THREE.DirectionalLight(0x9aafcc, 1.3);
+      const fill = new THREE.DirectionalLight(0xa6b8d2, 1.6);
       fill.position.set(-2.6, 1.0, 1.8);
       const rim = new THREE.DirectionalLight(0xd08a4a, 2.4);
       rim.position.set(-1.8, 1.9, -2.3);
@@ -167,8 +167,8 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         [1.46, 0.102],
       ];
       const TOP = 1.46;
-      const V_BOTTOM = 0.54;
-      const V_MAX = 0.33;
+      const V_BOTTOM = 0.78;
+      const V_MAX = 0.44;
       const rAt = (y: number) => {
         const first = PROFILE[0] ?? [0.02, 0.29];
         if (y <= first[0]) return first[1];
@@ -231,8 +231,8 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
       const shirtCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.093, 0.099, 0.08, 36, 1, true), shirtMat);
       shirtCollar.position.y = 1.5;
       garment.add(shirtCollar);
-      const neck = new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.05, 8, 24), formMat);
-      neck.position.y = 1.55;
+      const neck = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.02, 8, 24), formMat);
+      neck.position.y = 1.56;
       garment.add(neck);
 
       // ---- silk tie, laid down the shirt following the chest
@@ -265,12 +265,12 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
       const lapelShape = (sign: number) => {
         const s = new THREE.Shape();
         const pts: [number, number][] = [
-          [0.016, 0.012],
-          [-0.085, 0.0],
-          [-0.052, -0.13],
-          [-0.072, -0.15],
-          [-0.018, -0.33],
-          [0.014, -0.29],
+          [0.02, 0.02],
+          [-0.115, 0.005],
+          [-0.07, -0.14],
+          [-0.1, -0.165],
+          [-0.03, -0.42],
+          [0.012, -0.36],
         ];
         const start = pts[0] ?? [0, 0];
         s.moveTo(sign * start[0], start[1]);
@@ -281,7 +281,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
       for (const side of [-1, 1]) {
         const lapel = new THREE.Mesh(
           new THREE.ExtrudeGeometry(lapelShape(side), {
-            depth: 0.016,
+            depth: 0.02,
             bevelEnabled: true,
             bevelSize: 0.005,
             bevelThickness: 0.005,
@@ -289,21 +289,25 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
           }),
           woolEdge,
         );
-        lapel.position.set(side * 0.043, 1.4, 0.086);
-        lapel.rotation.set(-0.34, -side * 0.1, 0);
+        lapel.position.set(side * 0.046, 1.4, 0.09);
+        lapel.rotation.set(-0.3, -side * 0.06, 0);
         garment.add(lapel);
       }
 
       // ---- sleeves, tucked into the shoulder and hanging with a cuff
       for (const side of [-1, 1]) {
         const arm = new THREE.Group();
-        arm.position.set(side * 0.3, 1.3, 0);
-        arm.rotation.z = side * 0.055;
-        const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.104, 0.084, 0.72, 30, 1, true), wool);
-        sleeve.position.y = -0.3;
+        arm.position.set(side * 0.288, 1.31, 0);
+        arm.rotation.z = side * 0.05;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(1, 26, 18), wool);
+        head.scale.set(0.1, 0.085, 0.105);
+        head.position.y = -0.02;
+        arm.add(head);
+        const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.099, 0.078, 0.74, 30, 1, true), wool);
+        sleeve.position.y = -0.36;
         arm.add(sleeve);
-        const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.086, 0.086, 0.05, 30, 1, true), woolEdge);
-        cuff.position.y = -0.645;
+        const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.05, 30, 1, true), woolEdge);
+        cuff.position.y = -0.71;
         arm.add(cuff);
         garment.add(arm);
       }
@@ -330,10 +334,6 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
       const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.48, 0.08, 56), stone);
       plinth.position.y = -0.04;
       garment.add(plinth);
-      const plinthEdge = new THREE.Mesh(new THREE.TorusGeometry(0.441, 0.0035, 8, 72), brass);
-      plinthEdge.rotation.x = Math.PI / 2;
-      plinthEdge.position.y = 0.001;
-      garment.add(plinthEdge);
 
       const shadowCanvas = document.createElement('canvas');
       shadowCanvas.width = 128;
