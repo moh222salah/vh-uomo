@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import CheckoutForm from '@/components/CheckoutForm';
+import CheckoutSummary from '@/components/CheckoutSummary';
 import { readCart, readCartToken } from '@/lib/cart';
 import { getCurrentUser } from '@/lib/auth';
 import { computeTotals } from '@/lib/pricing';
@@ -44,38 +45,20 @@ export default async function CheckoutPage() {
           name={user?.name ?? ''}
           phone={user?.phone ?? ''}
         />
-        <aside className="card h-fit p-6">
-          <h2 className="text-lg">{t(locale, 'cart.title')}</h2>
-          <ul className="mt-4 space-y-3 text-sm">
-            {lines.map((line) => (
-              <li key={line.variantId} className="flex justify-between gap-3">
-                <span className="text-ink/70">
-                  {line.productName}
-                  <span className="block text-[11px] text-ink/45">{line.color} · {line.size} · ×{line.qty}</span>
-                </span>
-                <span>{formatMoney(line.unitPriceCents * line.qty, locale)}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="rule my-4" />
-          <div className="flex justify-between text-sm">
-            <span className="text-ink/60">{t(locale, 'cart.subtotal')}</span>
-            <span>{formatMoney(totals.subtotalCents, locale)}</span>
-          </div>
-          <div className="mt-1 flex justify-between text-sm">
-            <span className="text-ink/60">{t(locale, 'cart.shipping')}</span>
-            <span>{formatMoney(totals.shippingCents, locale)}</span>
-          </div>
-          {totals.discountCents > 0 ? (
-            <div className="mt-1 flex justify-between text-sm text-brass">
-              <span>{t(locale, 'cart.discount')}</span>
-              <span>−{formatMoney(totals.discountCents, locale)}</span>
-            </div>
-          ) : null}
-          <p className="mt-3 text-[11px] leading-relaxed text-ink/50">
-            {t(locale, 'checkout.totalNote')}
-          </p>
-        </aside>
+        <CheckoutSummary
+          locale={locale}
+          tier={user?.membership_tier ?? 'none'}
+          formId="checkout-form"
+          lines={lines.map((line) => ({
+            variantId: line.variantId,
+            productName: line.productName,
+            color: line.color,
+            size: line.size,
+            qty: line.qty,
+            unitPriceCents: line.unitPriceCents,
+            madeToMeasure: line.madeToMeasure,
+          }))}
+        />
       </div>
     </div>
   );

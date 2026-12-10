@@ -58,7 +58,7 @@ const STRINGS: Record<string, Entry> = {
 
   'footer.hours': { en: 'Sunday to Thursday, 11:00 – 20:00', ar: 'الأحد إلى الخميس، ١١:٠٠ – ٢٠:٠٠' },
   'cart.deliveryNote': { en: 'Delivery is calculated from the governorate at checkout.', ar: 'تُحسب مصاريف التوصيل حسب المحافظة عند إتمام الطلب.' },
-  'checkout.totalNote': { en: 'The total is confirmed on the next screen with the delivery band for the chosen governorate.', ar: 'يُثبَّت الإجمالي في الشاشة التالية مع شريحة التوصيل الخاصة بالمحافظة المختارة.' },
+  'checkout.totalNote': { en: 'The delivery band and the cash-on-delivery fee are included in the total above, before you submit.', ar: 'شريحة التوصيل ورسوم الدفع عند الاستلام محسوبة في الإجمالي بالأعلى قبل التأكيد.' },
   'cart.mtm': { en: 'Made to measure', ar: 'تفصيل خاص' },
   'account.nextTier': { en: 'Next tier', ar: 'المستوى التالي' },
   'account.order': { en: 'Order', ar: 'الطلب' },

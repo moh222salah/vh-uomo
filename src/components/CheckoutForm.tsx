@@ -17,7 +17,7 @@ export default function CheckoutForm({ locale, email, name, phone }: { locale: L
   const [state, formAction] = useActionState(checkoutAction, emptyFormState);
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form id="checkout-form" action={formAction} className="space-y-6">
       {state.message ? (
         <p role="status" aria-live="polite" className="border border-clay/30 bg-clay/5 p-3 text-sm text-clay">{state.message}</p>
       ) : null}
