@@ -19,8 +19,8 @@ const STAGE_LOOKS = [
   { jacket: 0.16, gap: 0.07, tape: 1, cloth: 0, finish: 0 },
   { jacket: 0.34, gap: 0.07, tape: 0.3, cloth: 1, finish: 0 },
   { jacket: 0.94, gap: 0.08, tape: 0, cloth: 0.12, finish: 0 },
-  { jacket: 0.97, gap: 0.012, tape: 0, cloth: 0, finish: 0.55 },
-  { jacket: 1, gap: 0, tape: 0, cloth: 0, finish: 1 },
+  { jacket: 0.97, gap: 0.008, tape: 0, cloth: 0, finish: 0.55 },
+  { jacket: 1, gap: -0.008, tape: 0, cloth: 0, finish: 1 },
 ];
 
 type Props = {
