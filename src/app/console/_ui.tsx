@@ -1,0 +1,138 @@
+import Link from 'next/link';
+import type { OrderStatus } from '@/lib/types';
+
+/** Arabic label + English gloss for every order status the store can hold. */
+export const STATUS: Record<OrderStatus, { ar: string; en: string; tone: string }> = {
+  pending: { ar: 'بانتظار التأكيد', en: 'pending', tone: 'border-brass/50 text-brass' },
+  confirmed: { ar: 'مؤكد', en: 'confirmed', tone: 'border-jade/50 text-jade' },
+  in_atelier: { ar: 'في الأتيليه', en: 'in atelier', tone: 'border-jade/50 text-jade' },
+  shipped: { ar: 'تم الشحن', en: 'shipped', tone: 'border-ink/40 text-ink' },
+  delivered: { ar: 'تم التسليم', en: 'delivered', tone: 'border-ink/25 text-ink/80' },
+  cancelled: { ar: 'ملغي', en: 'cancelled', tone: 'border-clay/50 text-clay' },
+};
+
+export const PAYMENT: Record<string, { ar: string; en: string }> = {
+  cod: { ar: 'الدفع عند الاستلام', en: 'cash on delivery' },
+  bank_transfer: { ar: 'تحويل بنكي', en: 'bank transfer' },
+  atelier: { ar: 'تحصيل في الأتيليه', en: 'paid at the atelier' },
+};
+
+export const AUDIT_LABELS: Record<string, string> = {
+  'order.created': 'طلب جديد',
+  'order.status': 'تغيير حالة طلب',
+  'order.phone': 'رقم واتساب أضيف للطلب',
+  'stock.updated': 'تعديل مخزون',
+  'product.updated': 'تعديل منتج',
+  'product.toggle': 'نشر أو أرشفة منتج',
+  'user.password': 'تغيير كلمة مرور',
+  'user.registered': 'تسجيل حساب',
+  'prive.requested': 'طلب عضوية',
+  'return.requested': 'طلب إرجاع جديد',
+  'return.status': 'تغيير حالة إرجاع',
+};
+
+const NUMBERS = new Intl.NumberFormat('ar-EG');
+
+/** Arabic-Indic digits everywhere in the console, so counts and money match. */
+export function count(value: number): string {
+  return NUMBERS.format(value);
+}
+
+const WHEN = new Intl.DateTimeFormat('ar-EG', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'Africa/Cairo',
+});
+
+/** Cairo time with Arabic month names, e.g. ١٠ ديسمبر ٢٠٢٦، ٥:٢٠ ص */
+export function when(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return String(iso);
+  return WHEN.format(date);
+}
+
+export function StatusBadge({ status }: { status: OrderStatus }) {
+  const meta = STATUS[status] ?? { ar: status, en: status, tone: 'border-stone text-ink/70' };
+  return (
+    <span className={`inline-flex items-center gap-1.5 border px-2 py-0.5 text-[11px] ${meta.tone}`}>
+      {meta.ar}
+      <span className="text-[9px] uppercase tracking-[0.18em] opacity-60">{meta.en}</span>
+    </span>
+  );
+}
+
+export function PageHead({
+  title,
+  en,
+  note,
+  children,
+}: {
+  title: string;
+  en: string;
+  note?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone pb-4">
+      <div>
+        <h1 className="text-2xl leading-tight">{title}</h1>
+        <p className="mt-1 text-[10px] uppercase tracking-[0.28em] text-ink/40">{en}</p>
+        {note ? <p className="mt-2 max-w-2xl text-xs leading-relaxed text-ink/60">{note}</p> : null}
+      </div>
+      {children ? <div className="flex flex-wrap items-center gap-3">{children}</div> : null}
+    </div>
+  );
+}
+
+export function Notice({ saved, error }: { saved?: string; error?: string }) {
+  if (!error && !saved) return null;
+  if (error) {
+    return (
+      <p className="mt-4 border border-clay/50 bg-clay/10 px-3 py-2 text-sm text-clay" role="alert">
+        {error}
+      </p>
+    );
+  }
+  const text =
+    saved === '0'
+      ? 'لم يتغيّر شيء: الأرقام كما هي، ولم يُكتب أي صف.'
+      : saved === '1'
+        ? 'تم الحفظ. التغيير مسجّل في سجل التدقيق باسمك.'
+        : `تم الحفظ. عدد الصفوف التي تغيّرت: ${saved}.`;
+  return (
+    <p className="mt-4 border border-jade/40 bg-jade/10 px-3 py-2 text-sm text-jade" role="status">
+      {text}
+    </p>
+  );
+}
+
+export function Kpi({
+  label,
+  en,
+  value,
+  note,
+  href,
+}: {
+  label: string;
+  en: string;
+  value: string;
+  note?: string;
+  href?: string;
+}) {
+  const body = (
+    <>
+      <p className="text-[10px] uppercase tracking-[0.28em] text-brass">{label}</p>
+      <p className="mt-2 text-2xl leading-none">{value}</p>
+      {note ? <p className="mt-2 text-[11px] text-ink/50">{note}</p> : null}
+      <p className="mt-2 text-[9px] uppercase tracking-[0.2em] text-ink/25">{en}</p>
+    </>
+  );
+  return href ? (
+    <Link href={href} className="tier-card block p-4 transition-colors hover:border-brass/60">
+      {body}
+    </Link>
+  ) : (
+    <div className="tier-card p-4">{body}</div>
+  );
+}
