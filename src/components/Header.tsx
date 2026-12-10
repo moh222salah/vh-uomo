@@ -25,6 +25,7 @@ export default async function Header({ locale }: { locale: Locale }) {
           <Link href="/collections" className="navlink hover:text-ink">{t(locale, 'nav.collections')}</Link>
           <Link href="/atelier" className="navlink hover:text-ink">{t(locale, 'nav.atelier')}</Link>
           <Link href="/prive" className="navlink hover:text-ink">{t(locale, 'nav.prive')}</Link>
+          <Link href="/returns" className="navlink hover:text-ink">{t(locale, 'nav.returns')}</Link>
           <Link href="/account" className="navlink hover:text-ink">{t(locale, 'nav.account')}</Link>
           {staff && <Link href="/admin" className="navlink text-brass hover:text-brass">{t(locale, 'nav.admin')}</Link>}
         </nav>
@@ -53,6 +54,7 @@ export default async function Header({ locale }: { locale: Locale }) {
           <Link href="/collections" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.collections')}</Link>
           <Link href="/atelier" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.atelier')}</Link>
           <Link href="/prive" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.prive')}</Link>
+          <Link href="/returns" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.returns')}</Link>
           <Link href="/account" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.account')}</Link>
           {staff && <Link href="/admin" className="border-t border-stone/70 py-3.5 text-brass">{t(locale, 'nav.admin')}</Link>}
         </nav>

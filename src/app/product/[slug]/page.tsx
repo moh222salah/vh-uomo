@@ -128,6 +128,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 </div>
               </dl>
             ) : null}
+            <Link href="/provenance" className="mt-6 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
+              {t(locale, 'product.provenance')} →
+            </Link>
             {product.made_to_measure ? (
               <Link href="/atelier" className="btn btn-ghost mt-6">{t(locale, 'home.hero.secondary')}</Link>
             ) : null}

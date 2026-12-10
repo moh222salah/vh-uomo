@@ -15,6 +15,10 @@ const STRINGS: Record<string, Entry> = {
   'nav.cart': { en: 'Cart', ar: 'السلة' },
   'nav.admin': { en: 'Admin', ar: 'الإدارة' },
   'nav.menu': { en: 'Menu', ar: 'القائمة' },
+  'nav.returns': { en: 'Returns', ar: 'الإرجاع' },
+  'admin.returns': { en: 'Returns', ar: 'الإرجاع' },
+  'product.demoChip': { en: 'Demo piece', ar: 'قطعة تجريبية' },
+  'product.provenance': { en: 'What is real in this shop', ar: 'ما هو حقيقي في هذا المتجر' },
   'home.hero.eyebrow': { en: 'Maison Prive · Winter 2026', ar: 'ميزون بريفيه · شتاء ٢٠٢٦' },
   'home.hero.title': { en: 'Style is not what you wear. It is how you arrive.', ar: 'الأناقة ليست ما ترتديه. الأناقة هي كيف تحضر.' },
   'home.hero.body': {

@@ -35,6 +35,7 @@ export default function Footer({ locale }: { locale: Locale }) {
             <div className="eyebrow">{t(locale, 'footer.services')}</div>
             <ul className="mt-4 space-y-2.5 text-sm text-ink/70">
               <li><Link href="/account" className="hover:text-brass">{t(locale, 'footer.track')}</Link></li>
+              <li><Link href="/returns" className="hover:text-brass">{t(locale, 'nav.returns')}</Link></li>
               <li><Link href="/atelier" className="hover:text-brass">{t(locale, 'nav.atelier')}</Link></li>
               <li><Link href="/collections" className="hover:text-brass">{t(locale, 'nav.collections')}</Link></li>
             </ul>
