@@ -3,6 +3,7 @@ import Photo from '@/components/Photo';
 import ProductCard from '@/components/ProductCard';
 import Reveal from '@/components/Reveal';
 import Garment3D from '@/components/Garment3D';
+import StagesMaking from '@/components/StagesMaking';
 import { collectionPhoto, photoSrc, photoSrcSet, photos } from '@/lib/imagery';
 import { listCollections, listProducts } from '@/lib/catalog';
 import { getLocale, pick, t } from '@/lib/i18n';
@@ -15,6 +16,7 @@ export default async function HomePage() {
   const featured = await listProducts({ featured: true, limit: 4 });
   const hero = photos['hero-fitting'];
   const ticker = t(locale, 'home.ticker');
+  const stages = STAGES.map((n) => ({ n, name: t(locale, `stage.${n}.name`), body: t(locale, `stage.${n}.body`) }));
 
   return (
     <div>
@@ -118,30 +120,24 @@ export default async function HomePage() {
       </section>
 
       <section className="border-y border-stone bg-mist/30">
-        <div className="shell py-20">
-          <div className="grid gap-12 md:grid-cols-[0.85fr_1.15fr]">
-            <div>
-              <Reveal>
-                <p className="eyebrow">02 — {t(locale, 'stages.eyebrow')}</p>
-                <h2 className="mt-4 text-3xl md:text-[2.6rem]">{t(locale, 'stages.title')}</h2>
-                <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink/60">{t(locale, 'stages.body')}</p>
-                <Link href="/atelier" className="btn btn-ghost mt-8">{t(locale, 'stages.cta')}</Link>
-              </Reveal>
+        <div className="shell py-16 md:py-20">
+          <Reveal>
+            <p className="eyebrow">02 — {t(locale, 'stages.eyebrow')}</p>
+            <h2 className="mt-4 max-w-[24ch] text-3xl md:text-[2.6rem]">{t(locale, 'stages.title')}</h2>
+            <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
+              <p className="max-w-md text-sm leading-relaxed text-ink/60">{t(locale, 'stages.body')}</p>
+              <Link href="/atelier" className="btn btn-ghost">{t(locale, 'stages.cta')}</Link>
             </div>
-            <ol className="divide-y divide-stone border-t border-stone">
-              {STAGES.map((n, index) => (
-                <Reveal key={n} delay={index * 70}>
-                  <li className="group flex gap-5 py-6 md:gap-8">
-                    <span className="numeral mt-1 w-8 shrink-0 text-sm text-brass">{String(n).padStart(2, '0')}</span>
-                    <div>
-                      <h3 className="text-xl transition-colors group-hover:text-brass">{t(locale, `stage.${n}.name`)}</h3>
-                      <p className="mt-1.5 max-w-md text-sm leading-relaxed text-ink/55">{t(locale, `stage.${n}.body`)}</p>
-                    </div>
-                  </li>
-                </Reveal>
-              ))}
-            </ol>
-          </div>
+          </Reveal>
+          <StagesMaking
+            stages={stages}
+            posterSrc={photoSrc(hero)}
+            posterSrcSet={photoSrcSet(hero)}
+            alt={hero.alt[locale]}
+            label={t(locale, 'hero.3d.label')}
+            hint={t(locale, 'hero.3d.hint')}
+            caption={t(locale, 'stages.eyebrow')}
+          />
         </div>
       </section>
 

@@ -1,0 +1,85 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import Garment3D from '@/components/Garment3D';
+
+type Stage = { n: number; name: string; body: string };
+
+type Props = {
+  stages: Stage[];
+  posterSrc: string;
+  posterSrcSet?: string;
+  alt: string;
+  label: string;
+  hint: string;
+  caption: string;
+};
+
+/**
+ * The five stages of the making, with the cut held beside them. Scrolling the
+ * list drives the garment: measurement, cloth, cutting, fitting, finishing.
+ */
+export default function StagesMaking({ stages, posterSrc, posterSrcSet, alt, label, hint, caption }: Props) {
+  const [active, setActive] = useState(0);
+  const items = useRef<(HTMLLIElement | null)[]>([]);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const index = Number((entry.target as HTMLElement).dataset.stage);
+          if (!Number.isNaN(index)) setActive(index);
+        }
+      },
+      { rootMargin: '-45% 0px -45% 0px', threshold: 0 },
+    );
+    for (const item of items.current) if (item) observer.observe(item);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div className="mt-10 grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:items-start md:gap-12">
+      <div className="sticky top-16 z-10 md:top-24">
+        <div className="relative aspect-[5/4] overflow-hidden border border-stone bg-mist/40 md:aspect-[4/5]">
+          <Garment3D
+            posterSrc={posterSrc}
+            posterSrcSet={posterSrcSet}
+            alt={alt}
+            stage={active}
+            className="absolute inset-0 h-full w-full"
+            label={label}
+            hint={hint}
+          />
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-baseline justify-between p-3">
+            <span className="numeral bg-ivory/70 px-2 py-1 text-[11px] text-brass backdrop-blur-sm">
+              {String(active + 1).padStart(2, '0')} / 05
+            </span>
+            <span className="text-[9px] uppercase tracking-[0.3em] text-ink/45">{caption}</span>
+          </div>
+        </div>
+      </div>
+
+      <ol className="divide-y divide-stone border-t border-stone">
+        {stages.map((stage, index) => (
+          <li
+            key={stage.n}
+            data-stage={index}
+            ref={(element) => {
+              items.current[index] = element;
+            }}
+            className={`group flex gap-5 py-6 transition-opacity md:gap-8 ${index === active ? 'opacity-100' : 'opacity-60'}`}
+          >
+            <span className="numeral mt-1 w-8 shrink-0 text-sm text-brass">{String(stage.n).padStart(2, '0')}</span>
+            <div>
+              <h3 className={`text-xl transition-colors ${index === active ? 'text-brass' : 'group-hover:text-brass'}`}>
+                {stage.name}
+              </h3>
+              <p className="mt-1.5 max-w-md text-sm leading-relaxed text-ink/55">{stage.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
