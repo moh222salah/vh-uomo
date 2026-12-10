@@ -77,7 +77,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         const height = host.clientHeight || 450;
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-        let pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+        let pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
         renderer.setPixelRatio(pixelRatio);
         renderer.setSize(width, height, false);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -150,51 +150,83 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
 
         // ---- materials: midnight wool with a chalk pinstripe, satin facings, white poplin
         const clothCanvas = document.createElement('canvas');
-        clothCanvas.width = 256;
-        clothCanvas.height = 256;
+        clothCanvas.width = 512;
+        clothCanvas.height = 512;
+        const bumpCanvas = document.createElement('canvas');
+        bumpCanvas.width = 512;
+        bumpCanvas.height = 512;
         const cctx = clothCanvas.getContext('2d');
-        if (cctx) {
-          cctx.fillStyle = '#1c2c4f';
-          cctx.fillRect(0, 0, 256, 256);
-          for (let i = 0; i < 2600; i += 1) {
-            cctx.fillStyle = `rgba(${150 + Math.random() * 60},${170 + Math.random() * 60},${210 + Math.random() * 40},${0.04 + Math.random() * 0.06})`;
-            cctx.fillRect(Math.random() * 256, Math.random() * 256, 1, 2 + Math.random() * 3);
+        const bctx = bumpCanvas.getContext('2d');
+        if (cctx && bctx) {
+          cctx.fillStyle = '#0a0a0c';
+          cctx.fillRect(0, 0, 512, 512);
+          bctx.fillStyle = '#808080';
+          bctx.fillRect(0, 0, 512, 512);
+          // herringbone: rows of short diagonal twill ribs that flip direction
+          const band = 32;
+          for (let row = 0; row < 512 / band; row += 1) {
+            const dir = row % 2 === 0 ? 1 : -1;
+            for (let x = -band; x < 512 + band; x += 5) {
+              const y0 = row * band;
+              cctx.strokeStyle = 'rgba(70,72,82,0.55)';
+              cctx.lineWidth = 1.6;
+              cctx.beginPath();
+              cctx.moveTo(x, y0 + (dir > 0 ? band : 0));
+              cctx.lineTo(x + band * 0.55 * dir, y0 + (dir > 0 ? 0 : band));
+              cctx.stroke();
+              bctx.strokeStyle = 'rgba(255,255,255,0.55)';
+              bctx.lineWidth = 1.6;
+              bctx.beginPath();
+              bctx.moveTo(x, y0 + (dir > 0 ? band : 0));
+              bctx.lineTo(x + band * 0.55 * dir, y0 + (dir > 0 ? 0 : band));
+              bctx.stroke();
+            }
           }
-          cctx.fillStyle = 'rgba(214, 226, 248, 0.5)';
-          for (let x = 8; x < 256; x += 32) cctx.fillRect(x, 0, 1.4, 256);
+          for (let i = 0; i < 9000; i += 1) {
+            cctx.fillStyle = `rgba(120,124,140,${0.03 + Math.random() * 0.05})`;
+            cctx.fillRect(Math.random() * 512, Math.random() * 512, 1, 1);
+          }
         }
         const woolMap = new THREE.CanvasTexture(clothCanvas);
-        woolMap.wrapS = THREE.RepeatWrapping;
-        woolMap.wrapT = THREE.RepeatWrapping;
-        woolMap.repeat.set(5, 3);
+        const woolBump = new THREE.CanvasTexture(bumpCanvas);
+        for (const tex of [woolMap, woolBump]) {
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(3, 2);
+          tex.anisotropy = 8;
+        }
         woolMap.colorSpace = THREE.SRGBColorSpace;
-        woolMap.anisotropy = 4;
         const woolProps = {
           map: woolMap,
-          roughness: 0.72,
+          bumpMap: woolBump,
+          bumpScale: 2.2,
+          roughness: 0.78,
           metalness: 0,
-          sheen: 1,
-          sheenRoughness: 0.45,
-          sheenColor: new THREE.Color(0x9db4e6),
-          envMapIntensity: 1.15,
+          sheen: 0.55,
+          sheenRoughness: 0.5,
+          sheenColor: new THREE.Color(0x8d93a8),
+          envMapIntensity: 1.1,
           side: THREE.DoubleSide,
           transparent: true,
           opacity: 1,
         };
         const wool = new THREE.MeshPhysicalMaterial(woolProps);
         const trouserMap = woolMap.clone();
-        trouserMap.repeat.set(4, 6);
+        trouserMap.repeat.set(3, 5);
         trouserMap.needsUpdate = true;
-        const trouser = new THREE.MeshPhysicalMaterial({ ...woolProps, map: trouserMap });
+        const trouserBump = woolBump.clone();
+        trouserBump.repeat.set(3, 5);
+        trouserBump.needsUpdate = true;
+        const trouser = new THREE.MeshPhysicalMaterial({ ...woolProps, map: trouserMap, bumpMap: trouserBump });
         const satin = new THREE.MeshPhysicalMaterial({
-          color: 0x0d1630,
-          roughness: 0.28,
-          metalness: 0.05,
-          clearcoat: 0.6,
-          clearcoatRoughness: 0.25,
-          sheen: 0.8,
-          sheenColor: new THREE.Color(0x7f93c9),
-          envMapIntensity: 1.5,
+          color: 0x040405,
+          roughness: 0.16,
+          metalness: 0.12,
+          clearcoat: 1,
+          clearcoatRoughness: 0.1,
+          sheen: 0.6,
+          sheenColor: new THREE.Color(0xaeb6cc),
+          envMapIntensity: 2.1,
           side: THREE.DoubleSide,
           transparent: true,
           opacity: 1,
@@ -210,10 +242,10 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
           opacity: 1,
         });
         const silk = new THREE.MeshPhysicalMaterial({
-          color: 0x6e1427,
-          roughness: 0.32,
+          color: 0x0b0b0e,
+          roughness: 0.26,
           sheen: 1,
-          sheenColor: new THREE.Color(0xe05a78),
+          sheenColor: new THREE.Color(0xa6aec6),
           clearcoat: 0.4,
           clearcoatRoughness: 0.3,
           envMapIntensity: 1.4,
@@ -231,6 +263,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
           opacity: 1,
         });
         const walnut = new THREE.MeshStandardMaterial({ color: 0x3a2417, roughness: 0.4, metalness: 0.05, envMapIntensity: 1.2 });
+        const horn = new THREE.MeshPhysicalMaterial({ color: 0x0a0a0a, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.8 });
         const brass = new THREE.MeshStandardMaterial({ color: 0xd9b97a, roughness: 0.22, metalness: 1, envMapIntensity: 1.6, transparent: true, opacity: 1 });
         const tapeMat = new THREE.MeshStandardMaterial({ color: 0xd9b97a, roughness: 0.5, metalness: 0.4, transparent: true, opacity: 0 });
         const clothMat = new THREE.MeshPhysicalMaterial({
@@ -249,15 +282,53 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         // ---- lofting: a stack of superelliptic sections, smoothed with a spline
         type Section = { y: number; w: number; d: number; cx?: number; cz?: number; n?: number };
         const sec = (list: Section[]) => list;
+        // Monotone cubic (Fritsch-Carlson) through the sections along y, so uneven
+        // spacing can never make the silhouette overshoot into a ridge.
+        const pchip = (xs: number[], ys: number[]) => {
+          const n = xs.length;
+          const h: number[] = [];
+          const delta: number[] = [];
+          for (let i = 0; i < n - 1; i += 1) {
+            h.push((xs[i + 1] as number) - (xs[i] as number));
+            delta.push(((ys[i + 1] as number) - (ys[i] as number)) / (h[i] as number));
+          }
+          const m: number[] = new Array(n).fill(0);
+          m[0] = delta[0] as number;
+          m[n - 1] = delta[n - 2] as number;
+          for (let i = 1; i < n - 1; i += 1) {
+            const d0 = delta[i - 1] as number;
+            const d1 = delta[i] as number;
+            m[i] = d0 * d1 <= 0 ? 0 : (2 * d0 * d1) / (d0 + d1);
+          }
+          return (x: number) => {
+            let i = 0;
+            while (i < n - 2 && x > (xs[i + 1] as number)) i += 1;
+            const hh = h[i] as number;
+            const t = Math.min(1, Math.max(0, (x - (xs[i] as number)) / hh));
+            const t2 = t * t;
+            const t3 = t2 * t;
+            return (
+              (2 * t3 - 3 * t2 + 1) * (ys[i] as number) +
+              (t3 - 2 * t2 + t) * hh * (m[i] as number) +
+              (-2 * t3 + 3 * t2) * (ys[i + 1] as number) +
+              (t3 - t2) * hh * (m[i + 1] as number)
+            );
+          };
+        };
         const sample = (list: Section[], rows: number) => {
-          const pos = new THREE.CatmullRomCurve3(list.map((s) => new THREE.Vector3(s.cx ?? 0, s.y, s.cz ?? 0)), false, 'catmullrom', 0.5);
-          const shp = new THREE.CatmullRomCurve3(list.map((s) => new THREE.Vector3(s.w, s.d, s.n ?? 2)), false, 'catmullrom', 0.5);
+          const sorted = [...list].sort((p, q) => p.y - q.y);
+          const ys = sorted.map((v) => v.y);
+          const fw = pchip(ys, sorted.map((v) => v.w));
+          const fd = pchip(ys, sorted.map((v) => v.d));
+          const fn = pchip(ys, sorted.map((v) => v.n ?? 2));
+          const fx = pchip(ys, sorted.map((v) => v.cx ?? 0));
+          const fz = pchip(ys, sorted.map((v) => v.cz ?? 0));
+          const lo = ys[0] as number;
+          const hi = ys[ys.length - 1] as number;
           const out: { cx: number; y: number; cz: number; w: number; d: number; n: number }[] = [];
           for (let i = 0; i <= rows; i += 1) {
-            const t = i / rows;
-            const p = pos.getPoint(t);
-            const q = shp.getPoint(t);
-            out.push({ cx: p.x, y: p.y, cz: p.z, w: q.x, d: q.y, n: Math.max(2, q.z) });
+            const y = lo + ((hi - lo) * i) / rows;
+            out.push({ cx: fx(y), y, cz: fz(y), w: fw(y), d: fd(y), n: Math.max(2, fn(y)) });
           }
           return out;
         };
@@ -302,12 +373,12 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
 
         // ---- the jacket: two halves, a waist, a chest, a roped shoulder
         const JACKET: Section[] = sec([
-          { y: 0.66, w: 0.246, d: 0.15, n: 2.5 },
-          { y: 0.78, w: 0.25, d: 0.156, n: 2.5 },
-          { y: 0.9, w: 0.238, d: 0.152, n: 2.4 },
-          { y: 1.0, w: 0.208, d: 0.14, n: 2.3 },
-          { y: 1.08, w: 0.222, d: 0.146, n: 2.3 },
-          { y: 1.18, w: 0.26, d: 0.156, n: 2.4 },
+          { y: 0.66, w: 0.236, d: 0.146, n: 2.5 },
+          { y: 0.8, w: 0.242, d: 0.152, n: 2.5 },
+          { y: 0.92, w: 0.234, d: 0.148, n: 2.4 },
+          { y: 1.02, w: 0.214, d: 0.14, n: 2.3 },
+          { y: 1.1, w: 0.228, d: 0.146, n: 2.3 },
+          { y: 1.19, w: 0.258, d: 0.154, n: 2.4 },
           { y: 1.28, w: 0.274, d: 0.15, n: 2.5 },
           { y: 1.36, w: 0.272, d: 0.136, n: 2.6 },
           { y: 1.42, w: 0.238, d: 0.114, n: 2.5 },
@@ -318,7 +389,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         const Y_BUTTON = 1.0;
         const Y_TOP = 1.5;
         const gapAt = (y: number) => (y <= Y_BUTTON ? 0 : 0.78 * Math.pow(Math.min(1, (y - Y_BUTTON) / (Y_TOP - Y_BUTTON)), 1.45));
-        const jacketOpts = { rows: 110, cols: 72 };
+        const jacketOpts = { rows: 140, cols: 96 };
         const rightHalf = new THREE.Group();
         const leftHalf = new THREE.Group();
         rightHalf.add(new THREE.Mesh(loft(JACKET, { ...jacketOpts, th0: gapAt, th1: () => Math.PI }), wool));
@@ -420,9 +491,9 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         garment.add(collarShirt);
         // shirt collar points
         for (const side of [-1, 1]) {
-          const point = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.07, 0.006), poplin);
-          point.position.set(side * 0.062, 1.5, 0.096);
-          point.rotation.set(0.22, side * -0.5, side * -0.32);
+          const point = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 0.005), poplin);
+          point.position.set(side * 0.05, 1.495, 0.088);
+          point.rotation.set(0.2, side * -0.45, side * -0.3);
           garment.add(point);
         }
 
@@ -463,8 +534,9 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
           const sleeve = new THREE.Mesh(
             loft(
               sec([
-                { y: 1.385, w: 0.07, d: 0.082, cx: side * 0.262, cz: 0 },
-                { y: 1.32, w: 0.078, d: 0.088, cx: side * 0.276, cz: 0.004 },
+                { y: 1.4, w: 0.036, d: 0.05, cx: side * 0.238, cz: 0 },
+                { y: 1.375, w: 0.062, d: 0.076, cx: side * 0.25, cz: 0 },
+                { y: 1.32, w: 0.074, d: 0.086, cx: side * 0.272, cz: 0.004 },
                 { y: 1.16, w: 0.07, d: 0.08, cx: side * 0.3, cz: 0.014 },
                 { y: 0.98, w: 0.062, d: 0.07, cx: side * 0.318, cz: 0.034 },
                 { y: 0.84, w: 0.056, d: 0.062, cx: side * 0.326, cz: 0.054 },
@@ -475,8 +547,8 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
             wool,
           );
           const shoulder = new THREE.Mesh(new THREE.SphereGeometry(1, 30, 20), wool);
-          shoulder.scale.set(0.072, 0.05, 0.084);
-          shoulder.position.set(side * 0.256, 1.372, 0);
+          shoulder.scale.set(0.05, 0.022, 0.066);
+          shoulder.position.set(side * 0.244, 1.385, 0);
           const cuff = new THREE.Mesh(
             loft(
               sec([
@@ -541,9 +613,26 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         }
         garment.add(pocket);
 
+        for (const side of [-1, 1]) {
+          const px = side * 0.15;
+          const wAt = 0.238;
+          const dAt = 0.15;
+          const nz = dAt * Math.sqrt(Math.max(0, 1 - Math.pow(px / wAt, 2)));
+          const flap = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.034, 0.008), wool);
+          flap.position.set(px, 0.84, nz + 0.004);
+          flap.rotation.y = Math.atan2(px / (wAt * wAt), nz / (dAt * dAt));
+          const slot = new THREE.Mesh(new THREE.BoxGeometry(0.118, 0.006, 0.006), satin);
+          slot.position.set(px, 0.862, nz + 0.003);
+          slot.rotation.y = flap.rotation.y;
+          garment.add(flap, slot);
+        }
+        const tieBar = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.006, 0.01), brass);
+        tieBar.position.set(0, 1.16, 0.163);
+        garment.add(tieBar);
+
         const buttons: InstanceType<typeof THREE.Mesh>[] = [];
         for (const y of [1.0, 0.89]) {
-          const button = new THREE.Mesh(new THREE.CylinderGeometry(0.0155, 0.0155, 0.01, 24), brass);
+          const button = new THREE.Mesh(new THREE.CylinderGeometry(0.0165, 0.0165, 0.01, 28), horn);
           button.rotation.x = Math.PI / 2;
           const z = 0.15 * Math.sqrt(Math.max(0, 1 - Math.pow(0.002 / 0.24, 2))) + 0.004;
           button.position.set(0.018, y, z + 0.006);
@@ -635,6 +724,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
           for (const part of sleeveParts) part.visible = finished;
           for (const lapel of [rightLapel, leftLapel]) lapel.visible = finished;
           tie.visible = look.finish > 0.5;
+          tieBar.visible = look.finish > 0.5;
           pocket.visible = look.finish > 0.5;
           collarRing.visible = finished;
         };
@@ -824,7 +914,9 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
           shadowTexture.dispose();
           haloTexture.dispose();
           woolMap.dispose();
+          woolBump.dispose();
           trouserMap.dispose();
+          trouserBump.dispose();
           envTexture.dispose();
           renderer.dispose();
           if (canvas.parentNode === host) host.removeChild(canvas);
