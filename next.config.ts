@@ -12,6 +12,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // A self-contained server bundle, so any Node host (Netlify, Render, Fly, a VPS)
+  // can run this without the Vercel build system.
+  output: 'standalone',
   poweredByHeader: false,
   reactStrictMode: true,
   serverExternalPackages: ['node:sqlite'],

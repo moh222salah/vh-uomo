@@ -178,6 +178,22 @@ Which photograph a product or collection uses is set in `src/lib/imagery.ts`. Ev
 its own photograph, chosen so the image agrees with the card text (a grey suit for the charcoal flannel,
 a black jacket on a hanger for the dinner jacket, folded trousers for the chinos).
 
+## Deploying to another host
+
+Nothing in this app is Vercel-specific: no `@vercel/*` package, no edge runtime, no
+`vercel.json`, no `VERCEL_` environment variables. The data layer is Postgres over TCP
+through `pg`, and `next.config.ts` builds a standalone server bundle. Three ways out:
+
+| Host | One-line command | What it needs |
+| --- | --- | --- |
+| Netlify | `bash deploy-netlify.sh` | A Netlify account and a personal access token (`NETLIFY_AUTH_TOKEN`) |
+| Cloudflare Workers | `bash deploy-cloudflare.sh` | A Cloudflare API token, account id, and a Hyperdrive config for Postgres |
+| Any Node host (Render, Fly, a VPS) | `npm ci && npm run build && node .next/standalone/server.js` | Node 22 and the three runtime variables below |
+
+Runtime variables in every case: `DATABASE_URL`, `SITE_URL`, `NEXT_PUBLIC_WHATSAPP_NUMBER`.
+Netlify is the closest to drop-in; Cloudflare needs the OpenNext adapter and Hyperdrive
+because Workers cannot open a plain TCP connection to Postgres.
+
 ## License
 
 Proprietary. Client work for VH Uomo / NDS Digital; all rights reserved. See `LICENSE`.
