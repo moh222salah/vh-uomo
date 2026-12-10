@@ -4,6 +4,8 @@ import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import FloatingWhatsApp from '@/components/FloatingWhatsApp';
+import CursorGlow from '@/components/CursorGlow';
+import ScrollProgress from '@/components/ScrollProgress';
 import { WhatsAppProvider } from '@/components/WhatsAppContext';
 import { dir, getLocale } from '@/lib/i18n';
 
@@ -33,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#f8f4ee',
+  themeColor: '#0b0a09',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -50,6 +52,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           {locale === 'ar' ? 'تخطَّ إلى المحتوى' : 'Skip to content'}
         </a>
+        <ScrollProgress />
+        <CursorGlow />
         <WhatsAppProvider locale={locale}>
           <Header locale={locale} />
           <main id="main" className="pb-16 sm:pb-0">{children}</main>

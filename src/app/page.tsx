@@ -3,11 +3,15 @@ import Photo from '@/components/Photo';
 import ProductCard from '@/components/ProductCard';
 import Reveal from '@/components/Reveal';
 import Garment3D from '@/components/Garment3D';
+import Tilt from '@/components/Tilt';
+import StagesShowcase from '@/components/StagesShowcase';
 import { collectionPhoto, photoSrc, photoSrcSet, photos } from '@/lib/imagery';
 import { listCollections, listProducts } from '@/lib/catalog';
 import { getLocale, pick, t } from '@/lib/i18n';
 
 const STAGES = [1, 2, 3, 4, 5] as const;
+
+const scrollHints = { en: 'Scroll to turn', ar: 'مرر للتدوير' };
 
 export default async function HomePage() {
   const locale = await getLocale();
@@ -19,7 +23,8 @@ export default async function HomePage() {
   return (
     <div>
       <section className="relative overflow-hidden border-b border-stone">
-        <div className="shell grid items-end gap-10 pb-14 pt-14 md:grid-cols-[1.15fr_0.85fr] md:pb-20 md:pt-20">
+        <div className="hero-aurora" aria-hidden />
+        <div className="shell relative grid items-end gap-10 pb-14 pt-14 md:grid-cols-[1.15fr_0.85fr] md:pb-20 md:pt-20">
           <div>
             <Reveal>
               <div className="flex items-center gap-4">
@@ -27,11 +32,18 @@ export default async function HomePage() {
                 <p className="eyebrow">{t(locale, 'home.hero.eyebrow')}</p>
               </div>
             </Reveal>
-            <Reveal delay={90}>
-              <h1 className="mt-7 max-w-[22ch] text-[13vw] font-light leading-[0.92] md:text-[5.4rem]">
-                {t(locale, 'home.hero.title')}
-              </h1>
-            </Reveal>
+            <h1 className="mt-7 max-w-[22ch] text-[13vw] font-light leading-[0.95] md:text-[5.4rem]">
+              {t(locale, 'home.hero.title')
+                .split(' ')
+                .map((word, index) => (
+                  <span key={index} className="word-mask">
+                    <span className={`word ${index > 3 ? 'gradient-text' : ''}`} style={{ ['--w' as string]: index }}>
+                      {word}
+                    </span>
+                    {' '}
+                  </span>
+                ))}
+            </h1>
             <Reveal delay={180}>
               <p className="mt-7 max-w-md text-[0.95rem] leading-relaxed text-ink/65">{t(locale, 'home.hero.body')}</p>
             </Reveal>
@@ -60,7 +72,8 @@ export default async function HomePage() {
           </div>
 
           <Reveal delay={140} className="relative">
-            <div className="relative aspect-[4/5] overflow-hidden border border-stone bg-mist/30">
+            <Tilt>
+            <div className="relative aspect-[4/5] overflow-hidden border border-stone bg-mist/30 shadow-[0_50px_120px_-40px_rgba(217,185,122,0.35)]">
               <Garment3D
                 posterSrc={photoSrc(hero)}
                 posterSrcSet={photoSrcSet(hero)}
@@ -70,6 +83,7 @@ export default async function HomePage() {
                 hint={t(locale, 'hero.3d.hint')}
               />
             </div>
+            </Tilt>
           </Reveal>
         </div>
 
@@ -80,6 +94,13 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <div className="outline-marquee overflow-hidden py-10" aria-hidden>
+        <div className="marquee-track">
+          <span>{ticker.repeat(2)}</span>
+          <span>{ticker.repeat(2)}</span>
+        </div>
+      </div>
 
       <section className="shell py-20">
         <div className="flex flex-wrap items-end justify-between gap-6">
@@ -98,9 +119,11 @@ export default async function HomePage() {
             return (
               <Reveal key={collection.slug} delay={index * 80}>
                 <Link href={`/collections/${collection.slug}`} className="group block">
-                  <div className="zoom-frame relative aspect-[4/3] overflow-hidden border border-stone">
-                    <Photo photo={photo} alt={photo.alt[locale]} sizes="(min-width: 640px) 44vw, 92vw" />
-                  </div>
+                  <Tilt max={5}>
+                    <div className="zoom-frame relative aspect-[4/3] overflow-hidden border border-stone">
+                      <Photo photo={photo} alt={photo.alt[locale]} sizes="(min-width: 640px) 44vw, 92vw" />
+                    </div>
+                  </Tilt>
                   <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-stone pt-3">
                     <h3 className="text-lg transition-colors group-hover:text-brass">
                       {pick(collection as unknown as Record<string, unknown>, 'name', locale)}
@@ -117,33 +140,15 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-y border-stone bg-mist/30">
-        <div className="shell py-20">
-          <div className="grid gap-12 md:grid-cols-[0.85fr_1.15fr]">
-            <div>
-              <Reveal>
-                <p className="eyebrow">02 — {t(locale, 'stages.eyebrow')}</p>
-                <h2 className="mt-4 text-3xl md:text-[2.6rem]">{t(locale, 'stages.title')}</h2>
-                <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink/60">{t(locale, 'stages.body')}</p>
-                <Link href="/atelier" className="btn btn-ghost mt-8">{t(locale, 'stages.cta')}</Link>
-              </Reveal>
-            </div>
-            <ol className="divide-y divide-stone border-t border-stone">
-              {STAGES.map((n, index) => (
-                <Reveal key={n} delay={index * 70}>
-                  <li className="group flex gap-5 py-6 md:gap-8">
-                    <span className="numeral mt-1 w-8 shrink-0 text-sm text-brass">{String(n).padStart(2, '0')}</span>
-                    <div>
-                      <h3 className="text-xl transition-colors group-hover:text-brass">{t(locale, `stage.${n}.name`)}</h3>
-                      <p className="mt-1.5 max-w-md text-sm leading-relaxed text-ink/55">{t(locale, `stage.${n}.body`)}</p>
-                    </div>
-                  </li>
-                </Reveal>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
+      <StagesShowcase
+        eyebrow={t(locale, 'stages.eyebrow')}
+        title={t(locale, 'stages.title')}
+        body={t(locale, 'stages.body')}
+        cta={t(locale, 'stages.cta')}
+        ctaHref="/atelier"
+        scrollHint={scrollHints[locale]}
+        stages={STAGES.map((n) => ({ n, name: t(locale, `stage.${n}.name`), body: t(locale, `stage.${n}.body`) }))}
+      />
 
       <section className="shell py-20">
         <div className="flex flex-wrap items-end justify-between gap-6">
