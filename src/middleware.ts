@@ -38,6 +38,20 @@ const PATHS: Pair[] = [
 
 const LOCALE_COOKIE = 'vh_locale';
 
+/**
+ * Paths a client or an old link can guess but that do not exist: the console has no sign-in
+ * page of its own, it uses the account sign-in. Without this, /الإدارة/login rewrote onto
+ * /console/login, found nothing and returned a 404 with the generic site title. Checked before
+ * the pair table, because the prefix pairs would otherwise claim these paths.
+ */
+const ALIASES: Record<string, string> = {
+  '/الإدارة/login': '/حسابي/دخول',
+  '/الإدارة/دخول': '/حسابي/دخول',
+  '/console/login': '/حسابي/دخول',
+  '/console/دخول': '/حسابي/دخول',
+  '/admin/login': '/admin',
+};
+
 type Side = 'ar' | 'internal';
 
 /** Exact paths are checked across the whole table first, then the prefix pairs. */
@@ -66,6 +80,14 @@ function decode(pathname: string): string {
 export function middleware(request: NextRequest): NextResponse {
   const { search } = request.nextUrl;
   const pathname = decode(request.nextUrl.pathname);
+
+  const alias = ALIASES[pathname];
+  if (alias) {
+    const url = request.nextUrl.clone();
+    url.pathname = alias;
+    url.search = search;
+    return NextResponse.redirect(url, 307);
+  }
 
   const internal = match(pathname, 'ar');
   if (internal) {
