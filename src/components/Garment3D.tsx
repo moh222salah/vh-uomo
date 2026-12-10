@@ -415,7 +415,9 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
           if (!visible) return;
 
           const target = STAGE_LOOKS[Math.max(0, Math.min(4, stageRef.current))] ?? STAGE_LOOKS[4];
-          const ease = reduced ? 0.5 : 0.06;
+          // Time-based easing, so the change takes the same wall-clock time on a
+          // 30fps phone as on a 120fps screen.
+          const ease = reduced ? 1 : 1 - Math.exp(-delta / 220);
           if (target) {
             look.jacket += (target.jacket - look.jacket) * ease;
             look.gap += (target.gap - look.gap) * ease;
