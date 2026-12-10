@@ -7,7 +7,7 @@ import Garment3D from '@/components/Garment3D';
 import CountUp from '@/components/CountUp';
 import MemberCard3D from '@/components/MemberCard3D';
 import Tilt from '@/components/Tilt';
-import StagesShowcase from '@/components/StagesShowcase';
+import StagesMaking from '@/components/StagesMaking';
 import { collectionPhoto, photoSrc, photoSrcSet, photos } from '@/lib/imagery';
 import { listCollections, listProducts } from '@/lib/catalog';
 import { getLocale, pick, t } from '@/lib/i18n';
@@ -21,6 +21,11 @@ export default async function HomePage() {
   const collections = await listCollections();
   const featured = await listProducts({ featured: true, limit: 4 });
   const hero = photos['hero-fitting'];
+  // The accent starts at the second sentence of the headline, so changing the copy
+  // moves the colour with it instead of leaving it pinned to a word count.
+  const heroTitle = t(locale, 'home.hero.title');
+  const sentenceBreak = heroTitle.indexOf('. ');
+  const accentFrom = sentenceBreak === -1 ? Number.POSITIVE_INFINITY : heroTitle.slice(0, sentenceBreak + 1).split(' ').length;
   const ticker = t(locale, 'home.ticker');
 
   return (
@@ -36,11 +41,11 @@ export default async function HomePage() {
               </div>
             </Reveal>
             <h1 className="mt-7 max-w-[22ch] text-[13vw] font-light leading-[0.95] md:text-[5.4rem]">
-              {t(locale, 'home.hero.title')
+              {heroTitle
                 .split(' ')
                 .map((word, index) => (
                   <Fragment key={index}>
-                    <span className={`word-mask ${index > 3 ? 'text-brass' : ''}`}>
+                    <span className={`word-mask ${index >= accentFrom ? 'text-brass' : ''}`}>
                       <span className="word" style={{ ['--w' as string]: index }}>
                         {word}
                       </span>
@@ -144,15 +149,27 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <StagesShowcase
-        eyebrow={t(locale, 'stages.eyebrow')}
-        title={t(locale, 'stages.title')}
-        body={t(locale, 'stages.body')}
-        cta={t(locale, 'stages.cta')}
-        ctaHref="/atelier"
-        scrollHint={scrollHints[locale]}
-        stages={STAGES.map((n) => ({ n, name: t(locale, `stage.${n}.name`), body: t(locale, `stage.${n}.body`) }))}
-      />
+      <section className="relative border-y border-stone bg-mist/30">
+        <div className="shell py-16 md:py-20">
+          <Reveal>
+            <p className="eyebrow">02 — {t(locale, 'stages.eyebrow')}</p>
+            <h2 className="mt-4 max-w-[24ch] text-3xl md:text-[2.6rem]">{t(locale, 'stages.title')}</h2>
+            <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
+              <p className="max-w-md text-sm leading-relaxed text-ink/60">{t(locale, 'stages.body')}</p>
+              <Link href="/atelier" className="btn btn-ghost">{t(locale, 'stages.cta')}</Link>
+            </div>
+          </Reveal>
+          <StagesMaking
+            stages={STAGES.map((n) => ({ n, name: t(locale, `stage.${n}.name`), body: t(locale, `stage.${n}.body`) }))}
+            posterSrc={photoSrc(hero)}
+            posterSrcSet={photoSrcSet(hero)}
+            alt={hero.alt[locale]}
+            label={t(locale, 'hero.3d.label')}
+            hint={scrollHints[locale]}
+            caption={t(locale, 'stages.eyebrow')}
+          />
+        </div>
+      </section>
 
       <section className="shell py-20">
         <div className="flex flex-wrap items-end justify-between gap-6">
