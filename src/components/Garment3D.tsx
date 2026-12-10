@@ -684,6 +684,128 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         halo.position.set(0, 0.92, -1.1);
         scene.add(halo);
 
+        // ---- the showroom's life: a falling beam, drifting gold dust, rings of light
+        const beamCanvas = document.createElement('canvas');
+        beamCanvas.width = 8;
+        beamCanvas.height = 128;
+        const bcx = beamCanvas.getContext('2d');
+        if (bcx) {
+          const g = bcx.createLinearGradient(0, 0, 0, 128);
+          g.addColorStop(0, 'rgba(0,0,0,0)');
+          g.addColorStop(0.6, 'rgba(255,236,200,0.5)');
+          g.addColorStop(1, 'rgba(255,236,200,0.95)');
+          bcx.fillStyle = g;
+          bcx.fillRect(0, 0, 8, 128);
+        }
+        const beamTexture = new THREE.CanvasTexture(beamCanvas);
+        const beam = new THREE.Mesh(
+          new THREE.ConeGeometry(1.0, 3.4, 56, 1, true),
+          new THREE.MeshBasicMaterial({
+            map: beamTexture,
+            color: 0xe8c88a,
+            transparent: true,
+            opacity: 0.1,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+          }),
+        );
+        beam.position.set(0, 1.55, 0);
+        scene.add(beam);
+
+        const dustCanvas = document.createElement('canvas');
+        dustCanvas.width = 32;
+        dustCanvas.height = 32;
+        const dcx = dustCanvas.getContext('2d');
+        if (dcx) {
+          const g = dcx.createRadialGradient(16, 16, 0, 16, 16, 16);
+          g.addColorStop(0, 'rgba(255,240,205,1)');
+          g.addColorStop(0.35, 'rgba(232,200,138,0.55)');
+          g.addColorStop(1, 'rgba(232,200,138,0)');
+          dcx.fillStyle = g;
+          dcx.fillRect(0, 0, 32, 32);
+        }
+        const dustTexture = new THREE.CanvasTexture(dustCanvas);
+        const DUST = 240;
+        const dustPositions = new Float32Array(DUST * 3);
+        const dustSeed: { a: number; r: number; y: number; v: number; w: number }[] = [];
+        for (let i = 0; i < DUST; i += 1) {
+          dustSeed.push({ a: Math.random() * Math.PI * 2, r: 0.3 + Math.random() * 1.15, y: Math.random() * 2.4 - 0.1, v: 0.03 + Math.random() * 0.08, w: (Math.random() - 0.5) * 0.35 });
+        }
+        const dustGeometry = new THREE.BufferGeometry();
+        dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+        const dust = new THREE.Points(
+          dustGeometry,
+          new THREE.PointsMaterial({
+            map: dustTexture,
+            size: 0.05,
+            transparent: true,
+            opacity: 0.9,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+            color: 0xf0d6a0,
+          }),
+        );
+        dust.frustumCulled = false;
+        scene.add(dust);
+        const updateDust = (time: number, delta: number) => {
+          for (let i = 0; i < DUST; i += 1) {
+            const d = dustSeed[i];
+            if (!d) continue;
+            d.y += d.v * (delta / 1000);
+            if (d.y > 2.3) d.y = -0.1;
+            const a = d.a + time * d.w;
+            dustPositions[i * 3] = Math.cos(a) * d.r;
+            dustPositions[i * 3 + 1] = d.y;
+            dustPositions[i * 3 + 2] = Math.sin(a) * d.r * 0.8 - 0.1;
+          }
+          dustGeometry.attributes.position!.needsUpdate = true;
+        };
+        updateDust(0, 0);
+
+        // rings of light that leave the platform: on arrival, and at each new stage
+        const waves = Array.from({ length: 3 }, () => {
+          const mesh = new THREE.Mesh(
+            new THREE.RingGeometry(0.5, 0.525, 96),
+            new THREE.MeshBasicMaterial({ color: 0xe8c88a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
+          );
+          mesh.rotation.x = -Math.PI / 2;
+          mesh.position.y = 0.004;
+          mesh.visible = false;
+          scene.add(mesh);
+          return { mesh, age: 99 };
+        });
+        let nextWave = 0;
+        const fireWave = () => {
+          const w = waves[nextWave % waves.length];
+          nextWave += 1;
+          if (w) w.age = 0;
+        };
+        const updateWaves = (delta: number) => {
+          for (const w of waves) {
+            if (w.age > 1.6) {
+              w.mesh.visible = false;
+              continue;
+            }
+            w.age += delta / 1000;
+            const k = Math.min(1, w.age / 1.6);
+            w.mesh.visible = true;
+            w.mesh.scale.setScalar(1 + k * 2.1);
+            (w.mesh.material as { opacity: number }).opacity = 0.65 * Math.pow(1 - k, 1.6);
+          }
+        };
+
+        // a warm light that circles the figure so the satin and the horn keep catching
+        const orbit = new THREE.PointLight(0xffe0a8, 5, 4.2, 1.6);
+        scene.add(orbit);
+        const platformGlow = new THREE.Mesh(
+          new THREE.RingGeometry(0.505, 0.535, 96),
+          new THREE.MeshBasicMaterial({ color: 0xe8c88a, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
+        );
+        platformGlow.rotation.x = -Math.PI / 2;
+        platformGlow.position.y = 0.006;
+        scene.add(platformGlow);
+
         const shadowCanvas = document.createElement('canvas');
         shadowCanvas.width = 128;
         shadowCanvas.height = 128;
@@ -763,6 +885,28 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         canvas.addEventListener('pointerup', onUp);
         canvas.addEventListener('pointercancel', onUp);
 
+        // pointer parallax: the camera leans a little towards where the pointer is
+        let lean = 0;
+        let leanTarget = 0;
+        let leanY = 0;
+        let leanYTarget = 0;
+        const onHostMove = (event: PointerEvent) => {
+          if (event.pointerType !== 'mouse') return;
+          const rect = host.getBoundingClientRect();
+          leanTarget = ((event.clientX - rect.left) / rect.width - 0.5) * 0.7;
+          leanYTarget = ((event.clientY - rect.top) / rect.height - 0.5) * -0.3;
+        };
+        const onHostLeave = () => {
+          leanTarget = 0;
+          leanYTarget = 0;
+        };
+        host.addEventListener('pointermove', onHostMove);
+        host.addEventListener('pointerleave', onHostLeave);
+
+        let intro = reduced ? 1 : 0;
+        let clock = 0;
+        let lastStage = stageRef.current;
+
         let visible = true;
         const visibility = new IntersectionObserver((entries) => {
           for (const entry of entries) visible = entry.isIntersecting;
@@ -803,6 +947,32 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
             applyLook();
           }
 
+          clock += delta / 1000;
+          if (!reduced) {
+            if (intro < 1) {
+              intro = Math.min(1, intro + delta / 2200);
+              if (intro === 1) fireWave();
+            }
+            const e = 1 - Math.pow(1 - intro, 3);
+            const back = 1 + 1.4 * Math.pow(intro - 1, 3) + 0.4 * Math.pow(intro - 1, 2);
+            garment.scale.setScalar(0.82 + 0.18 * Math.min(1.04, back));
+            garment.position.y = (1 - e) * 0.5;
+            updateDust(clock, delta);
+            updateWaves(delta);
+            orbit.position.set(Math.cos(clock * 0.55) * 1.5, 1.05 + Math.sin(clock * 0.8) * 0.35, Math.sin(clock * 0.55) * 1.5 + 0.2);
+            platformGlow.scale.setScalar(1 + Math.sin(clock * 1.6) * 0.012);
+            (platformGlow.material as { opacity: number }).opacity = 0.32 + Math.sin(clock * 1.6) * 0.12;
+            (beam.material as { opacity: number }).opacity = (0.075 + Math.sin(clock * 0.9) * 0.02) * e;
+            lean += (leanTarget - lean) * 0.06;
+            leanY += (leanYTarget - leanY) * 0.06;
+            camera.position.x = lean;
+            camera.position.y = 0.95 + leanY;
+            camera.lookAt(0, 0.84, 0);
+            if (stageRef.current !== lastStage) {
+              lastStage = stageRef.current;
+              fireWave();
+            }
+          }
           if (!dragging) {
             userY += velocity;
             velocity *= 0.93;
@@ -810,7 +980,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
           phase += delta * 0.00016;
           const sway = reduced ? 0 : Math.sin(phase) * 0.24;
           currentY += (userY + sway - currentY) * 0.08;
-          garment.rotation.y = currentY;
+          garment.rotation.y = currentY + (reduced ? 0 : (1 - intro) * (1 - intro) * 2.6);
 
           if (frames >= 24 && frames < 72) {
             const started = performance.now();
@@ -913,6 +1083,10 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
           });
           shadowTexture.dispose();
           haloTexture.dispose();
+          beamTexture.dispose();
+          dustTexture.dispose();
+          host.removeEventListener('pointermove', onHostMove);
+          host.removeEventListener('pointerleave', onHostLeave);
           woolMap.dispose();
           woolBump.dispose();
           trouserMap.dispose();
@@ -970,6 +1144,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         alt={alt}
         className={`h-full w-full object-cover transition-opacity duration-700 ${state === 'live' ? 'opacity-0' : 'opacity-100'}`}
       />
+      {state === 'live' ? <span className="garment-scan" aria-hidden /> : null}
       {state === 'live' && showOverlay ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between p-4">
           <p className="text-[9px] uppercase tracking-[0.36em] text-brass">{label ?? 'The cut, in 3D'}</p>
