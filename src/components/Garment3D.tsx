@@ -31,9 +31,10 @@ type Props = {
   label?: string;
   hint?: string;
   stage?: number;
+  showOverlay?: boolean;
 };
 
-export default function Garment3D({ posterSrc, posterSrcSet, alt, className = '', label, hint, stage }: Props) {
+export default function Garment3D({ posterSrc, posterSrcSet, alt, className = '', label, hint, stage, showOverlay = true }: Props) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<number>(typeof stage === 'number' ? stage : 4);
   const [state, setState] = useState<'idle' | 'live' | 'still'>('idle');
@@ -89,8 +90,17 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
 
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 20);
-        camera.position.set(0, 0.98, 3.2);
-        camera.lookAt(0, 0.8, 0);
+        // Portrait panels frame the cut at 3.2; wider panels back the camera off so
+        // the collar and the plinth both stay inside the frame.
+        const fitCamera = (w: number, h: number) => {
+          const aspect = w / Math.max(h, 1);
+          const distance = aspect > 0.9 ? 3.2 + (aspect - 0.9) * 1.1 : 3.2;
+          camera.aspect = aspect;
+          camera.position.set(0, 0.98, distance);
+          camera.lookAt(0, 0.8, 0);
+          camera.updateProjectionMatrix();
+        };
+        fitCamera(width, height);
 
         // A small studio, painted in-page: dark walls, one bright window and a
         // warm bounce. This is what gives the plaster its shape and the brass its glint.
@@ -455,8 +465,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         const resize = () => {
           const w = host.clientWidth || width;
           const h = host.clientHeight || height;
-          camera.aspect = w / h;
-          camera.updateProjectionMatrix();
+          fitCamera(w, h);
           renderer.setSize(w, h, false);
         };
         const observer = new ResizeObserver(resize);
@@ -536,7 +545,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         alt={alt}
         className={`h-full w-full object-cover transition-opacity duration-700 ${state === 'live' ? 'opacity-0' : 'opacity-100'}`}
       />
-      {state === 'live' ? (
+      {state === 'live' && showOverlay ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between p-4">
           <p className="text-[9px] uppercase tracking-[0.36em] text-brass">{label ?? 'The cut, in 3D'}</p>
           <p className="text-[10px] text-ink/45">{hint ?? 'Drag to turn'}</p>

@@ -41,7 +41,7 @@ export default function StagesMaking({ stages, posterSrc, posterSrcSet, alt, lab
   return (
     <div className="mt-10 grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:items-start md:gap-12">
       <div className="sticky top-16 z-10 md:top-24">
-        <div className="relative aspect-[5/4] overflow-hidden border border-stone bg-mist/40 md:aspect-[4/5]">
+        <div className="relative aspect-[5/4] overflow-hidden border border-stone bg-ivory md:aspect-[4/5]">
           <Garment3D
             posterSrc={posterSrc}
             posterSrcSet={posterSrcSet}
@@ -50,6 +50,7 @@ export default function StagesMaking({ stages, posterSrc, posterSrcSet, alt, lab
             className="absolute inset-0 h-full w-full"
             label={label}
             hint={hint}
+            showOverlay={false}
           />
           <div className="pointer-events-none absolute inset-x-0 top-0 flex items-baseline justify-between p-3">
             <span className="numeral bg-ivory/70 px-2 py-1 text-[11px] text-brass backdrop-blur-sm">
