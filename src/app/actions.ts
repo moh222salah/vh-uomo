@@ -96,7 +96,7 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
   const token = await createSession(user.id);
   const store = await cookies();
   store.set(SESSION_COOKIE, token, await sessionCookieOptions());
-  redirect(next.startsWith('/') ? next : '/account');
+  redirect(next.startsWith('/') ? encodeURI(next) : '/account');
 }
 
 export async function changePasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {

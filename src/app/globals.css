@@ -359,6 +359,9 @@ body::after {
 .page-hero {
   position: relative;
   isolation: isolate;
+  /* The aurora bleeds past the panel by design; clipping it here keeps a phone
+     from getting a horizontal scrollbar in Arabic. */
+  overflow: hidden;
 }
 .page-hero > .hero-aurora {
   inset: -40% -5% auto -5%;
@@ -523,4 +526,28 @@ a.group:hover .tilt {
 @media (prefers-reduced-motion: reduce) {
   .page-enter { animation: none; }
   .zoom-pan:hover img { transform: none; }
+}
+
+/* ---- WCAG 2.2 AA target size -------------------------------------------
+   The header and footer links are set in 10-11px uppercase type, so their
+   boxes were well under the 44px minimum. The padding below grows the hit
+   area without moving anything: the negative margin keeps the same outer
+   height, so the layout rhythm and the header height stay as designed. */
+.navlink,
+header a[aria-label='VH Uomo'] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -0.75rem;
+}
+footer ul a,
+footer a[href^='tel:'],
+footer a[href^='mailto:'] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -0.7rem;
+}
+.btn {
+  min-height: 44px;
 }

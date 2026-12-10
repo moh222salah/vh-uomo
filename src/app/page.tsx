@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Photo from '@/components/Photo';
 import ProductCard from '@/components/ProductCard';
 import Reveal from '@/components/Reveal';
-import Garment3D from '@/components/Garment3D';
+import Garment3D from '@/components/Garment3DLazy';
 import CountUp from '@/components/CountUp';
 import MemberCard3D from '@/components/MemberCard3D';
 import Tilt from '@/components/Tilt';

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Garment3D from '@/components/Garment3D';
+import Garment3D from '@/components/Garment3DLazy';
 
 type Stage = { n: number; name: string; body: string };
 

@@ -50,8 +50,11 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
     let running = false;
     let starting = false;
     let gaveUp = false;
+    let built = false;
     let stopTimer: number | undefined;
     let cleanup = () => {};
+    let pause = () => {};
+    let resume = () => {};
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -74,7 +77,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         const height = host.clientHeight || 450;
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-        let pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        let pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
         renderer.setPixelRatio(pixelRatio);
         renderer.setSize(width, height, false);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -409,6 +412,12 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         let raf = 0;
 
         const tick = (now: number) => {
+          // A hidden tab gets no frames at all: stop scheduling and let the
+          // visibilitychange handler pick the loop back up when it returns.
+          if (document.hidden) {
+            raf = 0;
+            return;
+          }
           raf = requestAnimationFrame(tick);
           const delta = Math.min(now - last, 100);
           last = now;
@@ -447,6 +456,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
               if (average > 34) {
                 gaveUp = true;
                 running = false;
+                built = false;
                 cleanup();
                 setState('still');
                 return;
@@ -475,13 +485,54 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
 
         garment.rotation.y = currentY;
         applyLook();
+        // Compile every shader before the first drawn frame. Doing it here, while
+        // the poster is still showing, keeps the compile out of the frame that the
+        // visitor is looking at.
+        if (typeof renderer.compileAsync === 'function') {
+          try {
+            await renderer.compileAsync(scene, camera);
+          } catch {
+            // An older renderer: the plain first render below still works.
+          }
+        }
+        if (cancelled) return;
         renderer.render(scene, camera);
         setState('live');
+        built = true;
         running = true;
+        last = performance.now();
         raf = requestAnimationFrame(tick);
+
+        // Leaving the viewport pauses this instance instead of tearing it down, so
+        // scrolling back does not pay for the whole scene again.
+        pause = () => {
+          if (!running) return;
+          running = false;
+          cancelAnimationFrame(raf);
+          raf = 0;
+        };
+        resume = () => {
+          if (running || !built || document.hidden) return;
+          running = true;
+          last = performance.now();
+          raf = requestAnimationFrame(tick);
+        };
+        const onVisibility = () => {
+          if (!document.hidden && running && !raf) {
+            last = performance.now();
+            raf = requestAnimationFrame(tick);
+          }
+        };
+        document.addEventListener('visibilitychange', onVisibility);
 
         cleanup = () => {
           cancelAnimationFrame(raf);
+          raf = 0;
+          running = false;
+          built = false;
+          pause = () => {};
+          resume = () => {};
+          document.removeEventListener('visibilitychange', onVisibility);
           observer.disconnect();
           visibility.disconnect();
           canvas.removeEventListener('pointerdown', onDown);
@@ -506,20 +557,20 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
 
     const stop = () => {
       if (!running) return;
-      running = false;
-      cleanup();
-      setState('still');
+      pause();
     };
 
     // One live WebGL context per page at a time: the hero and the making both use
-    // this component, so whichever leaves the viewport hands its context back.
+    // this component, so whichever leaves the viewport pauses its loop. Its scene
+    // is kept, so coming back costs a resume and not a rebuild.
     const watcher = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
             if (stopTimer) window.clearTimeout(stopTimer);
             stopTimer = undefined;
-            start().catch(() => setState('still'));
+            if (built) resume();
+            else start().catch(() => setState('still'));
           } else if (running) {
             if (stopTimer) window.clearTimeout(stopTimer);
             stopTimer = window.setTimeout(stop, 4000);
