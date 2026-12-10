@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Tilt from '@/components/Tilt';
 import { notFound } from 'next/navigation';
 import AddToCartForm from '@/components/AddToCartForm';
 import { getProduct } from '@/lib/catalog';
@@ -66,6 +67,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </nav>
 
       <div className="mt-8 grid gap-12 md:grid-cols-[1.05fr_0.95fr]">
+        <Tilt max={5}>
         <div className="relative aspect-[4/5] overflow-hidden border border-stone bg-mist">
           <Photo
             photo={productPhoto(product.slug)}
@@ -77,6 +79,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             {fabric?.mill ?? 'Maison cloth'}
           </span>
         </div>
+        </Tilt>
 
         <div>
           <h1 className="text-3xl leading-tight md:text-4xl">

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Tilt from '@/components/Tilt';
 import PriveForm from '@/components/PriveForm';
 import { TIER_DISCOUNT, TIER_THRESHOLDS } from '@/lib/membership';
 import { formatMoney } from '@/lib/money';
@@ -19,16 +20,18 @@ const TIERS: Array<{ tier: MembershipTier; label: string }> = [
 export default async function PrivePage() {
   const locale = await getLocale();
   return (
-    <div className="shell py-14">
-      <p className="eyebrow">{t(locale, 'home.prive.title')}</p>
-      <h1 className="mt-4 text-3xl md:text-4xl">{t(locale, 'prive.title')}</h1>
+    <div className="page-hero shell py-14">
+      <div className="hero-aurora" aria-hidden />
+      <p className="eyebrow relative">{t(locale, 'home.prive.title')}</p>
+      <h1 className="gradient-text relative mt-4 text-4xl md:text-6xl">{t(locale, 'prive.title')}</h1>
       <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink/70">{t(locale, 'home.prive.body')}</p>
 
-      <div className="mt-10 grid gap-px border border-stone bg-stone md:grid-cols-3">
+      <div className="relative mt-10 grid gap-4 md:grid-cols-3">
         {TIERS.map(({ tier, label }) => {
           const threshold = TIER_THRESHOLDS.find((band) => band.tier === tier);
           return (
-            <div key={tier} className="bg-ivory p-6">
+            <Tilt key={tier}>
+            <div className="tier-card p-6">
               <div className="eyebrow">{t(locale, label)}</div>
               <p className="mt-3 text-2xl">{Math.round(TIER_DISCOUNT[tier] * 100)}%</p>
               <p className="mt-2 text-xs text-ink/60">
@@ -40,6 +43,7 @@ export default async function PrivePage() {
                 <li>· Ready-to-wear discount, made-to-measure excluded</li>
               </ul>
             </div>
+            </Tilt>
           );
         })}
       </div>

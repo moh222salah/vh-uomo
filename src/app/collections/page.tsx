@@ -12,8 +12,10 @@ export default async function CollectionsPage() {
   const products = await listProducts({ limit: 60 });
 
   return (
-    <div className="shell py-14">
-      <h1 className="text-3xl md:text-4xl">{t(locale, 'collections.title')}</h1>
+    <div className="page-hero shell py-14">
+      <div className="hero-aurora" aria-hidden />
+      <p className="eyebrow relative">VH Uomo</p>
+      <h1 className="gradient-text relative mt-4 text-4xl md:text-6xl">{t(locale, 'collections.title')}</h1>
       <div className="mt-6 flex flex-wrap gap-2">
         {collections.map((collection) => (
           <Link

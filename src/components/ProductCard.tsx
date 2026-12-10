@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Tilt from '@/components/Tilt';
 import Photo from '@/components/Photo';
 import { formatMoney } from '@/lib/money';
 import { getLocale, pick, t } from '@/lib/i18n';
@@ -17,6 +18,7 @@ export default async function ProductCard({
   const alt = photo.alt[locale];
   return (
     <Link href={`/product/${product.slug}`} className="group block">
+      <Tilt max={6}>
       <div className="relative aspect-[4/5] overflow-hidden border border-stone bg-mist transition group-hover:border-ink">
         <Photo photo={photo} alt={alt} sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 90vw" />
         {product.made_to_measure ? (
@@ -25,6 +27,7 @@ export default async function ProductCard({
           </span>
         ) : null}
       </div>
+      </Tilt>
       <div className="mt-3 flex items-start justify-between gap-3">
         <div>
           <h3 className="text-sm font-medium">{pick(product as unknown as Record<string, unknown>, 'name', locale)}</h3>

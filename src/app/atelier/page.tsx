@@ -19,10 +19,11 @@ export default async function AtelierPage() {
   for (const date of dates) availability[date] = await slotAvailability(date);
 
   return (
-    <div className="shell grid gap-12 py-14 md:grid-cols-[0.9fr_1.1fr]">
+    <div className="page-hero shell grid gap-12 py-14 md:grid-cols-[0.9fr_1.1fr]">
+      <div className="hero-aurora" aria-hidden />
       <div>
         <p className="eyebrow">{t(locale, 'home.atelier.title')}</p>
-        <h1 className="mt-4 text-3xl md:text-4xl">{t(locale, 'atelier.title')}</h1>
+        <h1 className="gradient-text relative mt-4 text-4xl md:text-6xl">{t(locale, 'atelier.title')}</h1>
         <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/70">{t(locale, 'atelier.body')}</p>
         <ul className="mt-8 space-y-3 text-sm text-ink/70">
           <li>· 28 measurements, paper pattern kept for five years</li>
