@@ -66,11 +66,11 @@ export default async function HomePage() {
               <dl className="mt-12 grid grid-cols-3 gap-4 border-t border-stone pt-6 text-[10px] uppercase tracking-[0.2em] text-ink/50">
                 <div>
                   <dt className="text-ink/40">{t(locale, 'home.fact.cairo')}</dt>
-                  <dd className="mt-1.5 text-brass">30.0450 N</dd>
+                  <dd className="mt-1.5 text-brass">{t(locale, 'home.fact.address')}</dd>
                 </div>
                 <div>
                   <dt className="text-ink/40">{t(locale, 'home.fact.mtm')}</dt>
-                  <dd className="mt-1.5 text-brass"><CountUp to={22} /></dd>
+                  <dd className="mt-1.5 text-brass">{t(locale, 'home.fact.measurements')}</dd>
                 </div>
                 <div>
                   <dt className="text-ink/40">{t(locale, 'home.fact.since')}</dt>
