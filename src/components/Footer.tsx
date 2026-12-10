@@ -9,7 +9,7 @@ export default function Footer({ locale }: { locale: Locale }) {
     <footer className="mt-24 border-t border-stone bg-mist/40">
       <div className="shell py-16">
         <div className="flex flex-wrap items-end justify-between gap-8 border-b border-stone pb-12">
-          <p className="display text-[16vw] leading-[0.78] text-ink/10 md:text-[8rem]">VH UOMO</p>
+          <p className="display footer-mark text-[16vw] leading-[0.78] md:text-[8rem]">VH UOMO</p>
           <div className="max-w-xs">
             <p className="eyebrow">{t(locale, 'brand.tagline')}</p>
             <p className="mt-3 text-xs leading-relaxed text-ink/60">

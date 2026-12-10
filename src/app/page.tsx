@@ -3,6 +3,8 @@ import Photo from '@/components/Photo';
 import ProductCard from '@/components/ProductCard';
 import Reveal from '@/components/Reveal';
 import Garment3D from '@/components/Garment3D';
+import CountUp from '@/components/CountUp';
+import MemberCard3D from '@/components/MemberCard3D';
 import Tilt from '@/components/Tilt';
 import StagesShowcase from '@/components/StagesShowcase';
 import { collectionPhoto, photoSrc, photoSrcSet, photos } from '@/lib/imagery';
@@ -61,11 +63,11 @@ export default async function HomePage() {
                 </div>
                 <div>
                   <dt className="text-ink/40">{t(locale, 'home.fact.mtm')}</dt>
-                  <dd className="mt-1.5 text-brass">22</dd>
+                  <dd className="mt-1.5 text-brass"><CountUp to={22} /></dd>
                 </div>
                 <div>
                   <dt className="text-ink/40">{t(locale, 'home.fact.since')}</dt>
-                  <dd className="mt-1.5 text-brass">2014</dd>
+                  <dd className="mt-1.5 text-brass"><CountUp to={2014} /></dd>
                 </div>
               </dl>
             </Reveal>
@@ -183,7 +185,10 @@ export default async function HomePage() {
             <p className="eyebrow">05 — {t(locale, 'nav.prive')}</p>
             <h2 className="mt-4 text-3xl">{t(locale, 'prive.title')}</h2>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/60">{t(locale, 'home.prive.body')}</p>
-            <ul className="mt-5 space-y-2 text-xs uppercase tracking-[0.16em] text-ink/55">
+            <div className="mt-8">
+              <MemberCard3D front={t(locale, 'prive.title')} back="VH Prive" hint={locale === 'ar' ? 'اضغط لتقليب البطاقة' : 'Tap to turn the card'} />
+            </div>
+            <ul className="mt-8 space-y-2 text-xs uppercase tracking-[0.16em] text-ink/55">
               <li>— {t(locale, 'prive.tier.silver')}</li>
               <li>— {t(locale, 'prive.tier.gold')}</li>
               <li>— {t(locale, 'prive.tier.noir')}</li>
