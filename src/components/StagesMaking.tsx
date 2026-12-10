@@ -32,7 +32,7 @@ export default function StagesMaking({ stages, posterSrc, posterSrcSet, alt, lab
           if (!Number.isNaN(index)) setActive(index);
         }
       },
-      { rootMargin: '-45% 0px -45% 0px', threshold: 0 },
+      { rootMargin: '-62% 0px -22% 0px', threshold: 0 },
     );
     for (const item of items.current) if (item) observer.observe(item);
     return () => observer.disconnect();
