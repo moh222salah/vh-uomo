@@ -18,11 +18,12 @@ export default async function AccountPage() {
   const upcoming = nextTier(user.membership_tier);
 
   return (
-    <div className="shell py-14">
+    <div className="page-hero shell py-14">
+      <div className="hero-aurora" aria-hidden />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">{t(locale, 'account.title')}</p>
-          <h1 className="mt-3 text-3xl md:text-4xl">{user.name}</h1>
+          <h1 className="gradient-text relative mt-3 text-4xl md:text-5xl">{user.name}</h1>
           <p className="mt-2 text-sm text-ink/60">{user.email}{user.phone ? ` · ${user.phone}` : ''}</p>
         </div>
         <form action={logoutAction}>

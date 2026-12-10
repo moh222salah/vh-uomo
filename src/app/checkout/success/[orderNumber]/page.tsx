@@ -35,9 +35,10 @@ export default async function OrderSuccessPage({ params }: { params: Promise<{ o
   return (
     <>
       <WhatsAppMessage text={waText} />
-    <div className="shell max-w-3xl py-16">
+    <div className="page-hero shell max-w-3xl py-16">
+      <div className="hero-aurora" aria-hidden />
       <p className="eyebrow">{t(locale, 'checkout.success.title')}</p>
-      <h1 className="mt-4 text-3xl md:text-4xl">{order.order_number}</h1>
+      <h1 className="gradient-text relative mt-4 text-4xl md:text-5xl">{order.order_number}</h1>
       <p className="mt-3 text-sm text-ink/70">{t(locale, 'checkout.success.body')}</p>
 
       {shopNumber ? (

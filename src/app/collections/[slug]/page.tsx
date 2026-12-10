@@ -22,11 +22,12 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
   const products = await listProducts({ collection: slug, limit: 40 });
 
   return (
-    <div className="shell py-14">
+    <div className="page-hero shell py-14">
+      <div className="hero-aurora" aria-hidden />
       <Link href="/collections" className="text-[11px] uppercase tracking-[0.2em] text-brass">← {t(locale, 'collections.title')}</Link>
       <div className="mt-5 grid gap-8 md:grid-cols-[1.1fr_0.9fr] md:items-center">
         <div>
-          <h1 className="text-3xl md:text-4xl">{pick(collection as unknown as Record<string, unknown>, 'name', locale)}</h1>
+          <h1 className="gradient-text relative text-4xl md:text-5xl">{pick(collection as unknown as Record<string, unknown>, 'name', locale)}</h1>
           <p className="mt-3 max-w-xl text-sm text-ink/65">{pick(collection as unknown as Record<string, unknown>, 'tagline', locale)}</p>
         </div>
         <div className="aspect-[3/2] overflow-hidden border border-stone bg-mist">

@@ -14,8 +14,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (user) redirect('/account');
 
   return (
-    <div className="shell max-w-md py-16">
-      <h1 className="text-3xl">{t(locale, 'account.login')}</h1>
+    <div className="page-hero shell max-w-md py-16">
+      <div className="hero-aurora" aria-hidden />
+      <h1 className="gradient-text relative text-4xl">{t(locale, 'account.login')}</h1>
       <p className="mt-2 text-sm text-ink/60">
         {t(locale, 'account.newClient')} <Link href="/account/register" className="text-brass hover:text-ink">{t(locale, 'account.register')}</Link>
       </p>

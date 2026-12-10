@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Tilt from '@/components/Tilt';
+import ZoomPan from '@/components/ZoomPan';
 import { notFound } from 'next/navigation';
 import AddToCartForm from '@/components/AddToCartForm';
 import { getProduct } from '@/lib/catalog';
@@ -68,7 +69,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
       <div className="mt-8 grid gap-12 md:grid-cols-[1.05fr_0.95fr]">
         <Tilt max={5}>
-        <div className="relative aspect-[4/5] overflow-hidden border border-stone bg-mist">
+        <ZoomPan className="relative aspect-[4/5] overflow-hidden border border-stone bg-mist">
           <Photo
             photo={productPhoto(product.slug)}
             alt={productPhoto(product.slug).alt[locale]}
@@ -78,11 +79,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <span className="absolute bottom-4 left-4 bg-ivory/90 px-3 py-1 text-[10px] uppercase tracking-[0.3em] text-ink/60">
             {fabric?.mill ?? 'Maison cloth'}
           </span>
-        </div>
+        </ZoomPan>
         </Tilt>
 
-        <div>
-          <h1 className="text-3xl leading-tight md:text-4xl">
+        <div className="md:sticky md:top-24 md:self-start">
+          <h1 className="gradient-text text-4xl leading-tight md:text-5xl">
             {pick(product as unknown as Record<string, unknown>, 'name', locale)}
           </h1>
           <p className="mt-3 text-lg text-brass">{formatMoney(product.price_cents, locale)}</p>

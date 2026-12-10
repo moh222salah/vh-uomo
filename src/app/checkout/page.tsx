@@ -33,9 +33,10 @@ export default async function CheckoutPage() {
       : `Hello, I have a question before checking out: ${lines.length} ${lines.length === 1 ? 'piece' : 'pieces'} totalling ${formatMoney(totals.totalCents, 'en')}.`;
 
   return (
-    <div className="shell py-14">
+    <div className="page-hero shell py-14">
+      <div className="hero-aurora" aria-hidden />
       <WhatsAppMessage text={waText} />
-      <h1 className="text-3xl md:text-4xl">{t(locale, 'checkout.title')}</h1>
+      <h1 className="gradient-text relative text-4xl md:text-5xl">{t(locale, 'checkout.title')}</h1>
       <div className="mt-10 grid gap-12 md:grid-cols-[1.3fr_0.7fr]">
         <CheckoutForm
           locale={locale}

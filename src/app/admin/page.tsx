@@ -32,7 +32,7 @@ export default async function AdminDashboard() {
     <div>
       <div className="grid gap-px border border-stone bg-stone sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((card) => (
-          <div key={card.label} className="bg-ivory p-5">
+          <div key={card.label} className="tier-card p-5">
             <div className="eyebrow">{card.label}</div>
             <p className="mt-2 text-xl">{card.value}</p>
             <p className="mt-1 text-xs text-ink/55">{card.note}</p>

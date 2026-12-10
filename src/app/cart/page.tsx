@@ -39,9 +39,10 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
         : `Hello, I have a question about my basket: ${lines.length} ${lines.length === 1 ? 'piece' : 'pieces'} totalling ${formatMoney(totals.totalCents, 'en')}.`;
 
   return (
-    <div className="shell py-14">
+    <div className="page-hero shell py-14">
+      <div className="hero-aurora" aria-hidden />
       <WhatsAppMessage text={waText} />
-      <h1 className="text-3xl md:text-4xl">{t(locale, 'cart.title')}</h1>
+      <h1 className="gradient-text relative text-4xl md:text-5xl">{t(locale, 'cart.title')}</h1>
       {error ? <p className="mt-4 border border-clay/30 bg-clay/5 p-3 text-sm text-clay">{error}</p> : null}
 
       {lines.length === 0 ? (
