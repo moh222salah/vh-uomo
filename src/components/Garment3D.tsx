@@ -422,7 +422,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         src={posterSrc}
         srcSet={posterSrcSet}
         alt={alt}
-        className={`h-full w-full object-cover transition-opacity duration-700 ${state === 'live' ? 'opacity-0' : 'opacity-100'}`}
+        className={`h-full w-full object-cover transition-opacity duration-700 ${state === 'live' ? 'opacity-20' : 'opacity-100'}`}
       />
       {state === 'live' ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between p-4">
