@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
 import Photo from '@/components/Photo';
 import ProductCard from '@/components/ProductCard';
@@ -38,12 +39,13 @@ export default async function HomePage() {
               {t(locale, 'home.hero.title')
                 .split(' ')
                 .map((word, index) => (
-                  <span key={index} className="word-mask">
-                    <span className={`word ${index > 3 ? 'gradient-text' : ''}`} style={{ ['--w' as string]: index }}>
-                      {word}
-                    </span>
-                    {' '}
-                  </span>
+                  <Fragment key={index}>
+                    <span className={`word-mask ${index > 3 ? 'text-brass' : ''}`}>
+                      <span className="word" style={{ ['--w' as string]: index }}>
+                        {word}
+                      </span>
+                    </span>{' '}
+                  </Fragment>
                 ))}
             </h1>
             <Reveal delay={180}>
