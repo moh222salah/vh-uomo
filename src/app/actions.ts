@@ -15,6 +15,7 @@ import {
 import { LOCALE_COOKIE } from '@/lib/i18n';
 import { normalizePhone, passwordProblem, validateCheckout, validateRegistration } from '@/lib/validation';
 import { rateLimit } from '@/lib/ratelimit';
+import { internalFromEnglish, publicPath, toInternal } from '@/lib/routes';
 import { queryOne, run, audit } from '@/lib/db';
 import type { OrderStatus } from '@/lib/types';
 import type { FormState } from '@/lib/forms';
@@ -35,6 +36,19 @@ export async function setLocale(formData: FormData): Promise<void> {
   const store = await cookies();
   store.set(LOCALE_COOKIE, locale, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' });
   revalidatePath('/', 'layout');
+
+  // The address is the language now: Arabic at the bare path, English under /en. Setting the
+  // cookie alone left the visitor on the same URL with the same language, so the switch has to
+  // move them to the other address of the page they were reading.
+  const referer = (await headers()).get('referer') ?? '';
+  let internal = '/';
+  try {
+    const pathname = decodeURIComponent(new URL(referer).pathname);
+    internal = internalFromEnglish(pathname) ?? toInternal(pathname) ?? pathname;
+  } catch {
+    internal = '/';
+  }
+  redirect(encodeURI(publicPath(internal, locale)));
 }
 
 export async function addToCartAction(formData: FormData): Promise<void> {
