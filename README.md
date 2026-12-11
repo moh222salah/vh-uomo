@@ -106,8 +106,12 @@ covers dumping and restoring it.
 
 | Job | What it proves |
 | --- | --- |
-| `verify` | `npm ci`, lint, typecheck, the 43 unit and database tests, and a production build |
-| `e2e` | The real journey against a real Postgres service: piece → size and colour → cart → checkout → order → the owner confirming it in the console, plus an atelier booking, at four widths |
+| `lint` | `npm ci` and `eslint` with `next/core-web-vitals` |
+| `verify` | Typecheck, the 43 unit and database tests, and a production build |
+| `e2e` | The real journey against a real Postgres service: piece → size and colour → cart → checkout → order → the owner confirming it in the console, an atelier booking, the sign-in rate limit, the throttled performance budget and the visual pass at 360, 390, 768 and 1440 |
+
+The three jobs are separate so a failure names itself: a lint error never hides a test result. The
+`e2e` job keeps its screenshots and its measured performance numbers as a run artifact.
 
 The `e2e` job starts the production build on port 3010, seeds a throwaway database through the
 service container, and drives Playwright's own Chromium. No secret is stored in the workflow: the

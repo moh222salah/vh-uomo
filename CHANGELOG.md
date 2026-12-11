@@ -5,8 +5,8 @@ matters, what did **not** change.
 
 ## 2026-12-12 — DevOps, CI and the repository's front door (gate G5, items 11 and 12)
 
-- **CI now runs the whole pipeline.** `.github/workflows/ci.yml` has two jobs: `verify` (install, lint,
-  typecheck, the 43 unit and database tests, production build) and `e2e` (a Postgres 16 service, the
+- **CI now runs the whole pipeline.** `.github/workflows/ci.yml` has three jobs: `lint`, `verify`
+  (typecheck, the 43 unit and database tests, production build) and `e2e` (a Postgres 16 service, the
   production build, a real server on port 3010, and the whole Playwright suite: the journey, the
   atelier booking, the rate-limit check, the throttled performance budget and the visual pass at four
   widths). Both jobs run on every pull request and on `main`, with a concurrency group so a new push

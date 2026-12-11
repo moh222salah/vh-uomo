@@ -20,8 +20,21 @@ env:
   NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
   verify:
-    name: Lint, typecheck, unit tests, build
+    name: Typecheck, unit tests, build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -31,8 +44,6 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - name: Lint
-        run: npm run lint
       - name: Typecheck
         run: npm run typecheck
       - name: Unit and database tests (PGlite)
