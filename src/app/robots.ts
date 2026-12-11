@@ -1,6 +1,9 @@
 import type { MetadataRoute } from 'next';
 import { siteUrl } from '@/lib/site';
 
+/** Read at request time, so the sitemap line never bakes in a build-time address. */
+export const dynamic = 'force-dynamic';
+
 /**
  * Keep crawlers out of the private surfaces. The Arabic paths are the public addresses for
  * the console, the account, the cart and the checkout, so they have to be listed alongside
