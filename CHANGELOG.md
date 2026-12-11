@@ -1,3 +1,8 @@
+## 2026-12-11 — PostgreSQL transport security
+- Enforced certificate-validated TLS for remote PostgreSQL connections; local loopback connections remain unencrypted for development and CI.
+- Removed the previous permissive TLS certificate setting that could accept an untrusted database endpoint.
+- GitHub Actions verification was triggered for the updated source; final status is pending. No database schema, records, secrets or production deployment were changed.
+
 # Changelog
 
 ## 2026-12-11 — Technical discovery and API contract foundation
