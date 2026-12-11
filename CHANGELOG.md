@@ -37,3 +37,9 @@ All notable project changes are documented here. This file is maintained chronol
 - Added database-backed coverage for appointment capacity and valid/invalid status transitions.
 - No production migration, live data change, or deployment was performed.
 
+## 2026-12-11 — Order cancellation and inventory integrity
+- Moved order lookup, transition validation, status update, stock restoration and audit logging into one row-locked transaction.
+- Prevented concurrent/repeated cancellation attempts from restoring the same inventory more than once.
+- Added database-backed coverage for cancellation inventory restoration and rejected duplicate cancellation.
+- No production data or deployment was changed.
+
