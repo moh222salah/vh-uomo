@@ -613,3 +613,18 @@ html[lang='ar'] dd,
 html[lang='ar'] label {
   line-height: 1.75;
 }
+
+/*
+ * Touch targets: the delivery protocol sets 44px as the floor for anything a finger taps, and
+ * the header's nav links and language switch measured 20-30px on a phone. They keep their
+ * visual weight and get a taller hit area.
+ */
+header a,
+header button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+header nav a {
+  padding-block: 0.6rem;
+}

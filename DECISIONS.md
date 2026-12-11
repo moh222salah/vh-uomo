@@ -66,3 +66,21 @@ The journey is now `e2e/journey.spec.ts` (piece → size/colour → cart → che
 owner confirmation in the console, plus atelier booking and the sign-in rate limit), with
 `e2e/visual.spec.ts` (360/390/768/1440, no sideways scroll, Arabic line-height, 44px targets) and
 `e2e/perf.spec.ts` (throttled LCP/CLS/JS budget). The old script stays as `npm run e2e:legacy`.
+
+### D-09 — The 3D showroom no longer stands on a tailor's form
+
+Section 04-z bans 3D figures that read as a doll or a mannequin, and the hero showed a headless
+tailor's form on a lit platform. The form is gone from the scene: shirt torso, neck, walnut cap,
+collar points, tie, hands, legs and shoes are no longer added to the 3D group. What remains is the
+jacket itself, with its sleeves and shirt cuffs, assembling as the visitor scrolls, which is the
+signature idea the owner wrote for this project ("الجاكيت يُفصَّل أمام العين مع التمرير"). The
+platform, the light cone and the tape measure stay: they are the atelier, not a body.
+
+### D-10 — A black tile in a screenshot is not always a black tile on the page
+
+The winter-edit row photographed as a solid black card for the third piece. It is not a missing
+asset: the file exists, its mean brightness is normal, and a run that walks the page before
+capturing reports zero failed requests and zero broken images. The tile was a lazy image that had
+not loaded when a full-page screenshot was taken. The capture helper now scrolls the whole page
+first, so future evidence does not show a defect that is not there. Anything that still photographs
+black after that scroll is a real defect and must be treated as one.

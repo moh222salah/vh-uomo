@@ -476,7 +476,8 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
           { y: 1.49, w: 0.1, d: 0.082 },
         ]);
         const shirt = new THREE.Mesh(loft(SHIRT, { rows: 50, cols: 72 }), poplin);
-        garment.add(shirt);
+        // The form is not added to the scene: the protocol bans mannequin-like 3D figures, so the
+        // jacket assembles on its own (DECISIONS D-09).
         const collarShirt = new THREE.Mesh(
           loft(
             sec([
@@ -488,13 +489,13 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
           ),
           poplin,
         );
-        garment.add(collarShirt);
+        // collar shirt stays off the scene with the form
         // shirt collar points
         for (const side of [-1, 1]) {
           const point = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 0.005), poplin);
           point.position.set(side * 0.05, 1.495, 0.088);
           point.rotation.set(0.2, side * -0.45, side * -0.3);
-          garment.add(point);
+          // collar point stays off the scene with the form
         }
 
         // the form's neck and its turned walnut cap
@@ -505,7 +506,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         const capRing = new THREE.Mesh(new THREE.TorusGeometry(0.067, 0.006, 10, 40), brass);
         capRing.rotation.x = Math.PI / 2;
         capRing.position.y = 1.612;
-        garment.add(neckForm, cap, capRing);
+        // neck and walnut cap stay off the scene with the form
 
         // ---- tie: a knot, a blade, in wine silk
         const tieBlade = new THREE.Mesh(
@@ -526,7 +527,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         knot.position.set(0, 1.43, 0.112);
         const tie = new THREE.Group();
         tie.add(tieBlade, knot);
-        garment.add(tie);
+        // the tie needs a shirt under it; both stay off the scene
 
         // ---- sleeves, pitched forward as a relaxed arm hangs, with a shirt cuff
         const sleeveParts: InstanceType<typeof THREE.Object3D>[] = [];
@@ -565,7 +566,8 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
           const link = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.012, 16), brass);
           link.rotation.z = Math.PI / 2;
           link.position.set(side * (0.332 + 0.048), 0.715, 0.07);
-          garment.add(sleeve, shoulder, cuff, hand, link);
+          // the sleeves and cuffs belong to the jacket; the hand is the form's, so it stays off
+          garment.add(sleeve, shoulder, cuff, link);
           sleeveParts.push(link);
         }
 
@@ -591,7 +593,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
           shoe.position.set(side * 0.094, 0.045, 0.08);
           const heel = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.03, 0.07), leather);
           heel.position.set(side * 0.094, 0.015, -0.02);
-          garment.add(leg, shoe, heel);
+          // legs and shoes stay off the scene with the form
         }
 
         // ---- chest pocket, a folded white square and the buttons
@@ -628,7 +630,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         }
         const tieBar = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.006, 0.01), brass);
         tieBar.position.set(0, 1.16, 0.163);
-        garment.add(tieBar);
+
 
         const buttons: InstanceType<typeof THREE.Mesh>[] = [];
         for (const y of [1.0, 0.89]) {
