@@ -84,3 +84,34 @@ capturing reports zero failed requests and zero broken images. The tile was a la
 not loaded when a full-page screenshot was taken. The capture helper now scrolls the whole page
 first, so future evidence does not show a defect that is not there. Anything that still photographs
 black after that scroll is a real defect and must be treated as one.
+
+## G5 polish (2026-12-12) — DevOps lane
+
+### D-11 — The repository keeps one application tree, not apps/infra/ops
+
+The protocol's reference layout is `apps/`, `docs/`, `infra/`, `ops/`. This project is a single Next.js
+application with an unwired Laravel scaffold beside it, so the intent is mapped rather than the folder
+names: `src/` and `backend/` are the applications, `docs/` plus the root documents are the docs,
+`Dockerfile`/`docker-compose.yml`/`.env.example` are the infra, and `.github/workflows/`, `scripts/` and
+`docs/BACKUP.md` are the ops. Renaming the tree would move every import path and touch every lane for no
+behavioural gain. `ARCHITECTURE.md` carries the mapping table.
+
+### D-12 — Lint is blocking, and two existing errors are named rather than hidden
+
+ESLint with `next/core-web-vitals` is now a script and a CI step, and it fails the build. The run is
+clean except two errors in `src/components/Reveal.tsx` (`react-hooks/set-state-in-effect`, a
+`setShown(true)` inside an effect) and three `no-img-element` warnings. Those two errors belong to the
+lane that owns components, so they are reported instead of silenced with a rule change or a
+`continue-on-error`. Until they are fixed the lint step is red by design.
+
+### D-13 — The local stack refuses to start without an owner password
+
+`docker-compose.yml` uses `${SEED_OWNER_PASSWORD:?…}`, so `docker compose up` stops with a message
+instead of creating an owner account whose password nobody chose. The alternative — a default in the
+compose file — would put a working credential in the repository, which the protocol forbids.
+
+### D-14 — `SESSION_SECRET` was removed from the environment template
+
+The variable was documented but never read: sessions are opaque random tokens whose SHA-256 is stored in
+the database, so nothing is signed. A template that lists a variable the code ignores teaches the next
+operator to set a secret that does nothing.

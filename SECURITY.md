@@ -1,37 +1,86 @@
 # Security
 
+What the code enforces today, and what it does not yet. Nothing here is aspirational: each line can
+be checked against a file in this repository.
+
 ## Authentication
 
-- Passwords are hashed with `scrypt` (16-byte random salt, 64-byte key) and compared with `timingSafeEqual`. Plain passwords are never stored or logged.
-- Sessions are opaque 32-byte random tokens in an `httpOnly`, `SameSite=Lax` cookie, `Secure` in production. Only the SHA-256 of the token is stored, so a database leak does not hand over live sessions. Sessions expire after 30 days and expired rows are purged on the next sign-in.
-- Roles are `customer`, `staff` and `owner`. `/admin` is guarded on the server by `requireStaff()`; the layout redirects before any admin page renders, so hiding links is not the control.
-- Sign-in attempts are limited per email address (8 attempts per 15 minutes). Booking requests are limited per email (5 per hour).
+- Passwords are hashed with `scrypt` (16-byte random salt, 64-byte key) and compared with
+  `timingSafeEqual`. Plain passwords are never stored or logged. `src/lib/auth.ts`.
+- Sessions are opaque 32-byte random tokens in an `httpOnly`, `SameSite=Lax`, `path=/` cookie, marked
+  `Secure` when `NODE_ENV=production`. Only the SHA-256 of the token is stored, so a database leak does
+  not hand over live sessions. Sessions last 30 days and expired rows are purged on the next sign-in.
+- There is no session signing secret, because nothing is signed: the token is random and only its hash
+  is stored.
+- Roles are `customer`, `staff` and `owner`. Both staff areas are guarded on the server before they
+  render: `src/app/console/layout.tsx` and `src/app/admin/layout.tsx` call `requireStaff()`, which
+  redirects to the sign-in page. Hiding a link is not the control.
+- Sign-in is limited per email address (8 attempts per 15 minutes). Registration (5/hour), checkout
+  (10/hour), atelier booking (5/hour), Privé requests (5/hour), return requests (5/hour per phone) and
+  the order-phone step (10 per 15 minutes) are limited too. `src/lib/ratelimit.ts`.
 
 ## Request handling
 
-- Every mutation is a server action, which Next.js protects against cross-site form posts by origin checks; combined with `SameSite=Lax` cookies this blocks classic CSRF.
-- All input is validated server-side (`lib/validation.ts`): email shape, Egyptian mobile normalisation, address length, payment method allow-list. Client-side validation is a convenience only.
-- Prices, discounts, delivery and totals are computed on the server from the database, never from submitted values.
-- Stock is re-checked inside the order transaction, so a client cannot buy more than exists by replaying a request.
+- Every mutation is a server action, which Next.js protects against cross-site form posts by checking
+  the request origin; combined with `SameSite=Lax` cookies this blocks classic CSRF.
+- All input is validated server-side in `src/lib/validation.ts`: email shape, Egyptian mobile
+  normalisation, address length, password rules, payment-method allow-list. Client-side validation is
+  a convenience only.
+- Prices, discounts, delivery and totals are computed on the server from the database, never from
+  submitted values.
+- Stock is re-checked inside the order transaction, so a client cannot buy more than exists by
+  replaying a request, and order and appointment status changes take a row lock before acting.
 
 ## Response hardening
 
-`next.config.ts` sets `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` and HSTS on every route, and disables the `X-Powered-By` header.
+`next.config.ts` sets `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`,
+`Permissions-Policy` and `Strict-Transport-Security` on every route, and disables `X-Powered-By`.
+
+**Not set yet:** a Content-Security-Policy. It is the one hardening header missing, and it needs a
+pass over the inline styles and the 3D bundle before it can be enforced without breaking the page.
+
+## Secrets
+
+- No secret belongs in this repository, and none is: the workflows hold no secrets, and the `e2e` job
+  generates a throwaway owner password from the run id against a database that exists only for that
+  job.
+- `.env` and `.env.*` are git-ignored; `.env.example` documents every variable with no real values.
+- The owner's database URL and account passwords live in the host's environment and in the owner's
+  password manager or vault, never in a commit, an issue or a chat message.
+- The seeded accounts are created only when they do not exist, so a password changed in the console is
+  never overwritten by a later seed.
+
+**Known gap:** with `SEED_DEMO=true`, `src/lib/seed.ts` creates two demo accounts whose passwords are
+fixed in the source rather than read from the environment. They are demo accounts on a demo catalogue,
+and the seed never touches an existing account, but a deployment that leaves `SEED_DEMO=true` ships
+them. The fix is to read those two passwords from the environment and skip the accounts when they are
+absent; it is a change to the seed, which this pass does not own.
 
 ## Data and privacy
 
-- The database holds the minimum needed to fulfil an order: name, mobile, email, address, order history and fitting appointments.
+- The database holds the minimum needed to fulfil an order: name, mobile, email, address, order
+  history, fitting appointments and any return request.
 - Card data never reaches this application; there is no card payment integration in this build.
-- The audit log records actor, action, entity and a short detail for every order, stock, appointment and catalogue change. It is visible to staff only.
-- `.env` and `data/*.db` are git-ignored. `SESSION_SECRET` must be generated per environment (`openssl rand -hex 32`).
+- The audit log records actor, action, entity and a short detail for every order, stock, appointment,
+  catalogue and return change. It is visible to staff only.
+- Photographs are licensed stock (see `ASSETS.md`), not client images.
+
+## Backup
+
+`docs/BACKUP.md` holds the dump, retention, restore and restore-drill procedure. The database is the
+only state: there are no uploads and no local files.
 
 ## Before any production deployment
 
-1. Change the seeded accounts, or delete them and create real ones.
-2. Set `SESSION_SECRET`, `SEED_DEMO=false`, and a database path on persistent storage.
+1. Set `SEED_DEMO=false`, or change the seeded accounts and delete the ones you do not need.
+2. Set `DATABASE_URL` to the production database and confirm the host presents a valid certificate
+   (the app validates TLS for every non-loopback host and only skips it for `localhost`/`127.0.0.1`
+   or an explicit `sslmode=disable`).
 3. Put the app behind HTTPS only; HSTS is already sent.
-4. Enable point-in-time recovery and backups on the Postgres instance (Neon keeps a restore window).
-5. Replace the in-process rate limiter with Redis if more than one instance runs.
+4. Turn on point-in-time recovery or scheduled dumps at the database host, and run the restore drill in
+   `docs/BACKUP.md` once before relying on it.
+5. Replace the in-process rate limiter with a shared store if more than one instance runs.
+6. Add the Content-Security-Policy once the inline-style pass is done.
 
 ## Reporting
 
