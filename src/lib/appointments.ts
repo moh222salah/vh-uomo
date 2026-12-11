@@ -1,4 +1,4 @@
-import { audit, query, queryOne, run } from './db';
+import { audit, query, queryOne, run, transaction } from './db';
 
 export const ATELIER_SLOTS = [
   '11:00', '11:45', '12:30', '13:15', '14:00', '15:00',
@@ -72,17 +72,24 @@ export async function isSlotBookable(dateIso: string, slot: string, taken: numbe
 }
 
 export async function bookAppointment(input: AppointmentInput, now = new Date()): Promise<number> {
-  const taken = (await takenCounts(input.date))[input.slot] ?? 0;
-  if (!await isSlotBookable(input.date, input.slot, taken, now)) {
-    throw new AppointmentError('That slot is no longer available. Choose another time.');
-  }
-  const inserted = await run(
-    `INSERT INTO appointments (user_id, name, email, phone, kind, slot, status, notes)
-     VALUES (?, ?, ?, ?, ?, ?, 'requested', ?) RETURNING id`,
-    [input.userId ?? null, input.name, input.email.toLowerCase(), input.phone, input.kind, `${input.date}T${input.slot}`, input.notes ?? null],
-  );
-  await audit(input.email, 'appointment.requested', 'appointment', inserted.lastInsertRowid, `${input.kind} ${input.date} ${input.slot}`);
-  return inserted.lastInsertRowid;
+  const slotKey = `${input.date}T${input.slot}`;
+  return await transaction(async () => {
+    // A unique lock row serialises competing bookings for this exact slot across app instances.
+    await run('INSERT INTO appointment_slot_locks (slot) VALUES (?) ON CONFLICT (slot) DO NOTHING', [slotKey]);
+    await queryOne<{ slot: string }>('SELECT slot FROM appointment_slot_locks WHERE slot = ? FOR UPDATE', [slotKey]);
+
+    const taken = (await takenCounts(input.date))[input.slot] ?? 0;
+    if (!await isSlotBookable(input.date, input.slot, taken, now)) {
+      throw new AppointmentError('That slot is no longer available. Choose another time.');
+    }
+    const inserted = await run(
+      `INSERT INTO appointments (user_id, name, email, phone, kind, slot, status, notes)
+       VALUES (?, ?, ?, ?, ?, ?, 'requested', ?) RETURNING id`,
+      [input.userId ?? null, input.name, input.email.toLowerCase(), input.phone, input.kind, slotKey, input.notes ?? null],
+    );
+    await audit(input.email, 'appointment.requested', 'appointment', inserted.lastInsertRowid, `${input.kind} ${input.date} ${input.slot}`);
+    return inserted.lastInsertRowid;
+  });
 }
 
 export interface AppointmentRow {
@@ -106,9 +113,21 @@ export async function listAppointmentsForEmail(email: string): Promise<Appointme
   return await query<AppointmentRow>('SELECT * FROM appointments WHERE email = ? ORDER BY slot DESC', [email.toLowerCase()]);
 }
 
+const APPOINTMENT_TRANSITIONS: Record<string, string[]> = {
+  requested: ['confirmed', 'cancelled'],
+  confirmed: ['completed', 'cancelled'],
+  completed: [],
+  cancelled: [],
+};
+
 export async function updateAppointmentStatus(actorEmail: string, id: number, status: 'confirmed' | 'completed' | 'cancelled'): Promise<void> {
-  const appointment = await queryOne<AppointmentRow>('SELECT * FROM appointments WHERE id = ?', [id]);
-  if (!appointment) throw new AppointmentError('Appointment not found.');
-  await run('UPDATE appointments SET status = ? WHERE id = ?', [status, id]);
-  await audit(actorEmail, 'appointment.status', 'appointment', id, `${appointment.status} -> ${status}`);
+  await transaction(async () => {
+    const appointment = await queryOne<AppointmentRow>('SELECT * FROM appointments WHERE id = ? FOR UPDATE', [id]);
+    if (!appointment) throw new AppointmentError('Appointment not found.');
+    if (!APPOINTMENT_TRANSITIONS[appointment.status]?.includes(status)) {
+      throw new AppointmentError(`An appointment cannot move from ${appointment.status} to ${status}.`);
+    }
+    await run('UPDATE appointments SET status = ? WHERE id = ?', [status, id]);
+    await audit(actorEmail, 'appointment.status', 'appointment', id, `${appointment.status} -> ${status}`);
+  });
 }
