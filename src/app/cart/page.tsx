@@ -48,7 +48,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
       {lines.length === 0 ? (
         <div className="mt-10">
           <p className="text-sm text-ink/60">{t(locale, 'cart.empty')}</p>
-          <Link href="/collections" className="btn mt-6">{t(locale, 'home.hero.cta')}</Link>
+          <Link href="/المجموعات" className="btn mt-6">{t(locale, 'home.hero.cta')}</Link>
         </div>
       ) : (
         <div className="mt-10 grid gap-12 md:grid-cols-[1.4fr_0.6fr]">
@@ -59,7 +59,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
                   <Photo photo={productPhoto(line.productSlug)} alt={line.productName} sizes="56px" />
                 </div>
                 <div className="min-w-40 flex-1">
-                  <Link href={`/product/${line.productSlug}`} className="text-sm font-medium hover:text-brass">
+                  <Link href={`/المنتج/${line.productSlug}`} className="text-sm font-medium hover:text-brass">
                     {line.productName}
                   </Link>
                   <p className="mt-1 text-xs text-ink/60">
@@ -125,7 +125,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
                 {t(locale, 'cart.vat')}: {formatMoney(totals.vatPortionCents, locale)}
               </p>
             </dl>
-            <Link href="/checkout" className="btn mt-6 w-full">{t(locale, 'cart.checkout')}</Link>
+            <Link href="/الدفع" className="btn mt-6 w-full">{t(locale, 'cart.checkout')}</Link>
             <p className="mt-3 text-[11px] leading-relaxed text-ink/50">
               {t(locale, 'cart.deliveryNote')}
             </p>

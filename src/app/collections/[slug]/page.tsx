@@ -24,7 +24,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
   return (
     <div className="page-hero shell py-14">
       <div className="hero-aurora" aria-hidden />
-      <Link href="/collections" className="text-[11px] uppercase tracking-[0.2em] text-brass">← {t(locale, 'collections.title')}</Link>
+      <Link href="/المجموعات" className="text-[11px] uppercase tracking-[0.2em] text-brass">← {t(locale, 'collections.title')}</Link>
       <div className="mt-5 grid gap-8 md:grid-cols-[1.1fr_0.9fr] md:items-center">
         <div>
           <h1 className="gradient-text relative text-4xl md:text-5xl">{pick(collection as unknown as Record<string, unknown>, 'name', locale)}</h1>

@@ -124,8 +124,8 @@ export default async function OrderSuccessPage({ params }: { params: Promise<{ o
       </div>
 
       <div className="mt-8 flex gap-3">
-        <Link href="/collections" className="btn btn-ghost">{t(locale, 'home.hero.cta')}</Link>
-        <Link href="/account" className="btn">{t(locale, 'account.orders')}</Link>
+        <Link href="/المجموعات" className="btn btn-ghost">{t(locale, 'home.hero.cta')}</Link>
+        <Link href="/حسابي" className="btn">{t(locale, 'account.orders')}</Link>
       </div>
     </div>
     </>

@@ -18,7 +18,7 @@ export default async function ProductCard({
   const photo = productPhoto(product.slug);
   const alt = photo.alt[locale];
   return (
-    <Link href={`/product/${product.slug}`} className="group block">
+    <Link href={`/المنتج/${product.slug}`} className="group block">
       <Tilt max={6}>
       <div className="relative aspect-[4/5] overflow-hidden border border-stone bg-mist transition group-hover:border-ink">
         <Photo photo={photo} alt={alt} sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 90vw" />

@@ -157,7 +157,7 @@ export default async function ReturnsPage() {
           ))}
         </ul>
         <p className="mt-6 text-[12px] text-ink/45">
-          <Link href="/collections" className="underline">
+          <Link href="/المجموعات" className="underline">
             {locale === 'ar' ? 'العودة إلى المجموعات' : 'Back to the collections'}
           </Link>
         </p>

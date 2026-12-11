@@ -70,7 +70,7 @@ export default async function AccountPage() {
               {orders.map((order) => (
                 <tr key={order.id} className="border-b border-stone/60">
                   <td className="py-3">
-                    <Link href={`/checkout/success/${order.order_number}`} className="hover:text-brass">
+                    <Link href={`/الدفع/تم/${order.order_number}`} className="hover:text-brass">
                       {order.order_number}
                     </Link>
                   </td>

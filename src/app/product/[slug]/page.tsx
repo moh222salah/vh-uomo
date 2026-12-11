@@ -56,11 +56,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     <div className="shell py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <nav className="text-[11px] uppercase tracking-[0.18em] text-ink/50">
-        <Link href="/collections" className="hover:text-brass">{t(locale, 'collections.title')}</Link>
+        <Link href="/المجموعات" className="hover:text-brass">{t(locale, 'collections.title')}</Link>
         {collection ? (
           <>
             <span className="mx-2">/</span>
-            <Link href={`/collections/${collection.slug}`} className="hover:text-brass">
+            <Link href={`/المجموعات/${collection.slug}`} className="hover:text-brass">
               {pick(collection as unknown as Record<string, unknown>, 'name', locale)}
             </Link>
           </>
@@ -128,11 +128,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 </div>
               </dl>
             ) : null}
-            <Link href="/provenance" className="mt-6 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
+            <Link href="/المصدر" className="mt-6 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
               {t(locale, 'product.provenance')} →
             </Link>
             {product.made_to_measure ? (
-              <Link href="/atelier" className="btn btn-ghost mt-6">{t(locale, 'home.hero.secondary')}</Link>
+              <Link href="/الأتيليه" className="btn btn-ghost mt-6">{t(locale, 'home.hero.secondary')}</Link>
             ) : null}
           </div>
         </div>

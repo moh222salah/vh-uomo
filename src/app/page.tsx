@@ -58,8 +58,8 @@ export default async function HomePage() {
             </Reveal>
             <Reveal delay={260}>
               <div className="mt-10 flex flex-wrap items-center gap-4">
-                <Link href="/collections" className="btn">{t(locale, 'home.hero.cta')}</Link>
-                <Link href="/atelier" className="btn btn-ghost">{t(locale, 'home.hero.secondary')}</Link>
+                <Link href="/المجموعات" className="btn">{t(locale, 'home.hero.cta')}</Link>
+                <Link href="/الأتيليه" className="btn btn-ghost">{t(locale, 'home.hero.secondary')}</Link>
               </div>
             </Reveal>
             <Reveal delay={340}>
@@ -117,7 +117,7 @@ export default async function HomePage() {
             <p className="eyebrow">01 — {t(locale, 'nav.collections')}</p>
             <h2 className="mt-4 text-3xl md:text-[2.6rem]">{t(locale, 'home.collections.title')}</h2>
           </Reveal>
-          <Link href="/collections" className="navlink text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
+          <Link href="/المجموعات" className="navlink text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
             {t(locale, 'collections.title')} →
           </Link>
         </div>
@@ -127,7 +127,7 @@ export default async function HomePage() {
             const photo = collectionPhoto(collection.slug);
             return (
               <Reveal key={collection.slug} delay={index * 80}>
-                <Link href={`/collections/${collection.slug}`} className="group block">
+                <Link href={`/المجموعات/${collection.slug}`} className="group block">
                   <Tilt max={5}>
                     <div className="zoom-frame relative aspect-[4/3] overflow-hidden border border-stone">
                       <Photo photo={photo} alt={photo.alt[locale]} sizes="(min-width: 640px) 44vw, 92vw" />
@@ -156,7 +156,7 @@ export default async function HomePage() {
             <h2 className="mt-4 max-w-[24ch] text-3xl md:text-[2.6rem]">{t(locale, 'stages.title')}</h2>
             <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
               <p className="max-w-md text-sm leading-relaxed text-ink/60">{t(locale, 'stages.body')}</p>
-              <Link href="/atelier" className="btn btn-ghost">{t(locale, 'stages.cta')}</Link>
+              <Link href="/الأتيليه" className="btn btn-ghost">{t(locale, 'stages.cta')}</Link>
             </div>
           </Reveal>
           <StagesMaking
@@ -177,7 +177,7 @@ export default async function HomePage() {
             <p className="eyebrow">03 — {t(locale, 'home.edit.title')}</p>
             <h2 className="mt-4 text-3xl md:text-[2.6rem]">{t(locale, 'home.edit.title')}</h2>
           </Reveal>
-          <Link href="/collections" className="navlink text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
+          <Link href="/المجموعات" className="navlink text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
             {t(locale, 'collections.title')} →
           </Link>
         </div>
@@ -196,7 +196,7 @@ export default async function HomePage() {
             <p className="eyebrow">04 — {t(locale, 'nav.atelier')}</p>
             <h2 className="mt-4 text-3xl">{t(locale, 'atelier.title')}</h2>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/60">{t(locale, 'home.atelier.body')}</p>
-            <Link href="/atelier" className="mt-7 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
+            <Link href="/الأتيليه" className="mt-7 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
               {t(locale, 'home.hero.secondary')} →
             </Link>
           </Reveal>
@@ -212,7 +212,7 @@ export default async function HomePage() {
               <li>— {t(locale, 'prive.tier.gold')}</li>
               <li>— {t(locale, 'prive.tier.noir')}</li>
             </ul>
-            <Link href="/prive" className="mt-7 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
+            <Link href="/بريفيه" className="mt-7 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
               {t(locale, 'home.prive.cta')} →
             </Link>
           </Reveal>
@@ -226,7 +226,7 @@ export default async function HomePage() {
             <p className="mt-2 text-xs uppercase tracking-[0.22em] text-ink/45">{t(locale, 'home.fact.cairo')} · {t(locale, 'footer.hours')}</p>
           </Reveal>
           <Reveal delay={90}>
-            <Link href="/atelier" className="btn">{t(locale, 'stages.cta')}</Link>
+            <Link href="/الأتيليه" className="btn">{t(locale, 'stages.cta')}</Link>
           </Reveal>
         </div>
       </section>

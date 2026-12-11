@@ -16,7 +16,7 @@ export default async function RegisterPage() {
     <div className="shell max-w-md py-16">
       <h1 className="text-3xl">{t(locale, 'account.register')}</h1>
       <p className="mt-2 text-sm text-ink/60">
-        <Link href="/account/login" className="text-brass hover:text-ink">{t(locale, 'account.login')}</Link>
+        <Link href="/حسابي/دخول" className="text-brass hover:text-ink">{t(locale, 'account.login')}</Link>
       </p>
       <div className="card mt-8 p-6">
         <RegisterForm locale={locale} />

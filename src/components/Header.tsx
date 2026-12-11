@@ -22,12 +22,12 @@ export default async function Header({ locale }: { locale: Locale }) {
         </Link>
 
         <nav className="hidden items-center gap-8 text-[10.5px] uppercase tracking-[0.24em] text-ink/75 md:flex">
-          <Link href="/collections" className="navlink hover:text-ink">{t(locale, 'nav.collections')}</Link>
-          <Link href="/atelier" className="navlink hover:text-ink">{t(locale, 'nav.atelier')}</Link>
-          <Link href="/prive" className="navlink hover:text-ink">{t(locale, 'nav.prive')}</Link>
-          <Link href="/returns" className="navlink hover:text-ink">{t(locale, 'nav.returns')}</Link>
-          <Link href="/account" className="navlink hover:text-ink">{t(locale, 'nav.account')}</Link>
-          {staff && <Link href="/admin" className="navlink text-brass hover:text-brass">{t(locale, 'nav.admin')}</Link>}
+          <Link href="/المجموعات" className="navlink hover:text-ink">{t(locale, 'nav.collections')}</Link>
+          <Link href="/الأتيليه" className="navlink hover:text-ink">{t(locale, 'nav.atelier')}</Link>
+          <Link href="/بريفيه" className="navlink hover:text-ink">{t(locale, 'nav.prive')}</Link>
+          <Link href="/الإرجاع" className="navlink hover:text-ink">{t(locale, 'nav.returns')}</Link>
+          <Link href="/حسابي" className="navlink hover:text-ink">{t(locale, 'nav.account')}</Link>
+          {staff && <Link href="/الإدارة" className="navlink text-brass hover:text-brass">{t(locale, 'nav.admin')}</Link>}
         </nav>
 
         <div className="flex items-center gap-4 text-[10.5px] uppercase tracking-[0.2em]">
@@ -35,7 +35,7 @@ export default async function Header({ locale }: { locale: Locale }) {
             <input type="hidden" name="locale" value={otherLocale} />
             <button type="submit" className="navlink text-ink/60 hover:text-ink">{t(locale, 'common.language')}</button>
           </form>
-          <Link href="/cart" className="flex items-center gap-2 border border-stone px-3 py-2 transition-colors hover:border-brass hover:text-brass">
+          <Link href="/السلة" className="flex items-center gap-2 border border-stone px-3 py-2 transition-colors hover:border-brass hover:text-brass">
             <span>{t(locale, 'nav.cart')}</span>
             <span className="numeral text-[11px] text-brass">{String(count).padStart(2, '0')}</span>
           </Link>
@@ -51,12 +51,12 @@ export default async function Header({ locale }: { locale: Locale }) {
           </span>
         </summary>
         <nav className="shell grid pb-5 text-[12px] uppercase tracking-[0.2em]">
-          <Link href="/collections" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.collections')}</Link>
-          <Link href="/atelier" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.atelier')}</Link>
-          <Link href="/prive" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.prive')}</Link>
-          <Link href="/returns" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.returns')}</Link>
-          <Link href="/account" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.account')}</Link>
-          {staff && <Link href="/admin" className="border-t border-stone/70 py-3.5 text-brass">{t(locale, 'nav.admin')}</Link>}
+          <Link href="/المجموعات" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.collections')}</Link>
+          <Link href="/الأتيليه" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.atelier')}</Link>
+          <Link href="/بريفيه" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.prive')}</Link>
+          <Link href="/الإرجاع" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.returns')}</Link>
+          <Link href="/حسابي" className="border-t border-stone/70 py-3.5">{t(locale, 'nav.account')}</Link>
+          {staff && <Link href="/الإدارة" className="border-t border-stone/70 py-3.5 text-brass">{t(locale, 'nav.admin')}</Link>}
         </nav>
       </details>
     </header>

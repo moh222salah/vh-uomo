@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="hero-aurora" aria-hidden />
       <h1 className="gradient-text relative text-4xl">{t(locale, 'account.login')}</h1>
       <p className="mt-2 text-sm text-ink/60">
-        {t(locale, 'account.newClient')} <Link href="/account/register" className="text-brass hover:text-ink">{t(locale, 'account.register')}</Link>
+        {t(locale, 'account.newClient')} <Link href="/حسابي/تسجيل" className="text-brass hover:text-ink">{t(locale, 'account.register')}</Link>
       </p>
       <div className="card mt-8 p-6">
         <LoginForm locale={locale} next={next ?? '/account'} />

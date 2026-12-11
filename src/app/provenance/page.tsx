@@ -162,7 +162,7 @@ export default async function ProvenancePage() {
             {rows.map((row) => (
               <tr key={row.slug} className="border-b border-stone/60 align-top">
                 <td className="py-3 pe-3">
-                  <Link href={`/product/${row.slug}`} className="underline decoration-stone underline-offset-4">
+                  <Link href={`/المنتج/${row.slug}`} className="underline decoration-stone underline-offset-4">
                     {row.name}
                   </Link>
                   <span className="mt-1 block text-[11px] text-ink/45" dir="ltr">{row.slug}</span>
@@ -257,8 +257,8 @@ export default async function ProvenancePage() {
         <h2 id="provenance-update" className="text-base">{copy.updateTitle}</h2>
         <p className="mt-3 max-w-2xl text-[12.5px] leading-relaxed text-ink/55">{copy.updateBody}</p>
         <p className="mt-6 flex flex-wrap gap-5 text-[12px]">
-          <Link href="/collections" className="underline">{copy.links.collections}</Link>
-          <Link href="/returns" className="underline">{copy.links.returns}</Link>
+          <Link href="/المجموعات" className="underline">{copy.links.collections}</Link>
+          <Link href="/الإرجاع" className="underline">{copy.links.returns}</Link>
         </p>
       </section>
     </div>
