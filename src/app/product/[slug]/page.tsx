@@ -10,6 +10,7 @@ import { getLocale, pick, t } from '@/lib/i18n';
 import Photo from '@/components/Photo';
 import { WhatsAppMessage } from '@/components/WhatsAppContext';
 import { productPhoto } from '@/lib/imagery';
+import { alternatesFor } from '@/lib/site';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -18,6 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: detail.product.name_en,
     description: detail.product.summary_en,
+    alternates: alternatesFor(`/المنتج/${slug}`),
     openGraph: { title: detail.product.name_en, description: detail.product.summary_en },
   };
 }

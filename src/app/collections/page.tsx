@@ -3,8 +3,9 @@ import Link from 'next/link';
 import ProductCard from '@/components/ProductCard';
 import { getLocale, pick, t } from '@/lib/i18n';
 import { listCollections, listProducts } from '@/lib/catalog';
+import { alternatesFor } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Collections' };
+export const metadata: Metadata = { title: 'Collections', alternates: alternatesFor('/المجموعات') };
 
 export default async function CollectionsPage() {
   const locale = await getLocale();

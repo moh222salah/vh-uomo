@@ -6,12 +6,17 @@ import { getCollection, listProducts } from '@/lib/catalog';
 import { getLocale, pick, t } from '@/lib/i18n';
 import Photo from '@/components/Photo';
 import { collectionPhoto } from '@/lib/imagery';
+import { alternatesFor } from '@/lib/site';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const collection = await getCollection(slug);
   if (!collection) return { title: 'Collection' };
-  return { title: collection.name_en, description: collection.tagline_en };
+  return {
+    title: collection.name_en,
+    description: collection.tagline_en,
+    alternates: alternatesFor(`/المجموعات/${slug}`),
+  };
 }
 
 export default async function CollectionPage({ params }: { params: Promise<{ slug: string }> }) {

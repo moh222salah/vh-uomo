@@ -5,10 +5,12 @@ import { getCurrentUser } from '@/lib/auth';
 import { getLocale, t } from '@/lib/i18n';
 import Photo from '@/components/Photo';
 import { photos } from '@/lib/imagery';
+import { alternatesFor } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Atelier',
   description: 'Book a fitting or a consultation at the VH Uomo atelier in Downtown Cairo.',
+  alternates: alternatesFor('/الأتيليه'),
 };
 
 export default async function AtelierPage() {

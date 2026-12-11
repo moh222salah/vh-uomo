@@ -590,3 +590,26 @@ footer a[href^='mailto:'] {
     letter-spacing: 0;
   }
 }
+
+/*
+ * Arabic typography floor.
+ *
+ * Arabic sits on a deeper baseline than Latin: the delivery protocol sets 1.35 as the floor
+ * for large headings and 1.55 for running text, and the tight Latin display leading used on
+ * the hero (`leading-[0.95]`) jammed Arabic lines together on a phone. These rules are
+ * deliberately unlayered so they win over the Tailwind utilities without !important.
+ */
+html[lang='ar'] h1,
+html[lang='ar'] h2,
+html[lang='ar'] h3,
+html[lang='ar'] .display {
+  line-height: 1.4;
+}
+
+html[lang='ar'] p,
+html[lang='ar'] li,
+html[lang='ar'] dt,
+html[lang='ar'] dd,
+html[lang='ar'] label {
+  line-height: 1.75;
+}

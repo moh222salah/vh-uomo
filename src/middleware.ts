@@ -81,6 +81,11 @@ export function middleware(request: NextRequest): NextResponse {
   const { search } = request.nextUrl;
   const pathname = decode(request.nextUrl.pathname);
 
+  // ?lang= is the address of the other language of the same page (see alternatesFor in
+  // lib/site.ts). It wins over the locale the URL would otherwise pin.
+  const requested = request.nextUrl.searchParams.get('lang');
+  const forced: 'ar' | 'en' | null = requested === 'en' || requested === 'ar' ? requested : null;
+
   const alias = ALIASES[pathname];
   if (alias) {
     const url = request.nextUrl.clone();
@@ -92,12 +97,13 @@ export function middleware(request: NextRequest): NextResponse {
   const internal = match(pathname, 'ar');
   if (internal) {
     // Pin the locale so the shell renders lang="ar" dir="rtl" for an Arabic URL.
-    request.cookies.set(LOCALE_COOKIE, 'ar');
+    const locale = forced ?? 'ar';
+    request.cookies.set(LOCALE_COOKIE, locale);
     const url = request.nextUrl.clone();
     url.pathname = internal;
     url.search = search;
     const response = NextResponse.rewrite(url, { request: { headers: request.headers } });
-    response.cookies.set(LOCALE_COOKIE, 'ar', { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' });
+    response.cookies.set(LOCALE_COOKIE, locale, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' });
     return response;
   }
 
@@ -106,6 +112,13 @@ export function middleware(request: NextRequest): NextResponse {
     const url = request.nextUrl.clone();
     url.pathname = arabic;
     return NextResponse.redirect(url, 308);
+  }
+
+  if (forced) {
+    request.cookies.set(LOCALE_COOKIE, forced);
+    const response = NextResponse.next({ request: { headers: request.headers } });
+    response.cookies.set(LOCALE_COOKIE, forced, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' });
+    return response;
   }
 
   return NextResponse.next();

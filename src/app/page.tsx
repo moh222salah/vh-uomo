@@ -1,20 +1,23 @@
+import type { Metadata } from 'next';
 import { Fragment } from 'react';
 import Link from 'next/link';
 import Photo from '@/components/Photo';
 import ProductCard from '@/components/ProductCard';
 import Reveal from '@/components/Reveal';
 import Garment3D from '@/components/Garment3D';
-import CountUp from '@/components/CountUp';
 import MemberCard3D from '@/components/MemberCard3D';
 import Tilt from '@/components/Tilt';
 import StagesMaking from '@/components/StagesMaking';
 import { collectionPhoto, photoSrc, photoSrcSet, photos } from '@/lib/imagery';
 import { listCollections, listProducts } from '@/lib/catalog';
 import { getLocale, pick, t } from '@/lib/i18n';
+import { alternatesFor } from '@/lib/site';
 
 const STAGES = [1, 2, 3, 4, 5] as const;
 
 const scrollHints = { en: 'Scroll to turn', ar: 'مرر للتدوير' };
+
+export const metadata: Metadata = { alternates: alternatesFor('/') };
 
 export default async function HomePage() {
   const locale = await getLocale();
@@ -40,7 +43,9 @@ export default async function HomePage() {
                 <p className="eyebrow">{t(locale, 'home.hero.eyebrow')}</p>
               </div>
             </Reveal>
-            <h1 className="mt-7 max-w-[22ch] text-[13vw] font-light leading-[0.95] md:text-[5.4rem]">
+            <h1
+              className={`mt-7 max-w-[22ch] text-[13vw] font-light md:text-[5.4rem] ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[0.95]'}`}
+            >
               {heroTitle
                 .split(' ')
                 .map((word, index) => (
@@ -74,7 +79,7 @@ export default async function HomePage() {
                 </div>
                 <div>
                   <dt className="text-ink/40">{t(locale, 'home.fact.since')}</dt>
-                  <dd className="mt-1.5 text-brass"><CountUp to={2014} /></dd>
+                  <dd className="mt-1.5 text-brass">{t(locale, 'home.fact.visits')}</dd>
                 </div>
               </dl>
             </Reveal>

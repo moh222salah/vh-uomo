@@ -5,10 +5,12 @@ import { TIER_DISCOUNT, TIER_THRESHOLDS } from '@/lib/membership';
 import { formatMoney } from '@/lib/money';
 import { getLocale, t } from '@/lib/i18n';
 import type { MembershipTier } from '@/lib/types';
+import { alternatesFor } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'VH Prive',
   description: 'VH Prive membership: private fittings, early access and a growing discount across the wardrobe.',
+  alternates: alternatesFor('/بريفيه'),
 };
 
 const TIERS: Array<{ tier: MembershipTier; label: string }> = [

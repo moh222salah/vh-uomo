@@ -12,3 +12,23 @@ export function siteUrl(): string {
   if (vercel) return `https://${vercel.replace(/\/+$/, '')}`;
   return 'http://localhost:3000';
 }
+
+/**
+ * Canonical and hreflang alternates for a public path.
+ *
+ * Arabic is the default rendering of every public path, so the bare path is the Arabic
+ * document. English is the same path with ?lang=en, which the middleware honours by pinning
+ * the locale for that request (and for the visitor's next one). Path-prefixed locales
+ * (/ar/..., /en/...) would be a routing rewrite and are recorded as deferred in DECISIONS.md.
+ */
+export function alternatesFor(path: string): { canonical: string; languages: Record<string, string> } {
+  const base = siteUrl();
+  const clean = path === '/' ? '' : path;
+  return {
+    canonical: encodeURI(`${base}${clean}`),
+    languages: {
+      ar: encodeURI(`${base}${clean}`),
+      en: encodeURI(`${base}${clean}?lang=en`),
+    },
+  };
+}

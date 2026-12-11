@@ -13,7 +13,7 @@ export default function Footer({ locale }: { locale: Locale }) {
           <div className="max-w-xs">
             <p className="eyebrow">{t(locale, 'brand.tagline')}</p>
             <p className="mt-3 text-xs leading-relaxed text-ink/60">
-              12 Abdel Khalek Tharwat, Downtown Cairo
+              Downtown Cairo
               <br />
               {t(locale, 'footer.hours')}
             </p>

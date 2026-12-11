@@ -1,9 +1,31 @@
+# Changelog
+
+## Unreleased — G4 hardening and G5 polish
+
+### Changed
+- The hero headline is now original and chosen from three recorded alternatives (DECISIONS D-01).
+- Arabic is the default language of every public page; English is served through the switch or `?lang=en` (D-02).
+- Arabic headings and body text have a line-height floor of 1.4 / 1.75, which fixes the jammed
+  Arabic headline lines on a phone (D-05).
+- Rate limits now also cover registration, checkout, membership requests and the confirmation-page
+  number lookup, not only sign-in, booking and returns (D-07).
+- Every public page declares `canonical` and `hreflang` for both languages (D-03).
+
+### Removed
+- `Atelier since 2014` and the count-up that drew it: no source for a founding year.
+- The street number in `12 Abdel Khalek Tharwat`, in the hero, the footer and the atelier copy.
+- `Winter 2026` from the hero eyebrow and the ticker (no dates in the build).
+
+### Added
+- `e2e/` Playwright suite: the full journey against a real database, the visual and line-height
+  checks at 360/390/768/1440, and the throttled performance budget (D-08).
+- `DECISIONS.md`, `CONTENT_NEEDS.md`, `ASSETS.md`.
+- A Playwright job in CI with a Postgres service.
+
 ## 2026-12-11 — PostgreSQL transport security
 - Enforced certificate-validated TLS for remote PostgreSQL connections; local loopback connections remain unencrypted for development and CI.
 - Removed the previous permissive TLS certificate setting that could accept an untrusted database endpoint.
 - GitHub Actions verification was triggered for the updated source; final status is pending. No database schema, records, secrets or production deployment were changed.
-
-# Changelog
 
 ## 2026-12-11 — Technical discovery and API contract foundation
 - Added a repository-level technical baseline audit and phased Laravel extraction decisions.

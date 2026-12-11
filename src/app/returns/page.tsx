@@ -4,11 +4,13 @@ import { ReturnLookupForm, ReturnRequestForm } from '@/components/ReturnForms';
 import { getLocale } from '@/lib/i18n';
 import { RETURNS_COPY } from '@/lib/returns-copy';
 import { shopWhatsAppNumber, whatsAppHref } from '@/lib/whatsapp';
+import { alternatesFor } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'الإرجاع والاستبدال',
   description:
     'كيف ترجع أو تستبدل قطعة من VH أومو: المدة، الشروط، تسجيل الطلب، وما يحدث بعده ومن يقوم به. Returns and exchanges at VH Uomo.',
+  alternates: alternatesFor('/الإرجاع'),
 };
 
 const WhatsAppText = {

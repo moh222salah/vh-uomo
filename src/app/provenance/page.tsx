@@ -8,11 +8,13 @@ import {
   catalogueStatus, DEMO_ITEMS, PHOTO_PROVENANCE, PROVENANCE_STATEMENT, REAL_ITEMS,
 } from '@/lib/provenance';
 import type { Locale } from '@/lib/types';
+import { alternatesFor } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'ما هو حقيقي في هذا المتجر',
   description:
     'Which pieces and photographs in the VH Uomo store are demonstration data and licensed stock, and which parts of the shop really work.',
+  alternates: alternatesFor('/المصدر'),
 };
 
 const COPY: Record<Locale, {
