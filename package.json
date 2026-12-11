@@ -17,7 +17,11 @@
     "db:reset": "node scripts/reset-db.mjs",
     "test:e2e": "playwright test",
     "e2e:legacy": "node scripts/e2e.mjs",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:visual": "playwright test --project=visual-360 && playwright test --project=visual-390 && playwright test --project=visual-768 && playwright test --project=visual-1440",
+    "test:a11y": "playwright test --project=a11y",
+    "test:security": "playwright test --project=security",
+    "test:perf": "playwright test --project=perf"
   },
   "dependencies": {
     "next": "16.5.1",

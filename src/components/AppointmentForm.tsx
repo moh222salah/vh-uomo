@@ -33,18 +33,18 @@ export default function AppointmentForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="name">{t(locale, 'common.name')}</label>
-          <input id="name" name="name" className="field" defaultValue={defaults.name} required />
-          {state.errors.name ? <p className="error">{state.errors.name}</p> : null}
+          <input id="name" name="name" className="field" defaultValue={defaults.name} required aria-invalid={state.errors.name ? true : undefined} aria-describedby={state.errors.name ? 'atelier-error-name' : undefined} />
+          {state.errors.name ? <p className="error" id="atelier-error-name" role="alert">{state.errors.name}</p> : null}
         </div>
         <div>
           <label className="label" htmlFor="phone">{t(locale, 'common.phone')}</label>
-          <input id="phone" name="phone" className="field" defaultValue={defaults.phone} placeholder="01012345678" required />
-          {state.errors.phone ? <p className="error">{state.errors.phone}</p> : null}
+          <input id="phone" name="phone" className="field" defaultValue={defaults.phone} placeholder="01012345678" required aria-invalid={state.errors.phone ? true : undefined} aria-describedby={state.errors.phone ? 'atelier-error-phone' : undefined} />
+          {state.errors.phone ? <p className="error" id="atelier-error-phone" role="alert">{state.errors.phone}</p> : null}
         </div>
         <div className="sm:col-span-2">
           <label className="label" htmlFor="email">{t(locale, 'common.email')}</label>
-          <input id="email" name="email" type="email" className="field" defaultValue={defaults.email} required />
-          {state.errors.email ? <p className="error">{state.errors.email}</p> : null}
+          <input id="email" name="email" type="email" className="field" defaultValue={defaults.email} required aria-invalid={state.errors.email ? true : undefined} aria-describedby={state.errors.email ? 'atelier-error-email' : undefined} />
+          {state.errors.email ? <p className="error" id="atelier-error-email" role="alert">{state.errors.email}</p> : null}
         </div>
         <div>
           <label className="label" htmlFor="kind">{t(locale, 'atelier.kind')}</label>
@@ -61,12 +61,14 @@ export default function AppointmentForm({
             className="field"
             value={date}
             onChange={(event) => setDate(event.target.value)}
+            aria-invalid={state.errors.date ? true : undefined}
+            aria-describedby={state.errors.date ? 'atelier-error-date' : undefined}
           >
             {dates.map((value) => (
               <option key={value} value={value}>{value}</option>
             ))}
           </select>
-          {state.errors.date ? <p className="error">{state.errors.date}</p> : null}
+          {state.errors.date ? <p className="error" id="atelier-error-date" role="alert">{state.errors.date}</p> : null}
         </div>
       </div>
 
@@ -85,7 +87,7 @@ export default function AppointmentForm({
             </label>
           ))}
         </div>
-        {state.errors.slot ? <p className="error">{state.errors.slot}</p> : null}
+        {state.errors.slot ? <p className="error" id="atelier-error-slot" role="alert">{state.errors.slot}</p> : null}
       </div>
 
       <div>
