@@ -650,7 +650,7 @@ header nav a {
   object-fit: cover;
   /* The ground is dimmed so the pieces that land on it carry the only full colour
      in the panel: the garment arrives out of the dark. */
-  filter: brightness(0.26) saturate(0.3) contrast(1.14);
+  filter: brightness(0.22) saturate(0.28) contrast(1.16);
   transform: scale(1.08);
   transition: transform 9000ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -665,7 +665,7 @@ header nav a {
 }
 .cut-piece {
   fill: url(#vh-cloth);
-  filter: brightness(1.04) contrast(1.05) saturate(1.02);
+  filter: brightness(1.38) contrast(1.06) saturate(1.1);
   stroke: rgba(240, 233, 223, 0.5);
   stroke-width: 0.55;
   vector-effect: non-scaling-stroke;

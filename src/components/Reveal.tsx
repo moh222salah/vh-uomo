@@ -1,10 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 /**
  * Reveals its children once they enter the viewport. The CSS honours
  * prefers-reduced-motion, so the content is simply there for those readers.
+ *
+ * The reveal is a class on the node, not React state: the effect only tells the DOM
+ * what it already knows, so it never triggers a re-render and never trips the
+ * set-state-in-effect rule.
  */
 export default function Reveal({
   children,
@@ -16,20 +20,19 @@ export default function Reveal({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [shown, setShown] = useState(false);
 
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
     if (typeof IntersectionObserver === 'undefined') {
-      setShown(true);
+      node.classList.add('is-in');
       return;
     }
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setShown(true);
+            node.classList.add('is-in');
             observer.disconnect();
           }
         }
@@ -41,7 +44,7 @@ export default function Reveal({
   }, []);
 
   return (
-    <div ref={ref} className={`reveal ${shown ? 'is-in' : ''} ${className}`} style={{ transitionDelay: `${delay}ms` }}>
+    <div ref={ref} className={`reveal ${className}`} style={{ transitionDelay: `${delay}ms` }}>
       {children}
     </div>
   );
