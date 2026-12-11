@@ -7,6 +7,8 @@ import Reveal from '@/components/Reveal';
 import Garment3D from '@/components/Garment3D';
 import MemberCard3D from '@/components/MemberCard3D';
 import Tilt from '@/components/Tilt';
+import Icon from '@/components/Icon';
+import BoutiqueBackdrop from '@/components/BoutiqueBackdrop';
 import StagesMaking from '@/components/StagesMaking';
 import { collectionPhoto, photoSrc, photoSrcSet, photos } from '@/lib/imagery';
 import { listCollections, listProducts } from '@/lib/catalog';
@@ -48,6 +50,7 @@ export default async function HomePage() {
   return (
     <div>
       <section className="relative overflow-hidden border-b border-stone">
+        <BoutiqueBackdrop />
         <div className="hero-aurora" aria-hidden />
         <div className="shell relative grid items-end gap-10 pb-14 pt-14 md:grid-cols-[1.15fr_0.85fr] md:pb-20 md:pt-20">
           <div>
@@ -99,7 +102,7 @@ export default async function HomePage() {
 
           <Reveal delay={140} className="relative">
             <Tilt>
-            <div className="relative aspect-[4/5] overflow-hidden border border-stone bg-mist/30 shadow-[0_50px_120px_-40px_rgba(217,185,122,0.35)]">
+            <div className="showpiece relative aspect-[4/5] overflow-hidden border border-stone bg-ivory/55 shadow-[0_50px_120px_-40px_rgba(217,185,122,0.45)]">
               <Garment3D
                 posterSrc={photoSrc(hero)}
                 posterSrcSet={photoSrcSet(hero)}
@@ -198,12 +201,75 @@ export default async function HomePage() {
             {t(locale, 'collections.title')} →
           </Link>
         </div>
-        <div className="mt-12 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        <p className="mt-6 text-[10px] uppercase tracking-[0.34em] text-ink/40">{t(locale, 'home.rail.caption')}</p>
+        <div className="rail-grid mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {featured.map((product, index) => (
             <Reveal key={product.id} delay={index * 70}>
               <ProductCard product={product} locale={locale} />
             </Reveal>
           ))}
+        </div>
+      </section>
+
+      <section className="shell py-20">
+        <Reveal>
+          <p className="eyebrow">{t(locale, 'home.occasions.eyebrow')}</p>
+          <h2 className="mt-4 max-w-[26ch] text-3xl md:text-[2.6rem]">{t(locale, 'home.occasions.title')}</h2>
+        </Reveal>
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {(
+            [
+              ['blacktie', 'moon'],
+              ['wedding', 'ring'],
+              ['boardroom', 'case'],
+              ['evening', 'tie'],
+            ] as const
+          ).map(([key, icon], index) => (
+            <Reveal key={key} delay={index * 70}>
+              <Link href="/collections" className="occasion group">
+                <Icon name={icon} className="h-11 w-11 text-brass" />
+                <h3 className="mt-10 text-xl">{t(locale, `occ.${key}.name`)}</h3>
+                <p className="mt-2 text-xs leading-relaxed text-ink/55">{t(locale, `occ.${key}.body`)}</p>
+                <span className="occasion-arrow numeral text-brass">→</span>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <section className="border-y border-stone bg-mist/30">
+        <div className="shell py-16 md:py-20">
+          <Reveal>
+            <p className="eyebrow">{t(locale, 'home.services.eyebrow')}</p>
+            <h2 className="mt-4 text-3xl md:text-[2.6rem]">{t(locale, 'home.services.title')}</h2>
+          </Reveal>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {(
+              [
+                ['fitting', 'tape', '/atelier'],
+                ['mtm', 'scissors', '/atelier'],
+                ['concierge', 'chat', null],
+                ['returns', 'return', '/returns'],
+              ] as const
+            ).map(([key, icon, href], index) => {
+              const inner = (
+                <>
+                  <span className="service-icon"><Icon name={icon} className="h-7 w-7" /></span>
+                  <h3 className="mt-5 text-lg">{t(locale, `svc.${key}.name`)}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-ink/55">{t(locale, `svc.${key}.body`)}</p>
+                </>
+              );
+              return (
+                <Reveal key={key} delay={index * 70}>
+                  {href ? (
+                    <Link href={href} className="service group">{inner}</Link>
+                  ) : (
+                    <div className="service group">{inner}</div>
+                  )}
+                </Reveal>
+              );
+            })}
+          </div>
         </div>
       </section>
 
