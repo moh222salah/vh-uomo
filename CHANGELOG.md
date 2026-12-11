@@ -24,6 +24,14 @@ matters, what did **not** change.
 - **`.env.example` matches the code.** Every variable the application actually reads is listed, no
   variable it does not read is, and no real value appears. `SESSION_SECRET` was removed: nothing in the
   code reads it, because sessions are random tokens whose hash is stored in the database.
+- **The seed no longer carries a password.** `src/lib/seed.ts` had `ChangeMe!2026` as the owner
+  default and hardcoded passwords for the two demo accounts, and it read the owner password with a
+  fallback that would have created an owner with an empty password. Now: the owner account is created
+  only from `SEED_OWNER_PASSWORD`, a production process refuses to seed a fresh database without it,
+  the demo accounts exist only when `SEED_STAFF_PASSWORD` and `SEED_CLIENT_PASSWORD` are set, every
+  seeded password must pass the registration strength rule, and every insert is `ON CONFLICT DO
+  NOTHING` so an existing account is never touched. `scripts/e2e.mjs` and `scripts/live-check.mjs` lost
+  their hardcoded fallback credentials too.
 - **`docs/BACKUP.md` added**: what to dump, how to verify a dump, retention, restore, and a restore
   drill. The database is the only state; there are no uploads.
 - **README rebuilt as a showcase**: an animated SVG banner (`docs/assets/readme-banner.svg`), a badge

@@ -77,6 +77,8 @@ jobs:
       SEED_DEMO: 'true'
       SEED_OWNER_EMAIL: owner@vhuomo.example
       SEED_OWNER_PASSWORD: ci-${{ github.run_id }}-Owner1
+      SEED_STAFF_PASSWORD: ci-${{ github.run_id }}-Staff1
+      SEED_CLIENT_PASSWORD: ci-${{ github.run_id }}-Client1
       E2E_OWNER_EMAIL: owner@vhuomo.example
       E2E_OWNER_PASSWORD: ci-${{ github.run_id }}-Owner1
       E2E_CHANNEL: bundled

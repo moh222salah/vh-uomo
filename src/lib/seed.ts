@@ -1,4 +1,5 @@
 import { db, queryOne, run, transaction } from './db';
+import { passwordProblem } from './validation';
 import { hashPassword } from './auth';
 
 type Bi = [string, string];
@@ -184,6 +185,28 @@ function stockFor(productIndex: number, sizeIndex: number, colourIndex: number):
   return 2 + ((productIndex * 5 + sizeIndex * 2 + colourIndex) % 6);
 }
 
+/**
+ * Creates one seeded account from a password the operator supplied. A missing password means the
+ * account is not created; it never means a default is used. An account that already exists is left
+ * exactly as it is, so a password changed in the console is never overwritten by a later seed.
+ */
+async function seedAccount(
+  email: string,
+  password: string | undefined,
+  name: string,
+  phone: string,
+  role: string,
+  tier: string,
+): Promise<void> {
+  if (!password) return;
+  const problem = passwordProblem(password);
+  if (problem) throw new Error(`The seed password for ${email} is not usable: ${problem}`);
+  await run(
+    "INSERT INTO users (email, password_hash, name, phone, role, membership_tier, membership_since) VALUES (?, ?, ?, ?, ?, ?, datetime('now')) ON CONFLICT (email) DO NOTHING",
+    [email, await hashPassword(password), name, phone, role, tier],
+  );
+}
+
 export async function ensureSeed(): Promise<void> {
   const existing = await queryOne<{ count: number }>('SELECT COUNT(*) AS count FROM collections');
   if (existing && Number(existing.count) > 0) return;
@@ -229,17 +252,26 @@ export async function ensureSeed(): Promise<void> {
     }
 
     const ownerEmail = (process.env.SEED_OWNER_EMAIL ?? 'owner@vhuomo.example').toLowerCase();
-    const ownerPassword = process.env.SEED_OWNER_PASSWORD ?? 'ChangeMe!2026';
-    // The seeded password is written only when the account is created here; an existing account is never touched.
-    await run('INSERT INTO users (email, password_hash, name, phone, role, membership_tier, membership_since) VALUES (?, ?, ?, ?, ?, ?, datetime(\'now\')) ON CONFLICT (email) DO NOTHING', [
-      ownerEmail, await hashPassword(ownerPassword), 'Maison Owner', '+201000000000', 'owner', 'noir',
-    ]);
-    await run('INSERT INTO users (email, password_hash, name, phone, role, membership_tier, membership_since) VALUES (?, ?, ?, ?, ?, ?, datetime(\'now\'))', [
-      'atelier@vhuomo.example', await hashPassword('Atelier!2026'), 'Atelier Manager', '+201000000001', 'staff', 'gold',
-    ]);
-    await run('INSERT INTO users (email, password_hash, name, phone, role, membership_tier, membership_since) VALUES (?, ?, ?, ?, ?, ?, datetime(\'now\'))', [
-      'client@example.com', await hashPassword('Client!2026'), 'Demo Client', '+201000000002', 'customer', 'silver',
-    ]);
+    const ownerPassword = process.env.SEED_OWNER_PASSWORD?.trim();
+    // The owner account is the only way into the console, so no password is invented for it.
+    // A production process refuses to seed a fresh database without one; anywhere else it says
+    // so and leaves the account out (delivery protocol, law 6).
+    if (!ownerPassword) {
+      const reason = 'SEED_OWNER_PASSWORD is not set, so the owner account was not created.';
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error(
+          `${reason} Set it in the environment (see .env.example), or set SEED_DEMO=false if this database is already seeded.`,
+        );
+      }
+      console.warn(`[seed] ${reason} Copy .env.example to .env, set it, and reset the database.`);
+    } else {
+      await seedAccount(ownerEmail, ownerPassword, 'Maison Owner', '+201000000000', 'owner', 'noir');
+    }
+
+    // The two demo accounts exist only when their own passwords are set. Their addresses stay
+    // predictable so that this file and the documentation cannot drift apart.
+    await seedAccount('atelier@vhuomo.example', process.env.SEED_STAFF_PASSWORD?.trim(), 'Atelier Manager', '+201000000001', 'staff', 'gold');
+    await seedAccount('client@example.com', process.env.SEED_CLIENT_PASSWORD?.trim(), 'Demo Client', '+201000000002', 'customer', 'silver');
   });
 }
 
