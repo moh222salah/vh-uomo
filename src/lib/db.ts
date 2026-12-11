@@ -41,7 +41,7 @@ function connectionString(): string {
 
 function needsSsl(url: string): boolean {
   if (/[?&]sslmode=disable/.test(url)) return false;
-  if (/localhost|127\\.0\\.0\\.1/.test(url)) return false;
+  if (/localhost|127\.0\.0\.1/.test(url)) return false;
   return true;
 }
 
@@ -98,7 +98,7 @@ export function toPostgres(sql: string): string {
     }
     out += char;
   }
-  return out.replace(/datetime\\('now'\\)/g, 'now()');
+  return out.replace(/datetime\('now'\)/g, 'now()');
 }
 
 export async function query<T = Row>(sql: string, params: unknown[] = []): Promise<T[]> {
