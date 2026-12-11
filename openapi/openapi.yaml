@@ -15,6 +15,25 @@ tags:
   - name: Membership
   - name: Account
 paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Check API process health
+      responses:
+        '200': { description: API process is healthy }
+  /meta:
+    get:
+      tags: [System]
+      summary: Resolve supported locale and writing direction
+      parameters:
+        - in: query
+          name: locale
+          schema: { type: string, enum: [en, ar], default: en }
+        - in: header
+          name: Accept-Language
+          schema: { type: string }
+      responses:
+        '200': { description: Locale, direction and supported locales returned }
   /catalogue/collections:
     get:
       tags: [Catalogue]
