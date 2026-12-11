@@ -29,3 +29,11 @@ All notable project changes are documented here. This file is maintained chronol
 - Added a dedicated optimized Arabic typeface to the existing locale-aware storefront, retaining its existing English/Arabic content dictionaries and direction handling.
 - Updated the OpenAPI document to include the implemented health and locale metadata endpoints.
 - No production deployment or live database migration was performed.
+
+## 2026-12-11 — Atelier booking concurrency and lifecycle integrity
+- Serialized booking attempts per date/time slot inside a PostgreSQL transaction, preventing concurrent requests from exceeding the configured slot capacity.
+- Added idempotent per-slot lock records to the application schema; existing appointment records remain untouched.
+- Enforced the appointment lifecycle (requested → confirmed/cancelled; confirmed → completed/cancelled) under a row lock and made the audit write atomic with the status change.
+- Added database-backed coverage for appointment capacity and valid/invalid status transitions.
+- No production migration, live data change, or deployment was performed.
+
