@@ -12,11 +12,7 @@ export default function Footer({ locale }: { locale: Locale }) {
           <p className="display footer-mark text-[16vw] leading-[0.78] md:text-[8rem]">VH UOMO</p>
           <div className="max-w-xs">
             <p className="eyebrow">{t(locale, 'brand.tagline')}</p>
-            <p className="mt-3 text-xs leading-relaxed text-ink/60">
-              Downtown Cairo
-              <br />
-              {t(locale, 'footer.hours')}
-            </p>
+            <p className="mt-3 text-xs leading-relaxed text-ink/60">{t(locale, 'footer.hours')}</p>
             {number ? (
               <a
                 href={whatsAppHref(number, t(locale, 'wa.floatGeneral'))}
@@ -49,11 +45,7 @@ export default function Footer({ locale }: { locale: Locale }) {
           </div>
           <div>
             <div className="eyebrow">{t(locale, 'footer.contact')}</div>
-            <p className="mt-4 text-sm text-ink/70">
-              care@vhuomo.example
-              <br />
-              +20 2 2574 0000
-            </p>
+            <p className="mt-4 text-xs leading-relaxed text-ink/60">{t(locale, 'footer.contactLine')}</p>
           </div>
           <div>
             <div className="eyebrow">{t(locale, 'footer.legal')}</div>

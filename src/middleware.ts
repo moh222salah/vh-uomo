@@ -1,41 +1,20 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { EN_PREFIX, arabicPath, englishPath, internalFromEnglish, toArabic, toInternal } from '@/lib/routes';
 
 /**
- * Arabic URLs are the public URLs for this store.
+ * Two public address spaces, one router.
  *
- * Each pair is [Arabic public path, internal path]. An Arabic request is rewritten onto the
- * internal page, so the address bar, shared links and search results stay Arabic while the
- * code keeps readable English route folders (Next's router does not match non-ASCII folders).
- * An English request is redirected to its Arabic URL, so every existing link still works.
+ * Arabic is the maison's address: `/المجموعات` is what a visitor shares and what a
+ * search engine indexes. English lives under `/en/collections`. Next's router does
+ * not match non-ASCII folders, so an Arabic request is rewritten onto the internal
+ * route; an English request is rewritten onto the same route with the English
+ * locale pinned.
+ *
+ * The locale therefore follows the URL, which is what makes a canonical and an
+ * hreflang pair truthful: one address, one language, no cookie involved for a
+ * crawler. The cookie only carries a visitor's choice, and when the two disagree
+ * the visitor's choice wins and they are moved to the matching address.
  */
-interface Pair {
-  ar: string;
-  internal: string;
-}
-
-const PATHS: Pair[] = [
-  { ar: '/المجموعات', internal: '/collections' },
-  { ar: '/المجموعات/', internal: '/collections/' },
-  { ar: '/المنتج/', internal: '/product/' },
-  { ar: '/الأتيليه', internal: '/atelier' },
-  { ar: '/بريفيه', internal: '/prive' },
-  { ar: '/السلة', internal: '/cart' },
-  { ar: '/الدفع/تم/', internal: '/checkout/success/' },
-  { ar: '/الدفع', internal: '/checkout' },
-  { ar: '/حسابي/دخول', internal: '/account/login' },
-  { ar: '/حسابي/تسجيل', internal: '/account/register' },
-  { ar: '/حسابي', internal: '/account' },
-  { ar: '/الإرجاع', internal: '/returns' },
-  { ar: '/المصدر', internal: '/provenance' },
-  { ar: '/الإدارة/الطلبات/', internal: '/console/orders/' },
-  { ar: '/الإدارة/الطلبات', internal: '/console/orders' },
-  { ar: '/الإدارة/المنتجات/', internal: '/console/products/' },
-  { ar: '/الإدارة/المنتجات', internal: '/console/products' },
-  { ar: '/الإدارة/المخزون', internal: '/console/stock' },
-  { ar: '/الإدارة', internal: '/console' },
-  { ar: '/الإدارة/', internal: '/console/' },
-];
-
 const LOCALE_COOKIE = 'vh_locale';
 
 /**
@@ -52,21 +31,7 @@ const ALIASES: Record<string, string> = {
   '/admin/login': '/admin',
 };
 
-type Side = 'ar' | 'internal';
-
-/** Exact paths are checked across the whole table first, then the prefix pairs. */
-function match(pathname: string, side: Side): string | null {
-  const other: Side = side === 'ar' ? 'internal' : 'ar';
-  for (const pair of PATHS) {
-    if (!pair[side].endsWith('/') && pair[side] === pathname) return pair[other];
-  }
-  for (const pair of PATHS) {
-    if (pair[side].endsWith('/') && pathname.startsWith(pair[side])) {
-      return `${pair[other]}${pathname.slice(pair[side].length)}`;
-    }
-  }
-  return null;
-}
+const LOCALE_COOKIE_OPTIONS = { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' as const };
 
 /** Next hands the raw (percent-encoded) path; the table is written in Arabic, so decode first. */
 function decode(pathname: string): string {
@@ -77,14 +42,20 @@ function decode(pathname: string): string {
   }
 }
 
+/** Serve an internal route with one locale pinned, without changing the address bar. */
+function serve(request: NextRequest, internal: string, locale: 'ar' | 'en'): NextResponse {
+  request.cookies.set(LOCALE_COOKIE, locale);
+  const url = request.nextUrl.clone();
+  url.pathname = internal;
+  const response = NextResponse.rewrite(url, { request: { headers: request.headers } });
+  response.cookies.set(LOCALE_COOKIE, locale, LOCALE_COOKIE_OPTIONS);
+  return response;
+}
+
 export function middleware(request: NextRequest): NextResponse {
   const { search } = request.nextUrl;
   const pathname = decode(request.nextUrl.pathname);
-
-  // ?lang= is the address of the other language of the same page (see alternatesFor in
-  // lib/site.ts). It wins over the locale the URL would otherwise pin.
-  const requested = request.nextUrl.searchParams.get('lang');
-  const forced: 'ar' | 'en' | null = requested === 'en' || requested === 'ar' ? requested : null;
+  const choice = request.cookies.get(LOCALE_COOKIE)?.value;
 
   const alias = ALIASES[pathname];
   if (alias) {
@@ -94,30 +65,61 @@ export function middleware(request: NextRequest): NextResponse {
     return NextResponse.redirect(url, 307);
   }
 
-  const internal = match(pathname, 'ar');
-  if (internal) {
-    // Pin the locale so the shell renders lang="ar" dir="rtl" for an Arabic URL.
-    const locale = forced ?? 'ar';
-    request.cookies.set(LOCALE_COOKIE, locale);
-    const url = request.nextUrl.clone();
-    url.pathname = internal;
-    url.search = search;
-    const response = NextResponse.rewrite(url, { request: { headers: request.headers } });
-    response.cookies.set(LOCALE_COOKIE, locale, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' });
-    return response;
+  // The English address space: /en and /en/...
+  const englishInternal = internalFromEnglish(pathname);
+  if (englishInternal !== null) {
+    if (choice === 'ar') {
+      // They asked for Arabic, so give them the Arabic address for this page.
+      const url = request.nextUrl.clone();
+      url.pathname = arabicPath(englishInternal);
+      url.search = search;
+      return NextResponse.redirect(url, 307);
+    }
+    return serve(request, englishInternal, 'en');
   }
 
-  const arabic = match(pathname, 'internal');
-  if (arabic) {
+  // The Arabic public address space.
+  const internal = toInternal(pathname);
+  if (internal) {
+    if (choice === 'en') {
+      const url = request.nextUrl.clone();
+      url.pathname = englishPath(internal);
+      url.search = search;
+      return NextResponse.redirect(url, 307);
+    }
+    return serve(request, internal, 'ar');
+  }
+
+  // The root is the Arabic home page; an English visitor keeps their own address for it.
+  if (pathname === '/' || pathname === '') {
+    if (choice === 'en') {
+      const url = request.nextUrl.clone();
+      url.pathname = EN_PREFIX;
+      url.search = search;
+      return NextResponse.redirect(url, 307);
+    }
+    return serve(request, '/', 'ar');
+  }
+
+  // An internal English route reached directly (an old link, a test, a bookmark).
+  // The Arabic address is the one the page publishes, so send the visitor there;
+  // an English visitor keeps an English address instead.
+  const published = toArabic(pathname);
+  if (published) {
     const url = request.nextUrl.clone();
-    url.pathname = arabic;
+    url.pathname = choice === 'en' ? englishPath(pathname) : published;
+    url.search = search;
     return NextResponse.redirect(url, 308);
   }
 
-  if (forced) {
-    request.cookies.set(LOCALE_COOKIE, forced);
+  // Anything else is a page of this site that the table does not name: the console, the
+  // admin area, or an address that does not exist at all. Arabic is the house's default
+  // address space, so a first-time visitor gets Arabic there too rather than a page that
+  // changes language once they click something.
+  if (choice === undefined) {
+    request.cookies.set(LOCALE_COOKIE, 'ar');
     const response = NextResponse.next({ request: { headers: request.headers } });
-    response.cookies.set(LOCALE_COOKIE, forced, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' });
+    response.cookies.set(LOCALE_COOKIE, 'ar', LOCALE_COOKIE_OPTIONS);
     return response;
   }
 

@@ -8,8 +8,23 @@ import { computeTotals } from '@/lib/pricing';
 import { formatMoney } from '@/lib/money';
 import { getLocale, t } from '@/lib/i18n';
 import { WhatsAppMessage } from '@/components/WhatsAppContext';
+import { pageMetadata, sectionPhoto } from '@/lib/seo';
+import { seoCopy } from '@/lib/seo-copy';
 
-export const metadata: Metadata = { title: 'Checkout' };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const copy = seoCopy('/checkout', locale);
+  const photo = sectionPhoto('studio-ties');
+  return pageMetadata({
+    internal: '/checkout',
+    locale,
+    title: copy.title,
+    description: copy.description,
+    photo,
+    photoAlt: photo.alt[locale],
+    index: false,
+  });
+}
 
 export default async function CheckoutPage() {
   const locale = await getLocale();
@@ -38,6 +53,7 @@ export default async function CheckoutPage() {
       <div className="hero-aurora" aria-hidden />
       <WhatsAppMessage text={waText} />
       <h1 className="gradient-text relative text-4xl md:text-5xl">{t(locale, 'checkout.title')}</h1>
+      <p className="relative mt-4 max-w-2xl text-xs leading-relaxed text-ink/50">{t(locale, 'cart.demoNotice')}</p>
       <div className="mt-10 grid gap-12 md:grid-cols-[1.3fr_0.7fr]">
         <CheckoutForm
           locale={locale}

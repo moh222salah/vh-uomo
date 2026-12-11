@@ -5,13 +5,22 @@ import { getCurrentUser } from '@/lib/auth';
 import { getLocale, t } from '@/lib/i18n';
 import Photo from '@/components/Photo';
 import { photos } from '@/lib/imagery';
-import { alternatesFor } from '@/lib/site';
+import { pageMetadata, sectionPhoto } from '@/lib/seo';
+import { seoCopy } from '@/lib/seo-copy';
 
-export const metadata: Metadata = {
-  title: 'Atelier',
-  description: 'Book a fitting or a consultation at the VH Uomo atelier in Downtown Cairo.',
-  alternates: alternatesFor('/الأتيليه'),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const copy = seoCopy('/atelier', locale);
+  const photo = sectionPhoto('atelier-workshop');
+  return pageMetadata({
+    internal: '/atelier',
+    locale,
+    title: copy.title,
+    description: copy.description,
+    photo,
+    photoAlt: photo.alt[locale],
+  });
+}
 
 export default async function AtelierPage() {
   const locale = await getLocale();

@@ -1,22 +1,30 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import JsonLd from '@/components/JsonLd';
 import ProductCard from '@/components/ProductCard';
 import { getCollection, listProducts } from '@/lib/catalog';
 import { getLocale, pick, t } from '@/lib/i18n';
 import Photo from '@/components/Photo';
 import { collectionPhoto } from '@/lib/imagery';
-import { alternatesFor } from '@/lib/site';
+import { breadcrumbLd, pageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const collection = await getCollection(slug);
-  if (!collection) return { title: 'Collection' };
-  return {
-    title: collection.name_en,
-    description: collection.tagline_en,
-    alternates: alternatesFor(`/المجموعات/${slug}`),
-  };
+  if (!collection) return { title: 'Collection', robots: { index: false, follow: false } };
+  const locale = await getLocale();
+  const photo = collectionPhoto(collection.slug);
+  const name = pick(collection as unknown as Record<string, unknown>, 'name', locale);
+  const tagline = pick(collection as unknown as Record<string, unknown>, 'tagline', locale);
+  return pageMetadata({
+    internal: `/collections/${collection.slug}`,
+    locale,
+    title: name,
+    description: tagline,
+    photo,
+    photoAlt: photo.alt[locale],
+  });
 }
 
 export default async function CollectionPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -28,6 +36,16 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
 
   return (
     <div className="page-hero shell py-14">
+      <JsonLd
+        data={breadcrumbLd(
+          [
+            { internal: '/', name: locale === 'ar' ? 'الرئيسية' : 'Home' },
+            { internal: '/collections', name: t(locale, 'collections.title') },
+            { internal: `/collections/${collection.slug}`, name: pick(collection as unknown as Record<string, unknown>, 'name', locale) },
+          ],
+          locale,
+        )}
+      />
       <div className="hero-aurora" aria-hidden />
       <Link href="/المجموعات" className="text-[11px] uppercase tracking-[0.2em] text-brass">← {t(locale, 'collections.title')}</Link>
       <div className="mt-5 grid gap-8 md:grid-cols-[1.1fr_0.9fr] md:items-center">

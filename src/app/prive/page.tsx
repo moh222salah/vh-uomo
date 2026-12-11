@@ -5,13 +5,22 @@ import { TIER_DISCOUNT, TIER_THRESHOLDS } from '@/lib/membership';
 import { formatMoney } from '@/lib/money';
 import { getLocale, t } from '@/lib/i18n';
 import type { MembershipTier } from '@/lib/types';
-import { alternatesFor } from '@/lib/site';
+import { pageMetadata, sectionPhoto } from '@/lib/seo';
+import { seoCopy } from '@/lib/seo-copy';
 
-export const metadata: Metadata = {
-  title: 'VH Prive',
-  description: 'VH Prive membership: private fittings, early access and a growing discount across the wardrobe.',
-  alternates: alternatesFor('/بريفيه'),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const copy = seoCopy('/prive', locale);
+  const photo = sectionPhoto('accessories-watch');
+  return pageMetadata({
+    internal: '/prive',
+    locale,
+    title: copy.title,
+    description: copy.description,
+    photo,
+    photoAlt: photo.alt[locale],
+  });
+}
 
 const TIERS: Array<{ tier: MembershipTier; label: string }> = [
   { tier: 'silver', label: 'prive.tier.silver' },
@@ -37,12 +46,12 @@ export default async function PrivePage() {
               <div className="eyebrow">{t(locale, label)}</div>
               <p className="mt-3 text-2xl">{Math.round(TIER_DISCOUNT[tier] * 100)}%</p>
               <p className="mt-2 text-xs text-ink/60">
-                From {formatMoney(threshold?.lifetimeCents ?? 0, locale)} lifetime
+                {t(locale, 'prive.from')} {formatMoney(threshold?.lifetimeCents ?? 0, locale)} {t(locale, 'prive.lifetime')}
               </p>
               <ul className="mt-4 space-y-2 text-xs text-ink/70">
-                <li>· Private fittings, by appointment</li>
-                <li>· Early access to every drop</li>
-                <li>· Ready-to-wear discount, made-to-measure excluded</li>
+                <li>· {t(locale, 'prive.point.fittings')}</li>
+                <li>· {t(locale, 'prive.point.early')}</li>
+                <li>· {t(locale, 'prive.point.discount')}</li>
               </ul>
             </div>
             </Tilt>
@@ -54,7 +63,7 @@ export default async function PrivePage() {
         <div>
           <h2 className="text-2xl">{t(locale, 'prive.request')}</h2>
           <p className="mt-3 text-sm leading-relaxed text-ink/70">
-            Membership is reviewed by the maison. Existing clients are invited after their second commission.
+            {t(locale, 'prive.review')}
           </p>
         </div>
         <div className="card p-6">

@@ -4,14 +4,22 @@ import { ReturnLookupForm, ReturnRequestForm } from '@/components/ReturnForms';
 import { getLocale } from '@/lib/i18n';
 import { RETURNS_COPY } from '@/lib/returns-copy';
 import { shopWhatsAppNumber, whatsAppHref } from '@/lib/whatsapp';
-import { alternatesFor } from '@/lib/site';
+import { pageMetadata, sectionPhoto } from '@/lib/seo';
+import { seoCopy } from '@/lib/seo-copy';
 
-export const metadata: Metadata = {
-  title: 'الإرجاع والاستبدال',
-  description:
-    'كيف ترجع أو تستبدل قطعة من VH أومو: المدة، الشروط، تسجيل الطلب، وما يحدث بعده ومن يقوم به. Returns and exchanges at VH Uomo.',
-  alternates: alternatesFor('/الإرجاع'),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const copy = seoCopy('/returns', locale);
+  const photo = sectionPhoto('atelier-fabric');
+  return pageMetadata({
+    internal: '/returns',
+    locale,
+    title: copy.title,
+    description: copy.description,
+    photo,
+    photoAlt: photo.alt[locale],
+  });
+}
 
 const WhatsAppText = {
   ar: 'مرحبًا، عندي سؤال عن إرجاع أو استبدال قطعة.',

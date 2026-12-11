@@ -1,5 +1,5 @@
-import type { Metadata } from 'next';
 import { Fragment } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Photo from '@/components/Photo';
 import ProductCard from '@/components/ProductCard';
@@ -11,13 +11,27 @@ import StagesMaking from '@/components/StagesMaking';
 import { collectionPhoto, photoSrc, photoSrcSet, photos } from '@/lib/imagery';
 import { listCollections, listProducts } from '@/lib/catalog';
 import { getLocale, pick, t } from '@/lib/i18n';
-import { alternatesFor } from '@/lib/site';
+import { pageMetadata } from '@/lib/seo';
+import { seoCopy } from '@/lib/seo-copy';
 
 const STAGES = [1, 2, 3, 4, 5] as const;
 
 const scrollHints = { en: 'Scroll to turn', ar: 'مرر للتدوير' };
 
-export const metadata: Metadata = { alternates: alternatesFor('/') };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const copy = seoCopy('/', locale);
+  const photo = photos['hero-fitting'];
+  return pageMetadata({
+    internal: '/',
+    locale,
+    title: copy.title,
+    documentTitle: { absolute: copy.title },
+    description: copy.description,
+    photo,
+    photoAlt: photo.alt[locale],
+  });
+}
 
 export default async function HomePage() {
   const locale = await getLocale();
@@ -43,9 +57,7 @@ export default async function HomePage() {
                 <p className="eyebrow">{t(locale, 'home.hero.eyebrow')}</p>
               </div>
             </Reveal>
-            <h1
-              className={`mt-7 max-w-[22ch] text-[13vw] font-light md:text-[5.4rem] ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[0.95]'}`}
-            >
+            <h1 className={`mt-7 max-w-[22ch] text-[13vw] font-light md:text-[5.4rem] ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[0.95]'}`}>
               {heroTitle
                 .split(' ')
                 .map((word, index) => (
@@ -78,8 +90,8 @@ export default async function HomePage() {
                   <dd className="mt-1.5 text-brass">{t(locale, 'home.fact.measurements')}</dd>
                 </div>
                 <div>
-                  <dt className="text-ink/40">{t(locale, 'home.fact.since')}</dt>
-                  <dd className="mt-1.5 text-brass">{t(locale, 'home.fact.visits')}</dd>
+                  <dt className="text-ink/40">{t(locale, 'home.fact.atelier')}</dt>
+                  <dd className="mt-1.5 text-brass">{t(locale, 'home.fact.appointment')}</dd>
                 </div>
               </dl>
             </Reveal>
@@ -228,7 +240,7 @@ export default async function HomePage() {
         <div className="shell flex flex-wrap items-center justify-between gap-6 py-14">
           <Reveal>
             <h2 className="text-2xl md:text-[2rem]">{t(locale, 'atelier.title')}</h2>
-            <p className="mt-2 text-xs uppercase tracking-[0.22em] text-ink/45">{t(locale, 'home.fact.cairo')} · {t(locale, 'footer.hours')}</p>
+            <p className="mt-2 text-xs uppercase tracking-[0.22em] text-ink/45">{t(locale, 'home.fact.address')} · {t(locale, 'footer.hours')}</p>
           </Reveal>
           <Reveal delay={90}>
             <Link href="/الأتيليه" className="btn">{t(locale, 'stages.cta')}</Link>

@@ -8,14 +8,22 @@ import {
   catalogueStatus, DEMO_ITEMS, PHOTO_PROVENANCE, PROVENANCE_STATEMENT, REAL_ITEMS,
 } from '@/lib/provenance';
 import type { Locale } from '@/lib/types';
-import { alternatesFor } from '@/lib/site';
+import { pageMetadata, sectionPhoto } from '@/lib/seo';
+import { seoCopy } from '@/lib/seo-copy';
 
-export const metadata: Metadata = {
-  title: 'ما هو حقيقي في هذا المتجر',
-  description:
-    'Which pieces and photographs in the VH Uomo store are demonstration data and licensed stock, and which parts of the shop really work.',
-  alternates: alternatesFor('/المصدر'),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const copy = seoCopy('/provenance', locale);
+  const photo = sectionPhoto('studio-ties');
+  return pageMetadata({
+    internal: '/provenance',
+    locale,
+    title: copy.title,
+    description: copy.description,
+    photo,
+    photoAlt: photo.alt[locale],
+  });
+}
 
 const COPY: Record<Locale, {
   eyebrow: string;
