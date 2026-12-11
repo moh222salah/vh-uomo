@@ -98,10 +98,15 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Production build
         run: npm run build
-      - name: Start the production server
+      # The image runs the standalone bundle (`node server.js`), and `next start` warns that it does
+      # not support `output: standalone`. CI boots the same server the Dockerfile ships, from the same
+      # layout, so a pass here means the container's server was tested, not a different one.
+      - name: Start the production server (standalone, as the image runs it)
         run: |
           set -euo pipefail
-          npm run start -- -p 3010 > /tmp/vh-server.log 2>&1 &
+          cp -r .next/static .next/standalone/.next/static
+          cp -r public .next/standalone/public
+          PORT=3010 HOSTNAME=127.0.0.1 node .next/standalone/server.js > /tmp/vh-server.log 2>&1 &
           for attempt in $(seq 1 90); do
             if curl -sf -o /dev/null http://127.0.0.1:3010/robots.txt; then
               echo "server answered on attempt ${attempt}"
