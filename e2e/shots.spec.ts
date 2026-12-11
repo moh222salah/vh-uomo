@@ -13,7 +13,7 @@ test('home at 390 and 1440, with every failed request named', async ({ page }) =
   page.on('requestfailed', (r) => failures.push(`failed ${r.url().slice(-70)} ${r.failure()?.errorText}`));
   page.on('response', (r) => { if (r.status() >= 400) failures.push(`${r.status()} ${r.url().slice(-70)}`); });
 
-  for (const width of [1440]) {
+  for (const width of [390]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
     await page.goto('/', { waitUntil: 'commit' });
     await page.waitForTimeout(1200);
@@ -34,6 +34,15 @@ test('home at 390 and 1440, with every failed request named', async ({ page }) =
       .filter((img) => img.complete && img.naturalWidth === 0)
       .map((img) => img.currentSrc || img.src),
   );
+  const small = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('header a, header button, main a.btn, main button'))
+      .filter((el) => {
+        const box = el.getBoundingClientRect();
+        return box.height > 0 && box.height < 44;
+      })
+      .map((el) => `${(el.textContent ?? '').trim().slice(0, 20)}=${Math.round(el.getBoundingClientRect().height)}px`),
+  );
+  console.log('controls under 44px:', small.length ? small.join(', ') : 'none');
   console.log('failed requests:', failures.length ? failures.join(' | ') : 'none');
   console.log('broken images:', broken.length ? broken.join(' | ') : 'none');
 });
