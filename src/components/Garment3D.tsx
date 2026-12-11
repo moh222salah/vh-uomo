@@ -392,8 +392,8 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         const jacketOpts = { rows: 140, cols: 96 };
         const rightHalf = new THREE.Group();
         const leftHalf = new THREE.Group();
-        rightHalf.add(new THREE.Mesh(loft(JACKET, { ...jacketOpts, th0: gapAt, th1: () => Math.PI }), wool));
-        leftHalf.add(new THREE.Mesh(loft(JACKET, { ...jacketOpts, th0: () => -Math.PI, th1: (y) => -gapAt(y) }), wool));
+        rightHalf.add(new THREE.Mesh(loft(JACKET, { ...jacketOpts, th0: gapAt, th1: () => Math.PI + 0.04 }), wool));
+        leftHalf.add(new THREE.Mesh(loft(JACKET, { ...jacketOpts, th0: () => -Math.PI - 0.04, th1: (y) => -gapAt(y) }), wool));
         garment.add(rightHalf, leftHalf);
 
         // peak lapels, in satin, rolled along each front edge
