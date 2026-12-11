@@ -84,13 +84,15 @@ export async function removeCartLineAction(formData: FormData): Promise<void> {
 }
 
 export async function checkoutAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = validateCheckout(formData);
+  if (!parsed.ok) return { errors: parsed.errors };
+
+  // The limiter runs after validation: a submission the server already refused for its fields
+  // must be answered with those fields, not with a limiter message that hides them.
   const limit = rateLimit(await clientKey('checkout'), 10, 60 * 60 * 1000);
   if (!limit.allowed) {
     return { errors: {}, message: 'Too many orders from this connection. Try again later, or message us on WhatsApp.' };
   }
-
-  const parsed = validateCheckout(formData);
-  if (!parsed.ok) return { errors: parsed.errors };
 
   const token = await ensureCartToken();
   const user = await getCurrentUser();

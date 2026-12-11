@@ -14,7 +14,9 @@ import { dirname } from 'node:path';
  * Everything measured is written to E2E_A11Y_OUT so the closing report can quote the numbers
  * and the failures instead of claiming "accessible".
  */
-const OUT = process.env.E2E_A11Y_OUT ?? '/downloads/vh-a11y.json';
+// A path inside the checkout, not /downloads: that directory exists on my workstation and
+// not on a CI runner, where the report writer failed with EACCES.
+const OUT = process.env.E2E_A11Y_OUT ?? 'artifacts/vh-a11y.json';
 
 interface Finding {
   page: string;
