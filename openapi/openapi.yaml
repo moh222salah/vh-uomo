@@ -1,0 +1,180 @@
+openapi: 3.1.0
+info:
+  title: VH Uomo Commerce API
+  version: 1.0.0
+  description: Versioned API contract for the VH Uomo storefront, atelier and membership platform. Implementation is planned in Laravel; existing Next.js server actions remain authoritative until parity verification.
+servers:
+  - url: /api/v1
+security:
+  - sanctumCookie: []
+tags:
+  - name: Catalogue
+  - name: Cart
+  - name: Orders
+  - name: Atelier
+  - name: Membership
+  - name: Account
+paths:
+  /catalogue/collections:
+    get:
+      tags: [Catalogue]
+      summary: List localized active collections
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200': { description: Collections returned }
+  /catalogue/products:
+    get:
+      tags: [Catalogue]
+      summary: Search and filter active products
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+        - in: query
+          name: collection
+          schema: { type: string }
+        - in: query
+          name: cursor
+          schema: { type: string }
+      responses:
+        '200': { description: Product page returned }
+  /catalogue/products/{slug}:
+    get:
+      tags: [Catalogue]
+      summary: Get localized product, fabrics and available variants
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Product returned }
+        '404': { description: Product not found }
+  /cart:
+    get:
+      tags: [Cart]
+      summary: Read current cart
+      responses:
+        '200': { description: Cart returned }
+  /cart/items:
+    post:
+      tags: [Cart]
+      summary: Add a validated product variant to cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [variant_id, quantity]
+              properties:
+                variant_id: { type: integer }
+                quantity: { type: integer, minimum: 1, maximum: 10 }
+      responses:
+        '201': { description: Item added }
+        '422': { description: Variant unavailable or quantity invalid }
+  /cart/items/{id}:
+    patch:
+      tags: [Cart]
+      summary: Change cart item quantity
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Cart updated }
+        '422': { description: Quantity invalid or stock insufficient }
+    delete:
+      tags: [Cart]
+      summary: Remove cart item
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '204': { description: Item removed }
+  /checkout:
+    post:
+      tags: [Orders]
+      summary: Validate cart and create order transactionally
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, minLength: 16 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, phone, address, payment_method]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                phone: { type: string }
+                address: { type: object }
+                payment_method: { type: string, enum: [cod, bank_transfer, atelier] }
+                notes: { type: string }
+      responses:
+        '201': { description: Order created; totals calculated server-side }
+        '409': { description: Idempotency conflict or stock changed }
+        '422': { description: Validation failure }
+  /orders/{orderNumber}:
+    get:
+      tags: [Orders]
+      summary: Read an order owned by the current customer or authorized staff
+      parameters:
+        - in: path
+          name: orderNumber
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Order returned }
+        '404': { description: Order not found }
+  /atelier/appointments:
+    get:
+      tags: [Atelier]
+      summary: List available appointment slots
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+        - in: query
+          name: from
+          schema: { type: string, format: date }
+        - in: query
+          name: to
+          schema: { type: string, format: date }
+      responses:
+        '200': { description: Available slots returned }
+    post:
+      tags: [Atelier]
+      summary: Request fitting or consultation appointment
+      responses:
+        '201': { description: Appointment requested }
+        '422': { description: Slot unavailable }
+  /membership/requests:
+    post:
+      tags: [Membership]
+      summary: Submit VH Privé membership request
+      responses:
+        '201': { description: Membership request recorded }
+  /account/me:
+    get:
+      tags: [Account]
+      summary: Get current customer profile
+      responses:
+        '200': { description: Profile returned }
+        '401': { description: Unauthenticated }
+components:
+  parameters:
+    Locale:
+      in: query
+      name: locale
+      schema: { type: string, enum: [en, ar], default: en }
+  securitySchemes:
+    sanctumCookie:
+      type: apiKey
+      in: cookie
+      name: laravel_session
