@@ -87,7 +87,7 @@ export default function AddToCartForm({
               onClick={() => setSize(variant.id)}
               disabled={variant.stock <= 0}
               data-selected={variant.id === size}
-              className="min-w-12 border border-stone px-3 py-2 text-xs tracking-widest disabled:cursor-not-allowed disabled:opacity-40 data-[selected=true]:border-ink data-[selected=true]:bg-ink data-[selected=true]:text-ivory"
+              className="min-h-11 min-w-12 border border-stone px-3 py-2 text-xs tracking-widest disabled:cursor-not-allowed disabled:opacity-40 data-[selected=true]:border-ink data-[selected=true]:bg-ink data-[selected=true]:text-ivory"
             >
               {variant.size}
             </button>

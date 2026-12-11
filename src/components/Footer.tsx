@@ -22,7 +22,7 @@ export default function Footer({ locale }: { locale: Locale }) {
                 href={whatsAppHref(number, t(locale, 'wa.floatGeneral'))}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-block text-[11px] uppercase tracking-[0.24em] text-brass hover:text-ink"
+                className="tap mt-2 text-[11px] uppercase tracking-[0.24em] text-brass hover:text-ink"
               >
                 {t(locale, 'wa.floatTitle')} ↗
               </a>
@@ -34,16 +34,16 @@ export default function Footer({ locale }: { locale: Locale }) {
           <div>
             <div className="eyebrow">{t(locale, 'footer.services')}</div>
             <ul className="mt-4 space-y-2.5 text-sm text-ink/70">
-              <li><Link href="/حسابي" className="hover:text-brass">{t(locale, 'footer.track')}</Link></li>
-              <li><Link href="/الإرجاع" className="hover:text-brass">{t(locale, 'nav.returns')}</Link></li>
-              <li><Link href="/الأتيليه" className="hover:text-brass">{t(locale, 'nav.atelier')}</Link></li>
-              <li><Link href="/المجموعات" className="hover:text-brass">{t(locale, 'nav.collections')}</Link></li>
+              <li><Link href="/حسابي" className="tap hover:text-brass">{t(locale, 'footer.track')}</Link></li>
+              <li><Link href="/الإرجاع" className="tap hover:text-brass">{t(locale, 'nav.returns')}</Link></li>
+              <li><Link href="/الأتيليه" className="tap hover:text-brass">{t(locale, 'nav.atelier')}</Link></li>
+              <li><Link href="/المجموعات" className="tap hover:text-brass">{t(locale, 'nav.collections')}</Link></li>
             </ul>
           </div>
           <div>
             <div className="eyebrow">{t(locale, 'nav.prive')}</div>
             <p className="mt-4 text-sm leading-relaxed text-ink/70">{t(locale, 'home.prive.body')}</p>
-            <Link href="/بريفيه" className="mt-4 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
+            <Link href="/بريفيه" className="tap mt-2 text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
               {t(locale, 'home.prive.cta')} →
             </Link>
           </div>

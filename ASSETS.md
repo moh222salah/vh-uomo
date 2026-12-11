@@ -33,9 +33,10 @@ monogram. `public/og.png` is the social card generated for this project.
 
 ## 3D
 
-The garment viewer is geometry generated in code (three.js, no external model file), so there is
-no glTF licence to record. If a licensed glTF model replaces it, its licence and source belong in
-this file first.
+There is none. The hero is a photograph of a finished lapel with the pattern pieces cut over it,
+and the making section turns through five photographs of the trade, so no 3D model file and no
+glTF licence is involved (DECISIONS.md, D-11). If a licensed glTF model ever replaces the
+photograph, its licence and source belong in this file first.
 
 ## Not in this repository
 

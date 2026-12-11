@@ -78,6 +78,12 @@
   }
   .navlink {
     position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* Every visible control is at least 44 x 44 (protocol 04-z, WCAG 2.2 AA). */
+    min-height: 44px;
+    min-width: 44px;
     padding-block: 0.35rem;
   }
   .navlink::after {
@@ -627,4 +633,131 @@ header button {
 }
 header nav a {
   padding-block: 0.6rem;
+}
+
+/* ---- the house cut: a real photograph, cut in front of the eye ---- */
+.house-cut {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #08070a;
+}
+.house-cut-photo {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  /* The ground is dimmed so the pieces that land on it carry the only full colour
+     in the panel: the garment arrives out of the dark. */
+  filter: brightness(0.26) saturate(0.3) contrast(1.14);
+  transform: scale(1.08);
+  transition: transform 9000ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.house-cut.is-cut .house-cut-photo {
+  transform: scale(1);
+}
+.house-cut-svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+.cut-piece {
+  fill: url(#vh-cloth);
+  filter: brightness(1.04) contrast(1.05) saturate(1.02);
+  stroke: rgba(240, 233, 223, 0.5);
+  stroke-width: 0.55;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--rot, 0deg));
+  transform-origin: 200px 260px;
+  transition: transform 1150ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 650ms ease;
+}
+.house-cut.is-cut .cut-piece {
+  transform: none;
+  opacity: 0.97;
+}
+.cut-piece-facing {
+  filter: brightness(1.18) saturate(0.92);
+}
+.cut-outline,
+.cut-roll {
+  fill: none;
+  stroke: rgba(240, 233, 223, 0.72);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2100ms cubic-bezier(0.4, 0, 0.2, 1) 140ms;
+}
+.cut-roll {
+  stroke: rgba(240, 233, 223, 0.42);
+  transition-delay: 900ms;
+}
+.house-cut.is-cut .cut-outline,
+.house-cut.is-cut .cut-roll {
+  stroke-dashoffset: 0;
+}
+.cut-seam {
+  fill: none;
+  stroke: rgba(217, 185, 122, 0.55);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 3 5;
+  opacity: 0;
+  transition: opacity 900ms ease 1500ms;
+}
+.house-cut.is-cut .cut-seam {
+  opacity: 1;
+}
+.cut-ticks line {
+  stroke: rgba(217, 185, 122, 0.55);
+  stroke-width: 0.7;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  transition: opacity 900ms ease 1700ms;
+}
+.house-cut.is-cut .cut-ticks line {
+  opacity: 1;
+}
+.cut-caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(239, 233, 223, 0.62);
+}
+.cut-caption-label {
+  color: var(--color-brass);
+}
+@media (prefers-reduced-motion: reduce) {
+  .house-cut-photo,
+  .cut-piece,
+  .cut-outline,
+  .cut-roll,
+  .cut-seam,
+  .cut-ticks line {
+    transition: none;
+  }
+  .house-cut-photo {
+    transform: none;
+  }
+}
+
+/* A text link that still owes the finger a 44 x 44 target. */
+.tap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 44px;
+  min-width: 44px;
 }

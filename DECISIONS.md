@@ -84,3 +84,38 @@ capturing reports zero failed requests and zero broken images. The tile was a la
 not loaded when a full-page screenshot was taken. The capture helper now scrolls the whole page
 first, so future evidence does not show a defect that is not there. Anything that still photographs
 black after that scroll is a real defect and must be treated as one.
+
+### D-11 — The hero is a photograph being cut, not a model being turned
+
+D-09 removed the tailor's form but kept a code-generated jacket, and the result still read as a
+low-poly model rather than a tailored garment: flat cloth, no weave, light that did not describe
+the shoulder or the lapel roll, and white cuffs hanging in the air. Section 04-d allows 3D only for
+the signature moment, loaded lazily, from licensed glTF models, never from geometric shapes that
+read as dolls; there is no licensed jacket model in this repository, and a procedural one cannot
+reach the standard the owner set ("world-class within five seconds").
+
+So the hero is now a real macro photograph of a finished lapel (Pexels, recorded in
+`PHOTO_PROVENANCE` and on `/المصدر`) and the signature idea is kept in a form a photograph can
+carry: the chalk outline of the jacket front is drawn on, then the pattern pieces land on the
+outline and the seams are stitched, so the visitor watches a garment being cut. The pieces are
+filled with the same photograph through an SVG pattern, offset and scaled, so each piece carries
+the cloth it was cut from instead of repeating the pixel underneath it. The ground photograph is
+held at 26% brightness, so the garment is the only full-colour thing in the panel.
+
+The five stages of the making in the second section now turn through five real photographs of the
+trade (measuring, the cloth shelves, the cutting table, the fitting, the finished lapel) instead of
+five states of one model. `Garment3D.tsx` and the `three` dependency are gone: no WebGL, no GPU
+gate to fail, no still-fallback to keep in sync, and roughly 600 KB of JavaScript that no longer
+loads before the headline. `prefers-reduced-motion` shows the finished cut without the assembly.
+
+### D-12 — A control owes the finger 44 x 44, and a card owes the photograph a placeholder
+
+The 44 px rule is enforced in CSS rather than page by page: `.navlink` and the new `.tap` class
+carry `min-height: 44px; min-width: 44px`, and the header menu row, the cart button, the size
+buttons, the collection filter chips and the product breadcrumb were raised to the same floor.
+`e2e/visual.spec.ts` measures it, so a later control that forgets cannot pass.
+
+`Photo` now paints the smallest file of the same photograph underneath the `<img>`, blurred. A card
+whose photograph has not decoded yet therefore shows the cloth it is about. The winter-edit tile
+that photographed as solid black in the previous run was a lazy image mid-load (D-10); this removes
+the possibility instead of only explaining it.

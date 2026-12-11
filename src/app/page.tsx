@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Photo from '@/components/Photo';
 import ProductCard from '@/components/ProductCard';
 import Reveal from '@/components/Reveal';
-import Garment3D from '@/components/Garment3D';
+import HouseCut from '@/components/HouseCut';
 import MemberCard3D from '@/components/MemberCard3D';
 import Tilt from '@/components/Tilt';
 import StagesMaking from '@/components/StagesMaking';
@@ -15,8 +15,6 @@ import { alternatesFor } from '@/lib/site';
 
 const STAGES = [1, 2, 3, 4, 5] as const;
 
-const scrollHints = { en: 'Scroll to turn', ar: 'مرر للتدوير' };
-
 export const metadata: Metadata = { alternates: alternatesFor('/') };
 
 export default async function HomePage() {
@@ -24,6 +22,9 @@ export default async function HomePage() {
   const collections = await listCollections();
   const featured = await listProducts({ featured: true, limit: 4 });
   const hero = photos['hero-fitting'];
+  // The hero panel is a macro of a finished lapel: real cloth, real light.
+  const cut = photos['suit-plaid-detail'];
+  const stageFrames = [photos['atelier-fitting'], photos['atelier-fabric'], photos['atelier-workshop'], photos['hero-fitting'], photos['suit-plaid-detail']];
   // The accent starts at the second sentence of the headline, so changing the copy
   // moves the colour with it instead of leaving it pinned to a word count.
   const heroTitle = t(locale, 'home.hero.title');
@@ -88,13 +89,12 @@ export default async function HomePage() {
           <Reveal delay={140} className="relative">
             <Tilt>
             <div className="relative aspect-[4/5] overflow-hidden border border-stone bg-mist/30 shadow-[0_50px_120px_-40px_rgba(217,185,122,0.35)]">
-              <Garment3D
-                posterSrc={photoSrc(hero)}
-                posterSrcSet={photoSrcSet(hero)}
-                alt={hero.alt[locale]}
-                className="absolute inset-0 h-full w-full"
-                label={t(locale, 'hero.3d.label')}
-                hint={t(locale, 'hero.3d.hint')}
+              <HouseCut
+                src={photoSrc(cut)}
+                srcSet={photoSrcSet(cut)}
+                alt={cut.alt[locale]}
+                label={t(locale, 'hero.cut.label')}
+                hint={t(locale, 'hero.cut.hint')}
               />
             </div>
             </Tilt>
@@ -166,11 +166,7 @@ export default async function HomePage() {
           </Reveal>
           <StagesMaking
             stages={STAGES.map((n) => ({ n, name: t(locale, `stage.${n}.name`), body: t(locale, `stage.${n}.body`) }))}
-            posterSrc={photoSrc(hero)}
-            posterSrcSet={photoSrcSet(hero)}
-            alt={hero.alt[locale]}
-            label={t(locale, 'hero.3d.label')}
-            hint={scrollHints[locale]}
+            frames={stageFrames.map((frame) => ({ src: photoSrc(frame), srcSet: photoSrcSet(frame), alt: frame.alt[locale] }))}
             caption={t(locale, 'stages.eyebrow')}
           />
         </div>
@@ -201,7 +197,7 @@ export default async function HomePage() {
             <p className="eyebrow">04 — {t(locale, 'nav.atelier')}</p>
             <h2 className="mt-4 text-3xl">{t(locale, 'atelier.title')}</h2>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/60">{t(locale, 'home.atelier.body')}</p>
-            <Link href="/الأتيليه" className="mt-7 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
+            <Link href="/الأتيليه" className="tap mt-4 text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
               {t(locale, 'home.hero.secondary')} →
             </Link>
           </Reveal>
@@ -217,7 +213,7 @@ export default async function HomePage() {
               <li>— {t(locale, 'prive.tier.gold')}</li>
               <li>— {t(locale, 'prive.tier.noir')}</li>
             </ul>
-            <Link href="/بريفيه" className="mt-7 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
+            <Link href="/بريفيه" className="tap mt-4 text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
               {t(locale, 'home.prive.cta')} →
             </Link>
           </Reveal>

@@ -22,7 +22,7 @@ export default async function CollectionsPage() {
           <Link
             key={collection.slug}
             href={`/المجموعات/${collection.slug}`}
-            className="border border-stone px-3 py-2 text-[11px] uppercase tracking-[0.18em] hover:border-ink"
+            className="inline-flex min-h-11 items-center border border-stone px-3 py-2 text-[11px] uppercase tracking-[0.18em] hover:border-ink"
           >
             {pick(collection as unknown as Record<string, unknown>, 'name', locale)}
           </Link>

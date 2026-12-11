@@ -57,12 +57,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <WhatsAppMessage text={waText} />
     <div className="shell py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <nav className="text-[11px] uppercase tracking-[0.18em] text-ink/50">
-        <Link href="/المجموعات" className="hover:text-brass">{t(locale, 'collections.title')}</Link>
+      <nav className="flex flex-wrap items-center gap-1 text-[11px] uppercase tracking-[0.18em] text-ink/50">
+        <Link href="/المجموعات" className="tap px-1 hover:text-brass">{t(locale, 'collections.title')}</Link>
         {collection ? (
           <>
             <span className="mx-2">/</span>
-            <Link href={`/المجموعات/${collection.slug}`} className="hover:text-brass">
+            <Link href={`/المجموعات/${collection.slug}`} className="tap px-1 hover:text-brass">
               {pick(collection as unknown as Record<string, unknown>, 'name', locale)}
             </Link>
           </>
@@ -130,7 +130,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 </div>
               </dl>
             ) : null}
-            <Link href="/المصدر" className="mt-6 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
+            <Link href="/المصدر" className="tap mt-3 text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
               {t(locale, 'product.provenance')} →
             </Link>
             {product.made_to_measure ? (

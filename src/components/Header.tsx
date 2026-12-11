@@ -35,7 +35,7 @@ export default async function Header({ locale }: { locale: Locale }) {
             <input type="hidden" name="locale" value={otherLocale} />
             <button type="submit" className="navlink text-ink/60 hover:text-ink">{t(locale, 'common.language')}</button>
           </form>
-          <Link href="/السلة" className="flex items-center gap-2 border border-stone px-3 py-2 transition-colors hover:border-brass hover:text-brass">
+          <Link href="/السلة" className="flex min-h-11 items-center gap-2 border border-stone px-3 py-2 transition-colors hover:border-brass hover:text-brass">
             <span>{t(locale, 'nav.cart')}</span>
             <span className="numeral text-[11px] text-brass">{String(count).padStart(2, '0')}</span>
           </Link>
@@ -43,7 +43,7 @@ export default async function Header({ locale }: { locale: Locale }) {
       </div>
 
       <details className="group border-t border-stone/70 md:hidden">
-        <summary className="shell flex cursor-pointer list-none items-center justify-between py-3 text-[10.5px] uppercase tracking-[0.26em] text-ink/70">
+        <summary className="shell flex min-h-11 cursor-pointer list-none items-center justify-between py-3 text-[10.5px] uppercase tracking-[0.26em] text-ink/70">
           <span>{t(locale, 'nav.menu')}</span>
           <span aria-hidden className="relative block h-3 w-4">
             <span className="absolute inset-x-0 top-0 h-px bg-current transition group-open:top-1.5 group-open:rotate-45" />
