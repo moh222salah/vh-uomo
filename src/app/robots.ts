@@ -5,9 +5,10 @@ import { siteUrl } from '@/lib/site';
 export const dynamic = 'force-dynamic';
 
 /**
- * Keep crawlers out of the private surfaces. The Arabic paths are the public addresses for
- * the console, the account, the cart and the checkout, so they have to be listed alongside
- * the internal English ones or the console stays crawlable.
+ * Keep crawlers out of the private surfaces. Both address spaces are listed: the
+ * Arabic paths are the public addresses for the console, the account, the cart and
+ * the checkout, and the English ones live under `/en`, so leaving them out would
+ * let the console be crawled in English while it is blocked in Arabic.
  */
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -25,9 +26,15 @@ export default function robots(): MetadataRoute.Robots {
           '/حسابي',
           '/الدفع',
           '/السلة',
+          '/en/admin',
+          '/en/console',
+          '/en/account',
+          '/en/checkout',
+          '/en/cart',
         ],
       },
     ],
     sitemap: `${siteUrl()}/sitemap.xml`,
+    host: siteUrl(),
   };
 }

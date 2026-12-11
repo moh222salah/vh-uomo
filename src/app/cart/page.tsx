@@ -9,8 +9,23 @@ import { getLocale, t } from '@/lib/i18n';
 import { WhatsAppMessage } from '@/components/WhatsAppContext';
 import Photo from '@/components/Photo';
 import { productPhoto } from '@/lib/imagery';
+import { pageMetadata, sectionPhoto } from '@/lib/seo';
+import { seoCopy } from '@/lib/seo-copy';
 
-export const metadata: Metadata = { title: 'Cart' };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const copy = seoCopy('/cart', locale);
+  const photo = sectionPhoto('studio-ties');
+  return pageMetadata({
+    internal: '/cart',
+    locale,
+    title: copy.title,
+    description: copy.description,
+    photo,
+    photoAlt: photo.alt[locale],
+    index: false,
+  });
+}
 
 export default async function CartPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
@@ -43,6 +58,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
       <div className="hero-aurora" aria-hidden />
       <WhatsAppMessage text={waText} />
       <h1 className="gradient-text relative text-4xl md:text-5xl">{t(locale, 'cart.title')}</h1>
+      <p className="relative mt-4 max-w-2xl text-xs leading-relaxed text-ink/50">{t(locale, 'cart.demoNotice')}</p>
       {error ? <p className="mt-4 border border-clay/30 bg-clay/5 p-3 text-sm text-clay">{error}</p> : null}
 
       {lines.length === 0 ? (
