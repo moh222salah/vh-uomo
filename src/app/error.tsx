@@ -13,6 +13,9 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
 
   useEffect(() => {
     const lang = document.documentElement.lang;
+    // The language exists only on the document after mount: an error boundary gets no props and
+    // cannot read the cookie on the server, so this is the one place the state has to be set here.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLocale(lang === 'en' ? 'en' : 'ar');
   }, []);
 

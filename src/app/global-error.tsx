@@ -53,6 +53,8 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
             >
               أعد المحاولة · Try again
             </button>
+            {/* A global error renders outside the router, so next/link is not available here. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/"
               style={{
