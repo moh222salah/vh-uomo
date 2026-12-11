@@ -42,7 +42,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
       ) : null}
       {english ? (
         <>
-          <h2 className={arabic ? 'mt-6 max-w-lg text-base leading-snug text-ink/70' : 'mt-2 max-w-lg text-3xl leading-snug'}>
+          <h2 className={arabic ? 'mt-6 max-w-lg text-base leading-[1.6] text-ink/70' : 'mt-2 max-w-lg text-3xl leading-snug'}>
             This page could not be shown.
           </h2>
           <p className="mt-2 max-w-md text-sm leading-relaxed text-ink/60">

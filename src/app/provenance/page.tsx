@@ -137,7 +137,7 @@ export default async function ProvenancePage() {
 
       <div className="mt-10 grid gap-4 md:grid-cols-2">
         <section aria-labelledby="provenance-real" className="border border-jade/30 p-5">
-          <h2 id="provenance-real" className="text-lg text-jade">{copy.realTitle}</h2>
+          <h2 id="provenance-real" className="text-lg leading-[1.6] text-jade">{copy.realTitle}</h2>
           <ul className="mt-4 space-y-2.5 ps-5 text-sm leading-relaxed text-ink/70">
             {REAL_ITEMS[locale].map((item) => (
               <li key={item} className="list-disc marker:text-jade">{item}</li>
@@ -145,7 +145,7 @@ export default async function ProvenancePage() {
           </ul>
         </section>
         <section aria-labelledby="provenance-demo" className="border border-clay/30 p-5">
-          <h2 id="provenance-demo" className="text-lg text-clay">{copy.demoTitle}</h2>
+          <h2 id="provenance-demo" className="text-lg leading-[1.6] text-clay">{copy.demoTitle}</h2>
           <ul className="mt-4 space-y-2.5 ps-5 text-sm leading-relaxed text-ink/70">
             {DEMO_ITEMS[locale].map((item) => (
               <li key={item} className="list-disc marker:text-clay">{item}</li>
@@ -155,7 +155,7 @@ export default async function ProvenancePage() {
       </div>
 
       <section aria-labelledby="provenance-pieces" className="mt-12 border-t border-stone pt-8">
-        <h2 id="provenance-pieces" className="text-xl md:text-2xl">{copy.piecesTitle}</h2>
+        <h2 id="provenance-pieces" className="text-xl leading-[1.6] md:text-2xl">{copy.piecesTitle}</h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/70">{copy.piecesIntro}</p>
 
         <table className="mt-6 w-full border-collapse text-[12.5px] leading-relaxed">
@@ -211,7 +211,7 @@ export default async function ProvenancePage() {
 
         {unreviewed.length > 0 ? (
           <div className="mt-6 border border-brass/40 p-4">
-            <h3 className="text-base text-brass">{copy.unreviewedTitle}</h3>
+            <h3 className="text-base leading-[1.6] text-brass">{copy.unreviewedTitle}</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink/65">{copy.unreviewedBody}</p>
             <ul className="mt-2 ps-5 text-sm text-ink/70">
               {unreviewed.map((row) => (
@@ -223,7 +223,7 @@ export default async function ProvenancePage() {
       </section>
 
       <section aria-labelledby="provenance-photos" className="mt-12 border-t border-stone pt-8">
-        <h2 id="provenance-photos" className="text-xl md:text-2xl">{copy.photosTitle}</h2>
+        <h2 id="provenance-photos" className="text-xl leading-[1.6] md:text-2xl">{copy.photosTitle}</h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/70">{copy.photosIntro}</p>
         <table className="mt-6 w-full border-collapse text-[12px] leading-relaxed">
           <caption className="sr-only">{copy.photosTitle}</caption>
@@ -264,7 +264,7 @@ export default async function ProvenancePage() {
       </section>
 
       <section aria-labelledby="provenance-update" className="mt-12 border-t border-stone pt-8">
-        <h2 id="provenance-update" className="text-base">{copy.updateTitle}</h2>
+        <h2 id="provenance-update" className="text-base leading-[1.6]">{copy.updateTitle}</h2>
         <p className="mt-3 max-w-2xl text-[12.5px] leading-relaxed text-ink/55">{copy.updateBody}</p>
         <p className="mt-6 flex flex-wrap gap-5 text-[12px]">
           <Link href="/المجموعات" className="underline">{copy.links.collections}</Link>
