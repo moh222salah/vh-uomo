@@ -7,9 +7,11 @@ matters, what did **not** change.
 
 - **CI now runs the whole pipeline.** `.github/workflows/ci.yml` has two jobs: `verify` (install, lint,
   typecheck, the 43 unit and database tests, production build) and `e2e` (a Postgres 16 service, the
-  production build, a real server on port 3010, and the Playwright journey plus the atelier booking).
-  Both run on every pull request and on `main`, with a concurrency group so a new push cancels the
-  older run. Nothing in the workflow deploys.
+  production build, a real server on port 3010, and the whole Playwright suite: the journey, the
+  atelier booking, the rate-limit check, the throttled performance budget and the visual pass at four
+  widths). Both jobs run on every pull request and on `main`, with a concurrency group so a new push
+  cancels the older run, and the job keeps its screenshots and measured numbers as artifacts. Nothing
+  in the workflow deploys.
 - **Lint exists as a step and as a script.** Added `eslint` with `eslint-config-next` and a flat
   `eslint.config.mjs`; `npm run lint` is part of CI. The suite is clean apart from two errors in
   `src/components/Reveal.tsx` (rule `react-hooks/set-state-in-effect`) and three `no-img-element`

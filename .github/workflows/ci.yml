@@ -70,6 +70,10 @@ jobs:
       E2E_OWNER_PASSWORD: ci-${{ github.run_id }}-Owner1
       E2E_CHANNEL: bundled
       E2E_PORT: '3010'
+      # The suites write their evidence into the workspace so the job can keep it;
+      # the defaults point at a sandbox path that does not exist on a runner.
+      E2E_SHOT_DIR: ${{ github.workspace }}/artifacts/shots
+      E2E_PERF_OUT: ${{ github.workspace }}/artifacts/perf.json
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -95,17 +99,20 @@ jobs:
           echo "server did not answer within 90s"
           tail -n 80 /tmp/vh-server.log
           exit 1
-      - name: Journey, atelier booking, visual shots
-        run: npm run test:e2e
+      - name: Journey, atelier booking, performance and visual pass
+        run: |
+          mkdir -p artifacts/shots
+          npm run test:e2e
       - name: Server log
         if: always()
         run: tail -n 80 /tmp/vh-server.log
-      - name: Keep what failed
-        if: failure()
+      - name: Keep the evidence
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-test-results
+          name: visual-and-performance-evidence
           path: |
+            artifacts
             test-results
             playwright-report
           retention-days: 7
