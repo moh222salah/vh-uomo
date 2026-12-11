@@ -41,7 +41,7 @@ function connectionString(): string {
 
 function needsSsl(url: string): boolean {
   if (/[?&]sslmode=disable/.test(url)) return false;
-  if (/localhost|127\.0\.0\.1/.test(url)) return false;
+  if (/localhost|127\\.0\\.0\\.1/.test(url)) return false;
   return true;
 }
 
@@ -53,7 +53,8 @@ function holderFor(): Holder {
       max: Number(process.env.PGPOOL_MAX ?? 5),
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 10_000,
-      ssl: needsSsl(url) ? { rejectUnauthorized: false } : undefined,
+      // Validate remote PostgreSQL certificates; never silently accept an untrusted TLS peer.
+      ssl: needsSsl(url) ? true : undefined,
     });
     holder.__vhPool = { pool, ready: pool.query(SCHEMA).then(() => undefined) };
   }
@@ -97,7 +98,7 @@ export function toPostgres(sql: string): string {
     }
     out += char;
   }
-  return out.replace(/datetime\('now'\)/g, 'now()');
+  return out.replace(/datetime\\('now'\\)/g, 'now()');
 }
 
 export async function query<T = Row>(sql: string, params: unknown[] = []): Promise<T[]> {
