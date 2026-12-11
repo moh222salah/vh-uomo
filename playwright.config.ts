@@ -39,6 +39,7 @@ export default defineConfig({
     { name: 'journey', testMatch: /journey\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     // The language gate: Arabic default, /en address, rendered hreflang, the switch.
     { name: 'gate', testMatch: /gate\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'motion', testMatch: /motion\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     { name: 'security', testMatch: /security\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     { name: 'a11y', testMatch: /a11y\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     { name: 'perf', testMatch: /perf\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },

@@ -158,7 +158,8 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         const cctx = clothCanvas.getContext('2d');
         const bctx = bumpCanvas.getContext('2d');
         if (cctx && bctx) {
-          cctx.fillStyle = '#0a0a0c';
+          // Not pure black: a black base flattens every weave detail the light could catch.
+          cctx.fillStyle = '#14161f';
           cctx.fillRect(0, 0, 512, 512);
           bctx.fillStyle = '#808080';
           bctx.fillRect(0, 0, 512, 512);
@@ -182,8 +183,24 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
               bctx.stroke();
             }
           }
-          for (let i = 0; i < 9000; i += 1) {
-            cctx.fillStyle = `rgba(120,124,140,${0.03 + Math.random() * 0.05})`;
+          // a second, finer twill pass so the cloth reads at close range, not just at a glance
+          for (let y = 0; y < 512; y += 3) {
+            const dir = Math.floor(y / 32) % 2 === 0 ? 1 : -1;
+            cctx.strokeStyle = 'rgba(96,100,116,0.28)';
+            cctx.lineWidth = 0.8;
+            cctx.beginPath();
+            cctx.moveTo(0, y);
+            cctx.lineTo(512, y + 3 * dir);
+            cctx.stroke();
+            bctx.strokeStyle = 'rgba(255,255,255,0.32)';
+            bctx.lineWidth = 0.8;
+            bctx.beginPath();
+            bctx.moveTo(0, y);
+            bctx.lineTo(512, y + 3 * dir);
+            bctx.stroke();
+          }
+          for (let i = 0; i < 26000; i += 1) {
+            cctx.fillStyle = `rgba(140,146,166,${0.04 + Math.random() * 0.07})`;
             cctx.fillRect(Math.random() * 512, Math.random() * 512, 1, 1);
           }
         }
@@ -199,13 +216,18 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         const woolProps = {
           map: woolMap,
           bumpMap: woolBump,
-          bumpScale: 2.2,
-          roughness: 0.78,
+          // Worsted wool: a deep bump so the twill casts its own micro-shadow, a roughness map so
+          // the gloss breaks up across the cloth, and a sheen that catches the rim light.
+          bumpScale: 4.6,
+          roughness: 0.92,
+          roughnessMap: woolBump,
           metalness: 0,
-          sheen: 0.55,
-          sheenRoughness: 0.5,
-          sheenColor: new THREE.Color(0x8d93a8),
-          envMapIntensity: 1.1,
+          sheen: 0.95,
+          sheenRoughness: 0.32,
+          sheenColor: new THREE.Color(0xb9c0d6),
+          clearcoat: 0.14,
+          clearcoatRoughness: 0.55,
+          envMapIntensity: 1.35,
           side: THREE.DoubleSide,
           transparent: true,
           opacity: 1,

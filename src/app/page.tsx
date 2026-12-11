@@ -51,6 +51,14 @@ export default async function HomePage() {
     <div>
       <section className="relative overflow-hidden border-b border-stone">
         <BoutiqueBackdrop />
+        {/* On a phone the rail of suits sits directly behind the headline, the paragraph and the
+            call to action, so the backdrop gets a scrim there. From md up the copy has its own
+            column and the backdrop can be seen at full strength. */}
+        <div
+          className="pointer-events-none absolute inset-0 md:hidden"
+          style={{ background: 'linear-gradient(to bottom, rgba(8,7,10,0.94) 0%, rgba(8,7,10,0.74) 45%, rgba(8,7,10,0.94) 100%)' }}
+          aria-hidden
+        />
         <div className="hero-aurora" aria-hidden />
         <div className="shell relative grid items-end gap-10 pb-14 pt-14 md:grid-cols-[1.15fr_0.85fr] md:pb-20 md:pt-20">
           <div>
