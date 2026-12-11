@@ -29,6 +29,20 @@ export const metadata: Metadata = {
     url: siteUrl(),
     title: 'VH Uomo · Maison de tailleur, Cairo',
     description: 'Ready-to-wear tailoring, made-to-measure commissions and the VH Prive membership.',
+    images: [
+      {
+        url: '/og.png',
+        width: 1200,
+        height: 630,
+        alt: 'VH Uomo · بيت الخياطة، وسط القاهرة',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'VH Uomo · Maison de tailleur, Cairo',
+    description: 'Ready-to-wear tailoring, made-to-measure commissions and the VH Prive membership.',
+    images: ['/og.png'],
   },
   robots: { index: true, follow: true },
 };
