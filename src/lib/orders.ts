@@ -135,15 +135,20 @@ export async function nextStatuses(status: OrderStatus): Promise<OrderStatus[]> 
 }
 
 export async function updateOrderStatus(actorEmail: string, orderNumber: string, status: OrderStatus): Promise<void> {
-  const order = await queryOne<Order>('SELECT * FROM orders WHERE order_number = ?', [orderNumber]);
-  if (!order) throw new OrderError('Order not found.');
-  if (!(await nextStatuses(order.status)).includes(status)) {
-    throw new OrderError(`An order cannot move from ${order.status} to ${status}.`);
-  }
   await transaction(async () => {
+    // Lock the order before validating its transition so concurrent cancellations cannot restore stock twice.
+    const order = await queryOne<Order>('SELECT * FROM orders WHERE order_number = ? FOR UPDATE', [orderNumber]);
+    if (!order) throw new OrderError('Order not found.');
+    if (!(await nextStatuses(order.status)).includes(status)) {
+      throw new OrderError(`An order cannot move from ${order.status} to ${status}.`);
+    }
+
     await run('UPDATE orders SET status = ? WHERE id = ?', [status, order.id]);
     if (status === 'cancelled') {
-      const items = await query<{ variant_id: number; qty: number }>('SELECT variant_id, qty FROM order_items WHERE order_id = ?', [order.id]);
+      const items = await query<{ variant_id: number; qty: number }>(
+        'SELECT variant_id, qty FROM order_items WHERE order_id = ? ORDER BY id',
+        [order.id],
+      );
       for (const item of items) {
         await run('UPDATE variants SET stock = stock + ? WHERE id = ?', [item.qty, item.variant_id]);
       }
