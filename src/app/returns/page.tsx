@@ -152,14 +152,14 @@ export default async function ReturnsPage() {
         <ul className="mt-3 flex flex-wrap gap-4 text-[12px]">
           {copy.legalLinks.map((link) => (
             <li key={link.href}>
-              <a href={link.href} target="_blank" rel="noopener noreferrer" className="text-brass underline">
+              <a href={link.href} target="_blank" rel="noopener noreferrer" className="tap text-brass underline">
                 {link.label}
               </a>
             </li>
           ))}
         </ul>
         <p className="mt-6 text-[12px] text-ink/45">
-          <Link href="/المجموعات" className="underline">
+          <Link href="/المجموعات" className="tap underline">
             {locale === 'ar' ? 'العودة إلى المجموعات' : 'Back to the collections'}
           </Link>
         </p>
