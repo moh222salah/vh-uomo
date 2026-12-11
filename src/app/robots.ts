@@ -1,15 +1,30 @@
 import type { MetadataRoute } from 'next';
+import { siteUrl } from '@/lib/site';
 
+/**
+ * Keep crawlers out of the private surfaces. The Arabic paths are the public addresses for
+ * the console, the account, the cart and the checkout, so they have to be listed alongside
+ * the internal English ones or the console stays crawlable.
+ */
 export default function robots(): MetadataRoute.Robots {
-  const base = process.env.SITE_URL ?? 'http://localhost:3000';
   return {
     rules: [
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin', '/account', '/checkout', '/cart'],
+        disallow: [
+          '/admin',
+          '/console',
+          '/account',
+          '/checkout',
+          '/cart',
+          '/الإدارة',
+          '/حسابي',
+          '/الدفع',
+          '/السلة',
+        ],
       },
     ],
-    sitemap: `${base}/sitemap.xml`,
+    sitemap: `${siteUrl()}/sitemap.xml`,
   };
 }
