@@ -45,6 +45,35 @@ describe('order placement', () => {
     await run('DELETE FROM orders WHERE order_number = ?', [placed.orderNumber]);
   });
 
+  it('restores stock exactly once when an order is cancelled', async () => {
+    const { queryOne, run } = await import('@/lib/db');
+    const { addItem } = await import('@/lib/cart');
+    const { placeOrder, updateOrderStatus, OrderError } = await import('@/lib/orders');
+    const variant = await queryOne<{ id: number; stock: number }>(
+      "SELECT v.id, v.stock FROM variants v JOIN products p ON p.id = v.product_id WHERE p.slug = 'ashraf-two-piece-suit' AND v.stock > 2 LIMIT 1",
+    );
+    expect(variant).not.toBeNull();
+    const before = Number(variant?.stock);
+    const token = 'cancel-once-cart';
+    await addItem(token, Number(variant?.id), 2);
+    const placed = await placeOrder(token, {
+      email: 'cancel@example.com', name: 'Cancel Client', phone: '+201000000003',
+      line1: '12 Abdel Khalek Tharwat', line2: '', city: 'Downtown', governorate: 'Cairo',
+      notes: '', paymentMethod: 'cod',
+    }, null);
+
+    await updateOrderStatus('staff@example.com', placed.orderNumber, 'cancelled');
+    const afterCancel = await queryOne<{ stock: number }>('SELECT stock FROM variants WHERE id = ?', [Number(variant?.id)]);
+    expect(Number(afterCancel?.stock)).toBe(before);
+
+    await expect(updateOrderStatus('staff@example.com', placed.orderNumber, 'cancelled')).rejects.toThrow(OrderError);
+    const afterRetry = await queryOne<{ stock: number }>('SELECT stock FROM variants WHERE id = ?', [Number(variant?.id)]);
+    expect(Number(afterRetry?.stock)).toBe(before);
+
+    await run('DELETE FROM order_items WHERE order_id = (SELECT id FROM orders WHERE order_number = ?)', [placed.orderNumber]);
+    await run('DELETE FROM orders WHERE order_number = ?', [placed.orderNumber]);
+  });
+
   it('refuses an empty cart and an over-stock quantity', async () => {
     const { addItem, CartError } = await import('@/lib/cart');
     const { placeOrder, OrderError } = await import('@/lib/orders');
