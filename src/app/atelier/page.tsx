@@ -26,7 +26,7 @@ export default async function AtelierPage() {
         <h1 className="gradient-text relative mt-4 text-4xl md:text-6xl">{t(locale, 'atelier.title')}</h1>
         <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/70">{t(locale, 'atelier.body')}</p>
         <ul className="mt-8 space-y-3 text-sm text-ink/70">
-          <li>· 28 measurements, paper pattern kept for five years</li>
+          <li>· Measurements taken once, paper pattern kept for five years</li>
           <li>· Three fittings included in every commission</li>
           <li>· {t(locale, 'atelier.closed')}</li>
         </ul>

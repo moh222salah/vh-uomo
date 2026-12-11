@@ -126,7 +126,7 @@ const PRODUCTS: ProductSeed[] = [
   {
     slug: 'made-to-measure-two-piece', collection: 'tailoring', fabric: 'midnight-navy-wool',
     name: ['Made-to-Measure Two-Piece', 'بدلة تفصيل قطعتين'],
-    summary: ['28 measurements, paper pattern kept on file, three fittings.', '٢٨ قياسًا وباترون ورقي يُحفظ وثلاث قياسات تجريبية.'],
+    summary: ['Measurements taken once, paper pattern kept on file, three fittings.', 'مقاسات تُؤخذ مرة، وباترون ورقي يُحفظ، وثلاث بروفات.'],
     story: ['The atelier keeps your pattern for five years. Every later commission starts from a garment that already fits.', 'يحفظ الأتيليه باترونك خمس سنوات، فتبدأ كل قطعة تالية من ملابس تناسبك فعلًا.'],
     price: 4_200_000, mtm: true, sizes: ['MTO'],
     colours: [['Midnight Navy', 'كحلي منتصف الليل', '#1c2434'], ['Charcoal', 'فحمي', '#3a3d42'], ['Camel', 'كامل', '#b08b5a']],
