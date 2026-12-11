@@ -19,3 +19,8 @@ All notable project changes are documented here. This file is maintained chronol
 - Added backend-specific GitHub Actions CI and runtime directory placeholders.
 - Existing Next.js application remains unchanged and authoritative; no database writes, migrations, secrets, or production deployment were performed.
 - Domain-specific API operations and frontend cutover remain pending implementation and parity verification.
+
+## 2026-12-11 — Localization and API contract alignment
+- Added a dedicated optimized Arabic typeface to the existing locale-aware storefront, retaining its existing English/Arabic content dictionaries and direction handling.
+- Updated the OpenAPI document to include the implemented health and locale metadata endpoints.
+- No production deployment or live database migration was performed.
