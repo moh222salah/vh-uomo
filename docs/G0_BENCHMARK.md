@@ -162,7 +162,7 @@ mobile 2 · system consistency 4 · originality 4 → **average 3.63**
 - Viewed: 2026-12-12
 - Measured: split-screen hero (craft still-life left, serif headline right), serif display
   with Poppins body 16 px / 28 px; 32 images, 21 without `alt`; 2 `<canvas>` and 1 `<video>`
-  on the homepage; `swiper`; no horizontal overflow at 390; **no `h1` element found at 390 px**.
+  on the homepage; `swiper`; no horizontal overflow at 390; **no `h1` element at either width**.
 
 **Worth beating**
 - The hero idea is the right idea for a tailoring house: scissors, thread, chalk, fabric
@@ -172,7 +172,7 @@ mobile 2 · system consistency 4 · originality 4 → **average 3.63**
 - Book Appointment is the primary action at both widths, and it is above the fold on mobile.
 
 **Done badly**
-- No `h1` on mobile at all: the page's main statement is unmarked, which hurts both SEO and
+- No `h1` at all, at either width: the page's main statement is unmarked, which hurts both SEO and
   screen readers.
 - 21 of 32 images without `alt`.
 - "Trusted Bespoke Tailoring Brand Since 2012" is an unverified claim in the top strip. VH Uomo
@@ -228,7 +228,7 @@ like Kachins, that is a 4 that will not hold once motion and originality are sco
 | Photography is the whole game | Every competitor above the fold is a professional campaign image; VH Uomo's catalogue still waits on the owner's photographs (§06 row 01) | Until real licensed images exist, imagery and originality scores are capped and the card cannot honestly reach 4.4. This belongs in CONTENT_NEEDS.md and in the BLOCKED list, not in a placeholder. |
 | Category sameness | Kachins, Caprice and El Sastre all use the same formula: serif wordmark, fabric macro, "bespoke" copy, book-appointment CTA | §04-a forbids two projects sharing a feel, and §01 law 7 forbids copying a reference. VH Uomo's differentiator has to be the signature idea (the jacket being cut in front of the eye), not the atelier formula. |
 | Motion is where the leaders are weak | Best motion score across the five is 3; two sites ship no animation library at all | Motion is the cheapest place to beat the field, and the most expensive to get wrong (§04-d budget: LCP < 2.5 s, CLS < 0.1, INP < 200 ms, < 200 KB first-load JS). |
-| Mobile is where they fail | Indochino 4 px overflow at 390; Caprice newsletter gate; Zegna cookie wall over the hero; El Sastre no `h1` at 390 | The mobile criterion is winnable with discipline alone: no gate before the hero, no overflow, real heading semantics at every width. |
+| Mobile is where they fail | Indochino 4 px overflow at 390; Caprice newsletter gate; Zegna cookie wall over the hero; El Sastre has no `h1` at all | The mobile criterion is winnable with discipline alone: no gate before the hero, no overflow, real heading semantics at every width. |
 
 ---
 
