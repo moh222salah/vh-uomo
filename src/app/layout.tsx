@@ -8,14 +8,13 @@ import CursorGlow from '@/components/CursorGlow';
 import ScrollProgress from '@/components/ScrollProgress';
 import { WhatsAppProvider } from '@/components/WhatsAppContext';
 import { dir, getLocale } from '@/lib/i18n';
+import { siteUrl } from '@/lib/site';
 
 const display = Fraunces({ subsets: ['latin'], weight: ['300', '400', '500'], style: ['normal'], variable: '--font-fraunces', display: 'swap' });
 const sans = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 
-const siteUrl = process.env.SITE_URL ?? 'http://localhost:3000';
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(siteUrl()),
   title: {
     default: 'VH Uomo · Maison de tailleur, Cairo',
     template: '%s · VH Uomo',
@@ -27,7 +26,7 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'VH Uomo',
     locale: 'en_EG',
-    url: siteUrl,
+    url: siteUrl(),
     title: 'VH Uomo · Maison de tailleur, Cairo',
     description: 'Ready-to-wear tailoring, made-to-measure commissions and the VH Prive membership.',
   },
