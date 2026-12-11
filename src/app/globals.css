@@ -800,11 +800,17 @@ textarea.field,
  * the hero (`leading-[0.95]`) jammed Arabic lines together on a phone. These rules are
  * deliberately unlayered so they win over the Tailwind utilities without !important.
  */
+/* An h1 is always large display type, so it takes the 1.35 floor. h2 and h3 can be small
+   (a 14px card title is still a heading), so they take the running-text floor of 1.55, which
+   satisfies both numbers in section 04-c. The wordmark keeps its own 1.4. */
 html[lang='ar'] h1,
-html[lang='ar'] h2,
-html[lang='ar'] h3,
 html[lang='ar'] .display {
   line-height: 1.4;
+}
+
+html[lang='ar'] h2,
+html[lang='ar'] h3 {
+  line-height: 1.55;
 }
 
 html[lang='ar'] p,
@@ -828,4 +834,20 @@ header button {
 }
 header nav a {
   padding-block: 0.6rem;
+}
+
+/*
+ * Tap targets that measured under 44px in the four-width sweep: the size options on a product
+ * (48x34) and the return form's choice controls (74x43). The protocol's floor is 44px for
+ * anything a finger taps.
+ */
+.size-option {
+  min-height: 44px;
+}
+/* A radio or checkbox is tapped through its label, so the label is the target that has to
+   reach 44px: the atelier slot chips measured 95x39 and the return form's choices 74x43. */
+label:has(> input[type='radio']),
+label:has(> input[type='checkbox']) {
+  min-height: 44px;
+  align-items: center;
 }

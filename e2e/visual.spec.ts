@@ -123,27 +123,28 @@ async function measure(page: Page): Promise<Measurement> {
     // not a ratio: it is its own finding (no declared floor), never a NaN ratio.
     const lineHeightBelowFloor: string[] = [];
     const lineHeightUndeclared: string[] = [];
-    const floors: Array<{ selector: string; floor: number }> = [
-      { selector: 'h1, h2, h3', floor: 1.35 },
-      { selector: 'p, li', floor: 1.55 },
-    ];
-    for (const { selector, floor } of floors) {
-      for (const el of Array.from(document.querySelectorAll(selector))) {
-        const ownText = Array.from(el.childNodes).some((node) => node.nodeType === 3 && (node.textContent ?? '').trim().length > 0);
-        if (!ownText || !visible(el)) continue;
-        const style = getComputedStyle(el);
-        const size = Number.parseFloat(style.fontSize);
-        if (!Number.isFinite(size) || size === 0) continue;
-        const raw = style.lineHeight;
-        const declared = Number.parseFloat(raw);
-        const text = `${selector.split(',')[0]} "${(el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 28)}" ${size}px`;
-        if (raw === 'normal' || !Number.isFinite(declared)) {
-          lineHeightUndeclared.push(`${text} has no declared line-height (computed "normal")`);
-          continue;
-        }
-        const ratio = declared / size;
-        if (ratio < floor) lineHeightBelowFloor.push(`${text} line-height ${ratio.toFixed(2)}, floor ${floor}`);
+    // Section 04-c splits by size, not by tag: 1.35 for large headings, 1.55 for running text.
+    // A 62px display wordmark in a <p> is large type, so it takes the 1.35 floor; a 14px caption
+    // takes 1.55 however it is tagged.
+    const LARGE_TEXT_PX = 24;
+    for (const el of Array.from(document.querySelectorAll('h1, h2, h3, p, li'))) {
+      const ownText = Array.from(el.childNodes).some((node) => node.nodeType === 3 && (node.textContent ?? '').trim().length > 0);
+      if (!ownText || !visible(el)) continue;
+      const style = getComputedStyle(el);
+      const size = Number.parseFloat(style.fontSize);
+      if (!Number.isFinite(size) || size === 0) continue;
+      const floor = size >= LARGE_TEXT_PX ? 1.35 : 1.55;
+      const raw = style.lineHeight;
+      const declared = Number.parseFloat(raw);
+      const text = `${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 28)}" ${size}px`;
+      if (raw === 'normal' || !Number.isFinite(declared)) {
+        lineHeightUndeclared.push(`${text} has no declared line-height (computed "normal")`);
+        continue;
       }
+      const ratio = declared / size;
+      // 1.55 computed from px can land at 1.5499999; compare with a tolerance rather than
+      // failing a page that is exactly on the floor.
+      if (ratio < floor - 0.005) lineHeightBelowFloor.push(`${text} line-height ${ratio.toFixed(2)}, floor ${floor}`);
     }
 
     return {
