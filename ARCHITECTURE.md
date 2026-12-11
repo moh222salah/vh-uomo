@@ -49,3 +49,17 @@ The migration touched only `lib/db.ts`, `lib/schema.ts` and the call sites: the 
 - No background worker, so nothing retries a failed notification; there is no notification channel yet.
 - The admin panel has no product creation form yet: the catalogue is seeded, and staff manage stock, publishing, orders and appointments. Product authoring is the next slice.
 - `scripts/e2e.mjs` drives a real Chrome against a built server; it needs a Chrome binary path.
+
+## Local build environment
+
+Two failures in a fresh Linux build box are environmental, not repository defects, and cost
+time if they are read as code bugs:
+
+- `next build` (Turbopack) can die immediately with `Bus error` / `SIGBUS`. `next build --webpack`
+  compiles the same tree cleanly. CI should pin the builder it expects instead of assuming
+  Turbopack.
+- A fresh `npm ci` can leave platform binaries truncated (`@next/swc-linux-x64-gnu`,
+  `@tailwindcss/oxide`, `lightningcss`) and skip `vite`, which makes `next build`, PostCSS and
+  `vitest` fail with confusing errors. `npm cache clean --force` followed by a reinstall of the
+  affected packages restores them; check `find node_modules -name '*.node' -printf '%s %p\n'`
+  when a native module misbehaves.
