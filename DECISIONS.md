@@ -115,3 +115,13 @@ compose file — would put a working credential in the repository, which the pro
 The variable was documented but never read: sessions are opaque random tokens whose SHA-256 is stored in
 the database, so nothing is signed. A template that lists a variable the code ignores teaches the next
 operator to set a secret that does nothing.
+
+### D-15 — The seed refuses in production and stays quiet elsewhere
+
+`src/lib/seed.ts` now takes every password from the environment. On a fresh database a production
+process throws when `SEED_OWNER_PASSWORD` is missing, because the owner account is the only way into the
+console and an account nobody chose a password for is worse than a loud failure. Outside production it
+warns and leaves the account out instead of throwing: two existing test files seed with `SEED_DEMO=true`
+and no owner password, and a throw there would break the unit suite for a reason that has nothing to do
+with the code under test. The demo staff and client accounts are created only when their own passwords
+are set, in any environment. Every seeded password must pass the same strength rule as a registration.

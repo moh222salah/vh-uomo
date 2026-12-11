@@ -50,11 +50,12 @@ pass over the inline styles and the 3D bundle before it can be enforced without 
 - The seeded accounts are created only when they do not exist, so a password changed in the console is
   never overwritten by a later seed.
 
-**Known gap:** with `SEED_DEMO=true`, `src/lib/seed.ts` creates two demo accounts whose passwords are
-fixed in the source rather than read from the environment. They are demo accounts on a demo catalogue,
-and the seed never touches an existing account, but a deployment that leaves `SEED_DEMO=true` ships
-them. The fix is to read those two passwords from the environment and skip the accounts when they are
-absent; it is a change to the seed, which this pass does not own.
+- `src/lib/seed.ts` holds no password of any kind. The owner account is created only from
+  `SEED_OWNER_PASSWORD`, and a production process refuses to seed a fresh database without it rather
+  than creating an account nobody chose a password for. The two demo accounts are created only when
+  `SEED_STAFF_PASSWORD` and `SEED_CLIENT_PASSWORD` are set. Every seeded password must pass the same
+  strength rule as a registration, and every insert is `ON CONFLICT DO NOTHING`, so the seed never
+  touches an account that already exists.
 
 ## Data and privacy
 

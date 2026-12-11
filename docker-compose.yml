@@ -32,6 +32,9 @@ services:
       # No default on purpose: an empty or missing value stops the stack instead of
       # creating an owner account with a password nobody chose.
       SEED_OWNER_PASSWORD: ${SEED_OWNER_PASSWORD:?set SEED_OWNER_PASSWORD in .env (10+ characters, letters and a digit)}
+      # Optional demo accounts: created only when their passwords are set.
+      SEED_STAFF_PASSWORD: ${SEED_STAFF_PASSWORD:-}
+      SEED_CLIENT_PASSWORD: ${SEED_CLIENT_PASSWORD:-}
     ports:
       - '3000:3000'
 

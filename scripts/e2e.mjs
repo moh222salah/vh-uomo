@@ -48,8 +48,13 @@ log('order url', page.url());
 await page.screenshot({ path: OUT + '/05-order-success.png', fullPage: true });
 
 await page.goto(BASE + '/account/login', { waitUntil: 'networkidle2' });
-await page.type('#email', process.env.OWNER_EMAIL ?? 'owner@vhuomo.example');
-await page.type('#password', process.env.OWNER_PASSWORD ?? 'ChangeMe!2026');
+// No default credential: this check signs in as a real account, so the values come from the
+// environment or the run stops (delivery protocol, law 6).
+const ownerEmail = process.env.OWNER_EMAIL ?? 'owner@vhuomo.example';
+const ownerPassword = process.env.OWNER_PASSWORD;
+if (!ownerPassword) throw new Error('OWNER_PASSWORD is not set. Export it, or use `npm run test:e2e`.');
+await page.type('#email', ownerEmail);
+await page.type('#password', ownerPassword);
 await submitFormWith('form:has(input[name="password"])');
 await waitPath(() => location.pathname === '/account');
 log('login url', page.url());
