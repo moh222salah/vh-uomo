@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-11 — Technical discovery and API contract foundation
+- Added a repository-level technical baseline audit and phased Laravel extraction decisions.
+- Added the initial OpenAPI 3.1 contract for catalogue, cart, checkout, orders, atelier and membership.
+- No storefront source, database schema or production data was changed; API implementation and cutover remain pending.
+
 All notable project changes are documented here. This file is maintained chronologically; newest entries go first.
 
 ## 2026-12-11 — Project foundation documentation
