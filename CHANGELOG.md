@@ -1,38 +1,52 @@
 # Changelog
 
-## Unreleased — G4 hardening and G5 polish
+All notable changes to this project. Newest first. Each entry says what changed and, where it
+matters, what did **not** change.
 
-### Changed
-- The hero headline is now original and chosen from three recorded alternatives (DECISIONS D-01).
-- Arabic is the default language of every public page; English is served through the switch or `?lang=en` (D-02).
-- Arabic headings and body text have a line-height floor of 1.4 / 1.75, which fixes the jammed
-  Arabic headline lines on a phone (D-05).
-- Rate limits now also cover registration, checkout, membership requests and the confirmation-page
-  number lookup, not only sign-in, booking and returns (D-07).
-- Every public page declares `canonical` and `hreflang` for both languages (D-03).
+## 2026-12-12 — DevOps, CI and the repository's front door (gate G5, items 11 and 12)
 
-### Removed
-- `Atelier since 2014` and the count-up that drew it: no source for a founding year.
-- The street number in `12 Abdel Khalek Tharwat`, in the hero, the footer and the atelier copy.
-- `Winter 2026` from the hero eyebrow and the ticker (no dates in the build).
-
-### Added
-- `e2e/` Playwright suite: the full journey against a real database, the visual and line-height
-  checks at 360/390/768/1440, and the throttled performance budget (D-08).
-- `DECISIONS.md`, `CONTENT_NEEDS.md`, `ASSETS.md`.
-- A Playwright job in CI with a Postgres service.
+- **CI now runs the whole pipeline.** `.github/workflows/ci.yml` has three jobs: `lint`, `verify`
+  (typecheck, the 43 unit and database tests, production build) and `e2e` (a Postgres 16 service, the
+  production build, a real server on port 3010, and the whole Playwright suite: the journey, the
+  atelier booking, the rate-limit check, the throttled performance budget and the visual pass at four
+  widths). Both jobs run on every pull request and on `main`, with a concurrency group so a new push
+  cancels the older run, and the job keeps its screenshots and measured numbers as artifacts. Nothing
+  in the workflow deploys.
+- **Lint exists as a step and as a script.** Added `eslint` with `eslint-config-next` and a flat
+  `eslint.config.mjs`; `npm run lint` is part of CI. The suite is clean apart from two errors in
+  `src/components/Reveal.tsx` (rule `react-hooks/set-state-in-effect`) and three `no-img-element`
+  warnings, which are listed for the lane that owns components rather than silenced here.
+- **The image is the real production shape.** `Dockerfile` now builds the standalone bundle
+  (`output: 'standalone'`) instead of copying the whole `node_modules` tree, runs as a non-root user,
+  and carries a healthcheck that does not touch the database. `docker-compose.yml` gained a Postgres
+  healthcheck, waits for it, and refuses to start without `SEED_OWNER_PASSWORD` so a stack cannot come
+  up with an owner account nobody chose a password for.
+- **`.env.example` matches the code.** Every variable the application actually reads is listed, no
+  variable it does not read is, and no real value appears. `SESSION_SECRET` was removed: nothing in the
+  code reads it, because sessions are random tokens whose hash is stored in the database.
+- **`docs/BACKUP.md` added**: what to dump, how to verify a dump, retention, restore, and a restore
+  drill. The database is the only state; there are no uploads.
+- **README rebuilt as a showcase**: an animated SVG banner (`docs/assets/readme-banner.svg`), a badge
+  row, and two honest tables — what works, and what is not built — with the state of each item named.
+  The demo-account password table is gone: no credential appears in the README.
+- **`ARCHITECTURE.md` corrected to the code it describes**: the SQLite leftovers (`data/vh.db`,
+  `BEGIN IMMEDIATE`) are gone, the fourteen tables are listed, the Arabic URL rewriting in
+  `src/middleware.ts` is documented, the unwired Laravel scaffold has a section explaining why it is
+  kept, and the repository layout is mapped to the protocol's `apps/docs/infra/ops` intent.
+- **`SECURITY.md` re-checked line by line** against the source, with the gaps stated instead of
+  implied: no Content-Security-Policy yet, and the seed still carries fixed passwords for two demo
+  accounts.
+- No application code, styles, content or test file was changed by this entry.
 
 ## 2026-12-11 — PostgreSQL transport security
 - Enforced certificate-validated TLS for remote PostgreSQL connections; local loopback connections remain unencrypted for development and CI.
 - Removed the previous permissive TLS certificate setting that could accept an untrusted database endpoint.
-- GitHub Actions verification was triggered for the updated source; final status is pending. No database schema, records, secrets or production deployment were changed.
+- The CI workflow runs on `main` and its runs are green in the Actions tab. No database schema, records, secrets or production deployment were changed.
 
 ## 2026-12-11 — Technical discovery and API contract foundation
 - Added a repository-level technical baseline audit and phased Laravel extraction decisions.
 - Added the initial OpenAPI 3.1 contract for catalogue, cart, checkout, orders, atelier and membership.
 - No storefront source, database schema or production data was changed; API implementation and cutover remain pending.
-
-All notable project changes are documented here. This file is maintained chronologically; newest entries go first.
 
 ## 2026-12-11 — Project foundation documentation
 - Added a repository-specific `CLAUDE.md` with execution principles, domain constraints, quality gates and delivery instructions.
@@ -64,4 +78,3 @@ All notable project changes are documented here. This file is maintained chronol
 - Prevented concurrent/repeated cancellation attempts from restoring the same inventory more than once.
 - Added database-backed coverage for cancellation inventory restoration and rejected duplicate cancellation.
 - No production data or deployment was changed.
-

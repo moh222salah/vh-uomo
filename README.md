@@ -1,70 +1,135 @@
+<img src="docs/assets/readme-banner.svg" alt="VH Uomo — ready-to-wear, made to measure, Privé" width="1200">
+
 # VH Uomo
 
-A working luxury menswear platform for **VH Uomo**, a Cairo maison: ready-to-wear storefront, made-to-measure atelier bookings, the VH Prive membership, client accounts and a staff administration panel. Arabic and English, RTL and LTR, one codebase.
+[![CI](https://github.com/moh222salah/vh-uomo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/moh222salah/vh-uomo/actions/workflows/ci.yml)
+![Next.js](https://img.shields.io/badge/Next.js-16.5.1-000000)
+![React](https://img.shields.io/badge/React-19.3.1-000000)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791)
+![Node](https://img.shields.io/badge/Node-22-339933)
+![Licence](https://img.shields.io/badge/licence-proprietary-8a8a8a)
 
-Built as project **01 of 12** in the NDS Digital delivery roadmap, following the maison's own nine-step delivery cycle and five quality gates.
+A running luxury menswear platform for **VH Uomo**, a Cairo maison: ready-to-wear storefront,
+made-to-measure atelier bookings, the VH Privé membership, client accounts and a staff console.
+Arabic and English, RTL and LTR, one codebase, one database.
+
+Project **01 of 12** in the NDS Digital roadmap, closed against the delivery protocol's gates
+G0–G5. Every claim below is one of four states: **VERIFIED** (observed or tested), **IMPLEMENTED**
+(built, verification pending), **BLOCKED** (waits on an outside party), **NOT BUILT**.
+
+The CI badge above renders for anyone signed in with access to this private repository; the
+[Actions tab](https://github.com/moh222salah/vh-uomo/actions/workflows/ci.yml) holds the run history.
 
 ---
 
-## What is actually working
+## What works
 
-This is a running application with a real database, not a mock-up.
+A running application with a real database, not a mock-up.
 
-| Area | Status |
-| --- | --- |
-| Catalogue with collections, fabrics, sizes, colours, per-variant stock | Working, Postgres-backed |
-| Cart, quantity rules, stock validation, server-side pricing | Working |
-| Checkout: address, governorate delivery bands, VAT, COD fee, Prive discount | Working |
-| Order creation in one transaction with stock decrement, order number, audit entry | Working |
-| Client accounts: register, sign in, session cookies, order history, appointments | Working |
-| Atelier booking: 21-day calendar, 45-minute slots, two clients per slot, Friday closed, 24-hour lead time | Working |
-| VH Prive: tiers, thresholds, discount application, membership requests | Working |
-| Admin: dashboard, products and stock, orders with a status machine, appointments, audit log, CSV export | Working |
-| Arabic / English with RTL | Working |
-| WhatsApp order confirmation through `wa.me` deep links (no WhatsApp API): the customer's button carries order number, items, total incl. VAT and the delivery address; the console has a matching action to the customer's number | Working, number from `NEXT_PUBLIC_WHATSAPP_NUMBER` |
-| Floating WhatsApp action on every page, with a page-aware message (product, cart, checkout, order) | Working |
-| SEO: metadata, Product JSON-LD, sitemap, robots | Working |
-| Tests: pricing, membership, validation, auth, appointments, order placement | 31 passing |
-
-### What is not wired yet (and is not claimed to be)
-
-- **Card payments, later phase.** Checkout offers cash on delivery, bank transfer and atelier payment only. Online payment is a later phase of this project, not a defect: it needs a provider choice (Paymob, Fawry, Stripe) and merchant keys. The `payment_method` column and the order lifecycle are already shaped for it.
-- **Transactional email.** No SMTP or provider is configured, so order and booking confirmations are shown on screen, not sent. The audit log records every state change for the operations team.
-- **Postgres and Redis.** The roadmap stack names PostgreSQL with Redis for caching. The data layer is written behind a small repository module so the swap is contained; see `ARCHITECTURE.md`.
-
-Demo accounts are created by the seed and must be changed before any deployment:
-
-| Role | Email | Password |
+| Area | State | Notes |
 | --- | --- | --- |
-| Owner | `owner@vhuomo.example` | `ChangeMe!2026` |
-| Staff (atelier) | `atelier@vhuomo.example` | `Atelier!2026` |
-| Client | `client@example.com` | `Client!2026` |
+| Catalogue: collections, fabrics, sizes, colours, per-variant stock | VERIFIED | Postgres-backed, seeded catalogue |
+| Cart: quantity rules, stock validation, server-side pricing | VERIFIED | unit-tested |
+| Checkout: address, governorate delivery bands, VAT, COD fee, Privé discount | VERIFIED | totals computed on the server |
+| Order creation in one transaction with stock decrement, order number, audit entry | VERIFIED | row-locked, tested |
+| Client accounts: register, sign in, sessions, order history, appointments | VERIFIED | scrypt, HttpOnly cookie |
+| Atelier booking: 21-day calendar, 45-minute slots, two clients per slot, Friday closed, 24-hour lead time | VERIFIED | slot capacity enforced in the database |
+| VH Privé: tiers, thresholds, discount, membership requests | VERIFIED | unit-tested |
+| Staff console at `/الإدارة`: dashboard, orders with a status machine, stock, products, appointments, returns, audit log, CSV export | VERIFIED | every route guarded on the server |
+| Returns and exchanges: request by order number and phone, staff decision, status trail | VERIFIED | rate-limited |
+| Arabic / English with RTL, Arabic public URLs | VERIFIED | rewritten in `src/middleware.ts` |
+| WhatsApp order confirmation through `wa.me` deep links (no WhatsApp API) | VERIFIED | number from `NEXT_PUBLIC_WHATSAPP_NUMBER` |
+| SEO: metadata, Product JSON-LD, hreflang, sitemap, robots, OG images | VERIFIED | absolute URLs from `SITE_URL` |
+| Unit and database tests | VERIFIED | 43 tests in 8 files, `npm test` |
+| Typecheck and production build | VERIFIED | `npm run typecheck`, `npm run build` |
+| Continuous integration: lint, typecheck, tests, build, Playwright journey on a real Postgres | IMPLEMENTED | `.github/workflows/ci.yml`; see CI below |
+| Live deployment | VERIFIED | https://vh-uomo.vercel.app answers 200 |
+
+## Not built, and not claimed
+
+| Item | State | Why it is not here |
+| --- | --- | --- |
+| Card payments | NOT BUILT | Needs a provider decision (Paymob, Fawry, Stripe) and merchant keys. Checkout offers cash on delivery, bank transfer and atelier payment. The `payment_method` column and the order lifecycle are already shaped for it. |
+| Transactional email | NOT BUILT | No SMTP or provider is configured, so confirmations are shown on screen and recorded in the audit log, not sent. |
+| Redis rate limiting | NOT BUILT | The limiter is in-process; a multi-instance deployment needs a shared store. |
+| Product authoring in the console | NOT BUILT | The catalogue is seeded; staff manage stock, publishing, orders, appointments and returns. Creating a product from the console is the next slice. |
+| Laravel API (`backend/`) | NOT WIRED | An isolated scaffold with its own CI and PHPUnit tests, kept as a documented alternative path for heavy domain logic. The Next.js application is the only runtime; nothing imports it. See `ARCHITECTURE.md`. |
+| Real product photography | BLOCKED | Waits on the maison's own images. The current photographs are licensed stock, labelled as such below, and illustrate the category rather than the stock. |
+| Custom domain | BLOCKED | The owner's decision; the app runs on the Vercel hostname. |
+| Client acceptance | BLOCKED | The maison has not signed off the visual direction. |
 
 ---
 
 ## Quick start
 
-Requirements: Node.js **20 or newer** and a Postgres database. Locally that can be a container or a free Neon/Supabase instance; on Vercel the Neon integration supplies `DATABASE_URL` for you.
+Requirements: **Node.js 22.5 or newer** (see `engines` in `package.json`) and a Postgres database.
+Locally that can be a container or a free Neon/Supabase instance; on Vercel the Neon integration
+supplies `DATABASE_URL`.
 
 ```bash
-npm install
-cp .env.example .env          # set SESSION_SECRET, keep the rest for local work
-npm run dev                   # http://localhost:3000
+npm ci
+cp .env.example .env      # set DATABASE_URL and SEED_OWNER_PASSWORD at minimum
+npm run dev               # http://localhost:3000
 ```
 
-Point `DATABASE_URL` at an empty database. The first request applies the schema and seeds the catalogue, the team accounts and the demo client. Data persists across restarts and cold starts because it lives in Postgres, not in the function's filesystem.
+Point `DATABASE_URL` at an empty database. The first request applies the schema and, with
+`SEED_DEMO=true`, seeds the catalogue, the team accounts and a demo client. Data persists because it
+lives in Postgres, not in the function filesystem.
 
 ```bash
-npm run typecheck             # tsc --noEmit
-npm test                      # vitest: 31 unit and integration tests
-npm run build && npm start    # production build
+npm run typecheck         # tsc --noEmit
+npm run lint              # eslint, next/core-web-vitals
+npm test                  # vitest: 43 unit and database tests on PGlite
+npm run build && npm start  # production build
+npm run test:e2e          # Playwright journey; needs the app running on E2E_PORT with a seeded database
 ```
 
-Docker:
+### With Docker
+
+The image is the same one that ships to a Node host: a standalone Next.js server on `node:22-alpine`,
+with a Postgres service beside it.
 
 ```bash
-docker compose up --build     # http://localhost:3000, data in a named volume
+cp .env.example .env      # set SEED_OWNER_PASSWORD and NEXT_PUBLIC_WHATSAPP_NUMBER
+docker compose up --build # http://localhost:3000
 ```
+
+`docker-compose.yml` refuses to start without `SEED_OWNER_PASSWORD`, so a stack can never come up with
+an owner account nobody chose a password for. Data lives in the `vh-data` volume; `docs/BACKUP.md`
+covers dumping and restoring it.
+
+---
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every pull request and on `main`, and never deploys anything.
+
+| Job | What it proves |
+| --- | --- |
+| `lint` | `npm ci` and `eslint` with `next/core-web-vitals` |
+| `verify` | Typecheck, the 43 unit and database tests, and a production build |
+| `e2e` | The real journey against a real Postgres service: piece → size and colour → cart → checkout → order → the owner confirming it in the console, an atelier booking, the sign-in rate limit, the throttled performance budget and the visual pass at 360, 390, 768 and 1440 |
+
+The three jobs are separate so a failure names itself: a lint error never hides a test result. The
+`e2e` job keeps its screenshots and its measured performance numbers as a run artifact.
+
+The `e2e` job starts the production build on port 3010, seeds a throwaway database through the
+service container, and drives Playwright's own Chromium. No secret is stored in the workflow: the
+throwaway owner password is generated from the run id.
+
+To reproduce it locally, run the same commands in the same order:
+
+```bash
+docker compose up -d db
+DATABASE_URL='postgres://vh:vh@127.0.0.1:5432/vh_uomo?sslmode=disable' SEED_DEMO=true \
+  SEED_OWNER_PASSWORD='local-owner-1' npm run build
+DATABASE_URL='postgres://vh:vh@127.0.0.1:5432/vh_uomo?sslmode=disable' SEED_DEMO=true \
+  SEED_OWNER_PASSWORD='local-owner-1' npm run start -- -p 3010
+E2E_PORT=3010 E2E_OWNER_PASSWORD='local-owner-1' npm run test:e2e
+```
+
+`backend/` has its own workflow, `backend-ci.yml`, which runs PHPUnit against a Postgres service. It
+proves the scaffold stays buildable; it does not prove a feature, because no feature is wired to it.
 
 ---
 
@@ -73,134 +138,125 @@ docker compose up --build     # http://localhost:3000, data in a named volume
 ```
 src/
   app/
-    layout.tsx                locale + RTL shell, header, footer
-    page.tsx                  maison home: hero, collections, winter edit, atelier, Prive
-    collections/              collection index and per-collection catalogue
-    product/[slug]/           product page, variant picker, Product JSON-LD
-    cart/ checkout/           cart, checkout, order confirmation
-    atelier/                  fitting and consultation booking
-    prive/                    membership tiers and request form
-    account/                  sign in, register, orders, appointments
-    admin/                    guarded staff area: dashboard, products, orders, appointments, audit, CSV export
-    actions.ts                all server actions (cart, auth, checkout, booking, admin)
-  components/                 header, footer, product card, client forms
+    layout.tsx  template.tsx  page.tsx     locale and RTL shell, header, footer, home
+    collections/ product/                  catalogue, product page, variant picker, JSON-LD
+    cart/ checkout/ atelier/ prive/        cart, checkout, confirmation, booking, membership
+    account/ returns/ provenance/          client area, returns and exchanges, fabric provenance
+    console/                               staff console: orders, stock, products, returns
+    admin/                                 owner surfaces: dashboard, appointments, audit, export, password
+    api/                                   the few route handlers (provenance lookup)
+    actions.ts                             every server action: cart, auth, checkout, booking, admin
+    robots.ts  sitemap.ts  error.tsx  not-found.tsx
+  components/                              header, footer, cards, forms, motion, 3D signature piece
   lib/
-    schema.ts                 SQL schema, applied idempotently
-    db.ts                     Postgres pool, query helpers, transactions, audit writer
-    seed.ts                   catalogue, fabrics, variants, accounts
-    catalog.ts cart.ts orders.ts appointments.ts   domain and persistence
-    pricing.ts membership.ts money.ts validation.ts auth.ts ratelimit.ts
-    strings.ts i18n.ts        bilingual strings; server-only locale reader
-tests/                        vitest suites
-scripts/e2e.mjs               full browser run against a built server
+    schema.ts                              SQL schema, applied idempotently on first connection
+    db.ts                                  pg pool, query helpers, transactions, audit writer
+    seed.ts                                catalogue, fabrics, variants, accounts
+    catalog.ts cart.ts orders.ts appointments.ts returns.ts provenance.ts
+    pricing.ts membership.ts money.ts validation.ts auth.ts ratelimit.ts whatsapp.ts
+    strings.ts i18n.ts site.ts imagery.ts
+tests/                                     vitest: pricing, membership, orders, auth, validation, appointments, returns, provenance
+e2e/                                       Playwright: journey, performance, visual pass, screenshots
+scripts/                                   reset-db, legacy single-file browser checks
+docs/                                      blueprint, technical audit, ADRs, backup, this banner
+backend/                                   isolated Laravel scaffold, not wired to the runtime
+openapi/                                   API contract for the scaffold
+.github/workflows/                         ci.yml, backend-ci.yml
+Dockerfile  docker-compose.yml  .env.example
 ```
 
----
+## Environment variables
+
+Names only; `.env.example` documents each one and holds no real values.
+
+`DATABASE_URL` (or `POSTGRES_URL`) · `PGPOOL_MAX` · `SITE_URL` · `NEXT_PUBLIC_WHATSAPP_NUMBER` ·
+`SEED_DEMO` · `SEED_OWNER_EMAIL` · `SEED_OWNER_PASSWORD` · `PORT` · `NODE_ENV`
+· `VERCEL_PROJECT_PRODUCTION_URL` (set by Vercel) · test-only: `E2E_BASE`, `E2E_PORT`, `E2E_CHANNEL`,
+`E2E_OWNER_EMAIL`, `E2E_OWNER_PASSWORD`, `E2E_SHOT_DIR`, `BASE_URL`, `SHOT_DIR`, `OWNER_EMAIL`,
+`OWNER_PASSWORD`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
+
+There is no `SESSION_SECRET`: sessions are opaque random tokens whose SHA-256 is stored in the
+database, so nothing is signed with a shared secret.
 
 ## Business rules
 
 - **Money** is stored as integer piastres. Prices are VAT inclusive; the invoice shows the VAT contained in the total (14%).
 - **Delivery** is banded by governorate: Cairo/Giza 120 EGP, Delta 150, Upper Egypt 180, remote 220. Free above 8,000 EGP, and always free for atelier collection.
 - **Cash on delivery** adds 25 EGP.
-- **VH Prive** discounts ready-to-wear by 3% (Silver, from 50,000 EGP lifetime), 7% (Gold, from 150,000) and 12% (Noir, from 400,000). Made-to-measure commissions are excluded, which is why the discount is computed per line.
+- **VH Privé** discounts ready-to-wear by 3% (Silver, from 50,000 EGP lifetime), 7% (Gold, from 150,000) and 12% (Noir, from 400,000). Made-to-measure commissions are excluded, which is why the discount is computed per line.
 - **Stock** is checked when an item is added and again inside the order transaction; a sold-out variant cannot be bought by racing two clients.
 - **Orders** move `pending → confirmed → in_atelier → shipped → delivered`, with cancellation allowed before shipping. Cancelling returns the stock. Every transition is audited.
 - **The atelier** takes bookings from tomorrow up to 21 days ahead, 11:00 to 19:30 in 45-minute slots, two clients per slot, closed on Fridays, with a 24-hour lead time.
+- **Returns** are requested with an order number and the phone number on the order, inside the return window; staff approve, collect, refund and close, and every step is recorded.
 
----
+## Backup and restore
 
-## Delivery status against the roadmap cycle
+`docs/BACKUP.md`: what to dump, how to verify a dump, retention, the restore procedure and the restore
+drill. The database is the only state; there are no uploads and no local files to lose.
 
-| Step | State |
+## Deploying
+
+The site is live at **https://vh-uomo.vercel.app**, deployed from `main` on Vercel with a Neon Postgres.
+
+Nothing in the app is Vercel-specific: no `@vercel/*` package, no edge runtime, no `vercel.json`, no
+`VERCEL_` variable in the code path. The data layer is Postgres over TCP through `pg`, and
+`next.config.ts` builds a standalone server bundle. Three ways out:
+
+| Host | Command | What it needs |
+| --- | --- | --- |
+| Any Node host (Render, Fly, a VPS, Docker) | `docker compose up --build` or `node .next/standalone/server.js` | Node 22, `DATABASE_URL`, `SITE_URL` |
+| Netlify | `bash deploy-netlify.sh` | A Netlify account and `NETLIFY_AUTH_TOKEN` |
+| Cloudflare Workers | `bash deploy-cloudflare.sh` | A Cloudflare API token, account id and a Hyperdrive config for Postgres |
+
+Deployment is gated, not per commit: the free Vercel plan has a daily limit, and the protocol allows at
+most three deployments per project.
+
+## Documentation
+
+| File | What it holds |
 | --- | --- |
-| Discovery and audit | Scope taken from the NDS Digital roadmap; reference design at the maison's concept page |
-| Architecture and planning | Data model, pricing rules, permissions and this document |
-| UX/UI and brand | Implemented as the site itself, in both languages |
-| Backend and database | Schema, domain rules, transactions, audit log |
-| Frontend | All storefront pages, responsive at 390px and 1440px |
-| Admin dashboard | Products, stock, orders, appointments, audit, CSV export, role gate |
-| QA, security, privacy | 31 automated tests, typecheck, hardened headers, documented in `SECURITY.md` |
-| Staging and production | Docker image and compose file ready; no hosting account is attached to this repository yet |
-| Handover and operations | `README.md`, `ARCHITECTURE.md`, `SECURITY.md`, seed and reset scripts |
-
-Two gates are therefore **not** met yet: staging/production proof (no host) and client acceptance. Nothing in this repository claims a production delivery.
-
----
-
-## WhatsApp confirmation
-
-There is no WhatsApp Business API here. The confirmation is a deep link:
-
-- `NEXT_PUBLIC_WHATSAPP_NUMBER` holds the shop number in international digits (`201113903070`). Nothing is hardcoded; with the value missing, the WhatsApp actions do not render at all.
-- The success page shows **أكّد على واتساب** with a prefilled message: order number, every line with size, colour and quantity, the total including VAT, the payment method and the delivery address. The message follows the site language.
-- When the order has no phone number, the success page asks for one, stores it on the order, then shows the button.
-- The admin order list has a per-order WhatsApp action that opens the chat with that customer and the same order summary.
-- The text is URL-encoded, so Arabic, newlines and the EGP amount survive the trip into WhatsApp.
+| `ARCHITECTURE.md` | Stack, layers, data model, transactions, i18n, the Laravel scaffold, known limits |
+| `SECURITY.md` | Authentication, request handling, headers, what is not covered yet |
+| `CHANGELOG.md` | Every change, newest first |
+| `DECISIONS.md` | Every decision taken on the owner's behalf, with the alternative it replaced |
+| `CONTENT_NEEDS.md` | Every fact the maison must supply before the copy can be final |
+| `ASSETS.md` | Licence and source of every photograph |
+| `docs/BACKUP.md` | Backup, retention, restore and the restore drill |
+| `docs/TECHNICAL_AUDIT.md` | The verified baseline the work started from |
+| `docs/PROJECT_BLUEPRINT.md` | Scope, sitemap, journeys, acceptance criteria |
+| `docs/ARCHITECTURE_DECISIONS.md` | ADRs, including the API extraction direction |
 
 ## Photography and licences
 
 Every photograph on the storefront is licensed stock from [Pexels](https://www.pexels.com) under the
 [Pexels License](https://www.pexels.com/license/): free to use, including commercially, with no
-attribution required. Attribution is recorded here anyway so the source of each image is traceable.
+attribution required. Attribution is recorded in `ASSETS.md` anyway so the source of each image is
+traceable.
 
 The photographs illustrate the category of each garment. They are **not** photographs of VH Uomo stock,
-of VH Uomo clients, or of the atelier on Sherif Street. Replacing them with the maison's own
-photography means dropping new files into `public/images/` with the same names and widths.
+of VH Uomo clients, or of the atelier. Replacing them with the maison's own photography means dropping
+new files into `public/images/` with the same names and widths.
 
 Each source file is served as WebP at two widths (800 and 400 px for portraits, 1200 and 600 px for
 landscapes), cropped to the ratio the layout uses, and the markup carries `srcset`, `sizes`, an
 intrinsic `width`/`height` and lazy loading below the fold.
 
-| File base | Subject | Source |
-|---|---|---|
-| `hero-fitting` | A tailor measuring a client with a tape measure | https://www.pexels.com/photo/a-tailor-measuring-a-client-using-a-tape-measure-6766382/ |
-| `atelier-workshop` | Tailor's workshop with custom suits and tools | https://www.pexels.com/photo/tailor-s-workshop-with-elegant-custom-suits-and-tools-41067767/ |
-| `atelier-fabric` | Rolls of suiting fabrics and paper patterns | https://www.pexels.com/photo/rolls-of-assorted-fabrics-and-textiles-and-sewing-patterns-inside-tailor-atelier-3965543/ |
-| `atelier-fitting` | A tailor measuring a man's sleeves | https://www.pexels.com/photo/a-tailor-measuring-a-man-s-sleeves-6765645/ |
-| `studio-ties` | Interior of a modern tailor atelier and studio | https://www.pexels.com/photo/interior-of-modern-tailor-atelier-or-studio-3965556/ |
-| `suit-blue` | Model in a navy dinner jacket | https://www.pexels.com/photo/handsome-model-in-dinner-jacket-20440142/ |
-| `suit-tuxedo` | Portrait in a black suit and bow tie | https://www.pexels.com/photo/elegant-portrait-of-man-in-a-black-suit-and-bow-tie-34946637/ |
-| `overcoat-camel` | Man in a beige overcoat on a city street | https://www.pexels.com/photo/stylish-man-in-beige-overcoat-on-city-street-29571692/ |
-| `knit-linen` | Man in a light natural-fibre shirt | https://www.pexels.com/photo/man-in-a-linen-sweatshirt-18312640/ |
-| `street-coat` | Man in an overcoat crossing the street | https://www.pexels.com/photo/a-stylish-man-in-an-overcoat-crossing-the-street-11585501/ |
-| `accessories-watch` | Flat lay of a leather belt, a watch and fragrance | https://www.pexels.com/photo/elegant-men-s-fashion-accessories-flat-lay-34150927/ |
-| `accessories-shoes` | Leather shoes and a belt in dramatic light | https://www.pexels.com/photo/elegant-men-s-accessories-in-dramatic-light-36028865/ |
-| `suit-grey` | A man in a grey worsted suit | https://www.pexels.com/photo/a-man-in-gray-suit-jacket-14379314/ |
-| `suit-plaid-detail` | Close crop of a grey checked suit jacket and tie | https://www.pexels.com/photo/man-in-gray-and-black-plaid-suit-jacket-5264948/ |
-| `jacket-hanger` | A black evening jacket on a hanger | https://www.pexels.com/photo/elegant-black-and-white-suit-jackets-on-display-37987847/ |
-| `tailor-jacket` | A tailor holding a finished grey jacket on a hanger | https://www.pexels.com/photo/bearded-man-holding-a-gray-suit-jacket-with-hanger-6050439/ |
-| `turtleneck-white` | A man wearing a white merino roll neck | https://www.pexels.com/photo/man-in-white-turtleneck-sweater-9154587/ |
-| `trousers-folded` | Folded cotton trousers stacked on a shelf | https://www.pexels.com/photo/stack-of-folded-denim-pants-on-the-shelves-6069083/ |
-| `pocket-square` | A tan jacket with a folded silk pocket square | https://www.pexels.com/photo/close-up-of-beige-suit-jacket-with-pocket-square-29998298/ |
-| `waistcoat-check` | A man in a checked waistcoat and matching trousers | https://www.pexels.com/photo/a-man-in-checkered-vest-and-pants-standing-on-the-white-background-4975612/ |
+## WhatsApp confirmation
 
-Which photograph a product or collection uses is set in `src/lib/imagery.ts`. Every product card carries
-its own photograph, chosen so the image agrees with the card text (a grey suit for the charcoal flannel,
-a black jacket on a hanger for the dinner jacket, folded trousers for the chinos).
+There is no WhatsApp Business API here. The confirmation is a deep link:
 
-## Deploying to another host
+- `NEXT_PUBLIC_WHATSAPP_NUMBER` holds the shop number in international digits. Nothing is hardcoded; with the value missing, the WhatsApp actions do not render at all.
+- The success page shows **أكّد على واتساب** with a prefilled message: order number, every line with size, colour and quantity, the total including VAT, the payment method and the delivery address. The message follows the site language.
+- When the order has no phone number, the success page asks for one, stores it on the order, then shows the button.
+- The console order list has a per-order WhatsApp action that opens the chat with that customer and the same order summary.
+- The text is URL-encoded, so Arabic, newlines and the EGP amount survive the trip into WhatsApp.
 
-Nothing in this app is Vercel-specific: no `@vercel/*` package, no edge runtime, no
-`vercel.json`, no `VERCEL_` environment variables. The data layer is Postgres over TCP
-through `pg`, and `next.config.ts` builds a standalone server bundle. Three ways out:
+## Changing the owner password
 
-| Host | One-line command | What it needs |
-| --- | --- | --- |
-| Netlify | `bash deploy-netlify.sh` | A Netlify account and a personal access token (`NETLIFY_AUTH_TOKEN`) |
-| Cloudflare Workers | `bash deploy-cloudflare.sh` | A Cloudflare API token, account id, and a Hyperdrive config for Postgres |
-| Any Node host (Render, Fly, a VPS) | `npm ci && npm run build && node .next/standalone/server.js` | Node 22 and the three runtime variables below |
+Signed-in staff and owners can change their own password under `/admin/password`: the current password
+is required, the new one is scrypt-hashed, and every other session on the account is signed out. The
+seed only creates an account that does not exist, so a password set here is never overwritten later.
 
-Runtime variables in every case: `DATABASE_URL`, `SITE_URL`, `NEXT_PUBLIC_WHATSAPP_NUMBER`.
-Netlify is the closest to drop-in; Cloudflare needs the OpenNext adapter and Hyperdrive
-because Workers cannot open a plain TCP connection to Postgres.
-
-## License
+## Licence
 
 Proprietary. Client work for VH Uomo / NDS Digital; all rights reserved. See `LICENSE`.
-
-## Changing the admin password
-
-Signed-in staff and owners can change their own password under `/admin/password`: the current password is
-required, the new one is scrypt-hashed, and every other session on the account is signed out. The seeded
-accounts in `src/lib/seed.ts` are only created when they do not exist, so a password you set is never
-overwritten by a later seed.

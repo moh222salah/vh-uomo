@@ -1,15 +1,23 @@
 node_modules/
 .next/
 out/
-data/*.db
-data/*.db-*
+coverage/
+.vercel
+
+# Local environment. .env.example is the template and stays tracked.
 .env
 .env.local
+.env.*
+!.env.example
+
+# Runtime and build leftovers
+data/*.db
+data/*.db-*
 *.log
 .DS_Store
-coverage/
 next-env.d.ts
 tsconfig.tsbuildinfo
-tsconfig.tsbuildinfo
-.vercel
-.env*
+
+# Test artifacts
+test-results/
+playwright-report/
