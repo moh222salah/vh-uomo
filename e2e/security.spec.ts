@@ -87,7 +87,17 @@ test('the server rejects a checkout the browser would have stopped', async ({ pa
 
   // Strip the browser's own guards: what is left is the server's validation, which is the only
   // one that counts. A client-side rule is a convenience, never a defence.
+  // Wait for React to hydrate first: stripping the attributes before hydration lets React put
+  // them straight back, the browser then blocks the submit, no request is made, and the test
+  // reads that silence as "the server accepted it". noValidate turns constraint validation off
+  // at the form level, which React does not manage, so it cannot be undone by a re-render.
+  await page.waitForFunction(() => {
+    const button = document.querySelector('#checkout-form button[type="submit"]');
+    return !!button && !button.hasAttribute('disabled');
+  });
   await page.evaluate(() => {
+    const form = document.querySelector('#checkout-form');
+    if (form instanceof HTMLFormElement) form.noValidate = true;
     for (const el of Array.from(
       document.querySelectorAll('#checkout-form input, #checkout-form select, #checkout-form textarea'),
     )) {
@@ -98,13 +108,20 @@ test('the server rejects a checkout the browser would have stopped', async ({ pa
     }
   });
 
+  // Prove the submission actually leaves the browser; otherwise this test proves nothing.
+  const submitted = page.waitForRequest(
+    (request) => request.method() === 'POST' && request.url().includes(encodeURI('/الدفع')),
+    { timeout: 15000 },
+  );
+
   await page.fill('#name', 'ab');
   await page.fill('#phone', '123');
   await page.fill('#email', 'not-an-email');
   await page.fill('#line1', 'abc');
   await page.fill('#city', 'x');
   await page.locator('#checkout-form button[type="submit"]').click();
-  await page.waitForTimeout(3000);
+  await submitted;
+  await page.waitForTimeout(2500);
 
   expect(page.url(), 'no order was placed').not.toContain('%D8%AA%D9%85');
   const errors = await page.evaluate(() =>
