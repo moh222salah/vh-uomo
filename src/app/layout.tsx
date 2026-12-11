@@ -62,7 +62,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-screen bg-ivory text-ink antialiased">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:border focus:border-ink focus:bg-ivory focus:px-4 focus:py-2 focus:text-xs focus:uppercase focus:tracking-[0.2em]"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:inline-flex focus:min-h-[44px] focus:min-w-[44px] focus:items-center focus:border focus:border-ink focus:bg-ivory focus:px-4 focus:py-2 focus:text-xs focus:uppercase focus:tracking-[0.2em]"
         >
           {locale === 'ar' ? 'تخطَّ إلى المحتوى' : 'Skip to content'}
         </a>
@@ -70,7 +70,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <CursorGlow />
         <WhatsAppProvider locale={locale}>
           <Header locale={locale} />
-          <main id="main" className="pb-16 sm:pb-0">{children}</main>
+          <main id="main" tabIndex={-1} className="pb-16 sm:pb-0">{children}</main>
           <Footer locale={locale} />
           <FloatingWhatsApp />
         </WhatsAppProvider>
