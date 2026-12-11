@@ -53,7 +53,7 @@ export default function StagesMaking({ stages, posterSrc, posterSrcSet, alt, lab
             showOverlay={false}
           />
           <div className="pointer-events-none absolute inset-x-0 top-0 flex items-baseline justify-between p-3">
-            <span className="numeral bg-ivory/70 px-2 py-1 text-[11px] text-brass backdrop-blur-sm">
+            <span dir="ltr" className="numeral bg-ivory/70 px-2 py-1 text-[11px] text-brass backdrop-blur-sm">
               {String(active + 1).padStart(2, '0')} / 05
             </span>
             <span className="text-[9px] uppercase tracking-[0.3em] text-ink/45">{caption}</span>

@@ -551,3 +551,23 @@ footer a[href^='mailto:'] {
 .btn {
   min-height: 44px;
 }
+
+/* the 3D panel: a slow scan of light across the figure */
+.garment-scan {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 22%;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(217, 185, 122, 0.1) 55%, rgba(255, 240, 205, 0.22) 99%, transparent);
+  mix-blend-mode: screen;
+  transform: translateY(-120%);
+  animation: vh-scan 8s cubic-bezier(0.45, 0, 0.2, 1) 2s infinite;
+}
+@keyframes vh-scan {
+  0% { transform: translateY(-120%); }
+  45%, 100% { transform: translateY(560%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garment-scan { display: none; }
+}
