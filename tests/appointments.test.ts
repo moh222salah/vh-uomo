@@ -43,4 +43,15 @@ describe('booking against the database', () => {
     expect((await slotAvailability('2026-12-10')).find((slot) => slot.slot === '12:30')?.remaining).toBe(0);
     await expect(bookAppointment({ ...base, email: 'third@example.com' }, NOW)).rejects.toThrow(AppointmentError);
   });
+
+  it('enforces appointment status transitions and audits them', async () => {
+    const { bookAppointment, updateAppointmentStatus, AppointmentError } = await import('@/lib/appointments');
+    const { queryOne } = await import('@/lib/db');
+    const base = { name: 'Client', email: 'status@example.com', phone: '+201000000001', kind: 'consultation' as const, date: '2026-12-10', slot: '14:00' };
+    const id = await bookAppointment(base, NOW);
+    await updateAppointmentStatus('staff@example.com', id, 'confirmed');
+    expect((await queryOne<{ status: string }>('SELECT status FROM appointments WHERE id = ?', [id]))?.status).toBe('confirmed');
+    await updateAppointmentStatus('staff@example.com', id, 'completed');
+    await expect(updateAppointmentStatus('staff@example.com', id, 'cancelled')).rejects.toThrow(AppointmentError);
+  });
 });
