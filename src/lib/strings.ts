@@ -135,6 +135,8 @@ const STRINGS: Record<string, Entry> = {
   'atelier.book': { en: 'Request appointment', ar: 'اطلب الموعد' },
   'atelier.booked': { en: 'Appointment requested. The atelier will confirm by phone.', ar: 'تم طلب الموعد وسيؤكده الأتيليه هاتفيًا.' },
   'atelier.closed': { en: 'The atelier is closed on Fridays.', ar: 'الأتيليه مغلق أيام الجمعة.' },
+  'atelier.point.measurements': { en: 'Measurements taken once, paper pattern kept for five years', ar: 'المقاسات تُؤخذ مرة، والباترون الورقي يُحفظ خمس سنوات' },
+  'atelier.point.fittings': { en: 'Three fittings included in every commission', ar: 'ثلاث بروفات مع كل قطعة' },
   'prive.title': { en: 'VH Prive', ar: 'VH بريفيه' },
   'prive.request': { en: 'Request an invitation', ar: 'اطلب دعوة' },
   'prive.sent': { en: 'Request received. Membership is reviewed by the maison.', ar: 'وصل طلبك. تُراجع العضوية داخل الميزون.' },
