@@ -79,7 +79,6 @@ const STRINGS: Record<string, Entry> = {
     en: 'The address you followed is not on the site. The collections, the atelier and the house are all still here.',
     ar: 'العنوان الذي فتحته غير موجود على الموقع. المجموعات والأتيليه والبيت ما زالت في مكانها.',
   },
-  'notFound.other': { en: 'Page not found', ar: 'الصفحة غير موجودة' },
   'notFound.cta': { en: 'Back to the collections', ar: 'عودة إلى المجموعات' },
   'notFound.home': { en: 'The house', ar: 'الرئيسية' },
   'notFound.atelier': { en: 'Book a fitting', ar: 'احجز قياس' },

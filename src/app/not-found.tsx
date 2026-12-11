@@ -30,11 +30,6 @@ export default async function NotFound() {
       </p>
       <h1 className="mt-2 max-w-xl text-3xl leading-snug">{t(locale, 'notFound.title')}</h1>
       <p className="mt-3 max-w-md text-sm leading-relaxed text-ink/65">{t(locale, 'notFound.body')}</p>
-      <p className="mt-2 max-w-md text-xs leading-relaxed text-ink/45">
-        <span lang={locale === 'ar' ? 'en' : 'ar'} dir={locale === 'ar' ? 'ltr' : 'rtl'}>
-          {t(locale === 'ar' ? 'en' : 'ar', 'notFound.other')}
-        </span>
-      </p>
       <div className="mt-8 flex flex-wrap items-center gap-3">
         <Link href="/المجموعات" className="btn">{t(locale, 'notFound.cta')}</Link>
         <Link href="/" className="btn btn-ghost">{t(locale, 'notFound.home')}</Link>
