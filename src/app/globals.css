@@ -343,7 +343,7 @@ body::after {
 
 /* outlined marquee */
 .outline-marquee span {
-  -webkit-text-stroke: 1px rgba(239, 233, 223, 0.22);
+  -webkit-text-stroke: 1px rgba(239, 233, 223, 0.4);
   color: transparent;
   font-family: var(--font-display);
   font-size: clamp(3.5rem, 11vw, 9rem);
@@ -650,7 +650,7 @@ header nav a {
   object-fit: cover;
   /* The ground is dimmed so the pieces that land on it carry the only full colour
      in the panel: the garment arrives out of the dark. */
-  filter: brightness(0.22) saturate(0.28) contrast(1.16);
+  filter: brightness(0.5) saturate(0.85) contrast(1.1);
   transform: scale(1.08);
   transition: transform 9000ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -684,8 +684,8 @@ header nav a {
 .cut-outline,
 .cut-roll {
   fill: none;
-  stroke: rgba(240, 233, 223, 0.72);
-  stroke-width: 0.9;
+  stroke: rgba(250, 245, 236, 0.95);
+  stroke-width: 1.4;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
   stroke-dasharray: 1;
@@ -693,7 +693,7 @@ header nav a {
   transition: stroke-dashoffset 2100ms cubic-bezier(0.4, 0, 0.2, 1) 140ms;
 }
 .cut-roll {
-  stroke: rgba(240, 233, 223, 0.42);
+  stroke: rgba(246, 240, 230, 0.5);
   transition-delay: 900ms;
 }
 .house-cut.is-cut .cut-outline,

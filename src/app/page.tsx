@@ -22,8 +22,8 @@ export default async function HomePage() {
   const collections = await listCollections();
   const featured = await listProducts({ featured: true, limit: 4 });
   const hero = photos['hero-fitting'];
-  // The hero panel is a macro of a finished lapel: real cloth, real light.
-  const cut = photos['suit-plaid-detail'];
+  // The hero panel is cloth and paper patterns: real material, no figure in the frame.
+  const cut = photos['atelier-fabric'];
   const stageFrames = [photos['atelier-fitting'], photos['atelier-fabric'], photos['atelier-workshop'], photos['hero-fitting'], photos['suit-plaid-detail']];
   // The accent starts at the second sentence of the headline, so changing the copy
   // moves the colour with it instead of leaving it pinned to a word count.

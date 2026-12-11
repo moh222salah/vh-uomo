@@ -3,13 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * The house cut, drawn on a photograph instead of modelled in 3D.
+ * The house cut: a photograph of cloth, with the jacket cut across it in chalk.
  *
- * The panel is a real macro photograph of a tailored lapel. Over it, the chalk
- * outline of the jacket is drawn on, then the pattern pieces land on the outline
- * and the seams are stitched, so the visitor watches a garment being cut in front
- * of them. The pieces are filled with the same photograph, so every piece carries
- * the cloth it was cut from.
+ * The panel is a full-bleed photograph of suiting cloth and paper patterns, with no
+ * figure in it. Over that, the chalk outline of a jacket front is drawn on, the roll
+ * line follows it, and the seams are marked. Nothing is laid over a body, because a
+ * silhouette printed across a person reads as a rendering fault rather than as craft.
  *
  * Why not WebGL: the protocol allows 3D only for the signature moment and only
  * from licensed glTF models, never from code-generated shapes that read as a doll.
@@ -17,25 +16,6 @@ import { useEffect, useRef, useState } from 'react';
  * figure. A photograph of the real thing clears a higher bar, weighs nothing, and
  * cannot fail on a phone without a GPU. See DECISIONS.md, D-10.
  */
-
-type Piece = {
-  /** Points of the pattern piece in the 400 x 500 panel space. */
-  points: string;
-  /** Where the piece comes from before it is laid on the cut. */
-  from: [number, number, number];
-  delay: number;
-  kind: 'cloth' | 'facing';
-};
-
-// A jacket front, cut into the pieces a tailor actually cuts.
-const PIECES: Piece[] = [
-  { points: '118,132 178,110 198,246 152,302 142,430 106,430 102,214', from: [-150, -90, -14], delay: 260, kind: 'cloth' },
-  { points: '282,132 222,110 202,246 248,302 258,430 294,430 298,214', from: [150, -90, 14], delay: 260, kind: 'cloth' },
-  { points: '178,110 198,246 172,262 156,150', from: [-70, -190, -26], delay: 620, kind: 'facing' },
-  { points: '222,110 202,246 228,262 244,150', from: [70, -190, 26], delay: 620, kind: 'facing' },
-  { points: '178,110 222,110 226,138 174,138', from: [0, -230, 8], delay: 840, kind: 'facing' },
-  { points: '142,330 176,330 176,352 142,352', from: [-120, 120, 12], delay: 980, kind: 'cloth' },
-];
 
 // The cut itself: one chalk line from shoulder to hem, drawn as it would be on cloth.
 const OUTLINE =
@@ -103,25 +83,15 @@ export default function HouseCut({
           <pattern id="vh-cloth" patternUnits="userSpaceOnUse" width="400" height="500" patternTransform="translate(-20 -30) scale(0.88)">
             <image href={src} x="0" y="0" width="400" height="500" preserveAspectRatio="xMidYMid slice" />
           </pattern>
+          <radialGradient id="vh-vignette" cx="50%" cy="42%" r="72%">
+            <stop offset="55%" stopColor="#08070a" stopOpacity="0" />
+            <stop offset="100%" stopColor="#08070a" stopOpacity="0.66" />
+          </radialGradient>
           <linearGradient id="vh-fade" x1="0" y1="0" x2="0" y2="1">
             <stop offset="55%" stopColor="#0b0a09" stopOpacity="0" />
             <stop offset="100%" stopColor="#0b0a09" stopOpacity="0.72" />
           </linearGradient>
         </defs>
-
-        {PIECES.map((piece, index) => (
-          <polygon
-            key={index}
-            points={piece.points}
-            className={`cut-piece cut-piece-${piece.kind}`}
-            style={{
-              ['--dx' as string]: `${piece.from[0]}px`,
-              ['--dy' as string]: `${piece.from[1]}px`,
-              ['--rot' as string]: `${piece.from[2]}deg`,
-              transitionDelay: `${piece.delay}ms`,
-            }}
-          />
-        ))}
 
         <path d={OUTLINE} className="cut-outline" pathLength={1} />
         <path d={ROLL} className="cut-roll" pathLength={1} />
@@ -133,6 +103,7 @@ export default function HouseCut({
           ))}
         </g>
 
+        <rect x="0" y="0" width="400" height="500" fill="url(#vh-vignette)" />
         <rect x="0" y="330" width="400" height="170" fill="url(#vh-fade)" />
       </svg>
 
