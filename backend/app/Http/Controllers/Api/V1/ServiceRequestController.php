@@ -1,19 +1,19 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api\\V1;
+namespace App\Http\Controllers\Api\V1;
 
-use App\\Models\\ServiceRequest;
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Str;
-use Illuminate\\Validation\\Rule;
+use App\Models\ServiceRequest;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 final class ServiceRequestController
 {
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'type' => ['required', 'string', Rule::in(["atelier_appointment","product_inquiry","private_membership"])],
+            'type' => ['required', 'string', Rule::in(['atelier_appointment', 'product_inquiry', 'private_membership'])],
             'contact_name' => ['required', 'string', 'min:2', 'max:160'],
             'email' => ['nullable', 'email:rfc', 'max:190'],
             'phone' => ['required', 'string', 'min:7', 'max:40'],
@@ -29,12 +29,10 @@ final class ServiceRequestController
             'metadata' => $validated['metadata'] ?? [],
         ]);
 
-        return response()->json([
-            'data' => [
-                'reference' => $record->reference,
-                'status' => $record->status,
-                'created_at' => $record->created_at?->toISOString(),
-            ],
-        ], 201);
+        return response()->json(['data' => [
+            'reference' => $record->reference,
+            'status' => $record->status,
+            'created_at' => $record->created_at?->toISOString(),
+        ]], 201);
     }
 }
