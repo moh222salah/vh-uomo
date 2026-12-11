@@ -771,6 +771,7 @@ textarea.field,
 @media (prefers-reduced-motion: reduce) {
   .suit-sway, .cone, .rail-grid > *::before { animation: none; }
   .group:hover .icon-draw path { animation: none; }
+}
 
 
 @theme {
