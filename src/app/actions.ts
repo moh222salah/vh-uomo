@@ -89,7 +89,9 @@ export async function checkoutAction(_prev: FormState, formData: FormData): Prom
     throw error;
   }
   revalidatePath('/admin');
-  redirect(`/checkout/success/${orderNumber}`);
+  // The Arabic path is the public address of the confirmation page. Redirecting straight to
+  // the internal English route left the address bar in English after checkout.
+  redirect(encodeURI(`/الدفع/تم/${orderNumber}`));
 }
 
 export async function loginAction(_prev: FormState, formData: FormData): Promise<FormState> {

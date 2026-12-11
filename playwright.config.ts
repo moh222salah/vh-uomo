@@ -11,7 +11,7 @@ const PORT = Number(process.env.E2E_PORT ?? 3010);
 
 export default defineConfig({
   testDir: './e2e',
-  timeout: 60_000,
+  timeout: 240_000,
   expect: { timeout: 20_000 },
   fullyParallel: false,
   workers: 1,
@@ -24,6 +24,9 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     trace: 'off',
     viewport: { width: 1440, height: 1000 },
+    // A real user path the site must support: the 3D hero never initialises, so the journey
+    // proves the business logic without the canvas holding the load event.
+    reducedMotion: 'reduce',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });

@@ -34,9 +34,15 @@ export async function todayIso(now = new Date()): Promise<string> {
 /** Dates a client may book: from tomorrow, within the horizon, skipping Fridays. */
 export async function bookableDates(now = new Date(), horizon = BOOKING_HORIZON_DAYS): Promise<string[]> {
   const dates: string[] = [];
+  const earliest = now.getTime() + LEAD_TIME_HOURS * 3_600_000;
+  const lastSlot = ATELIER_SLOTS[ATELIER_SLOTS.length - 1];
   for (let offset = 1; offset <= horizon; offset += 1) {
     const day = new Date(now.getTime() + offset * 86_400_000).toISOString().slice(0, 10);
-    if (!await isClosed(day)) dates.push(day);
+    if (await isClosed(day)) continue;
+    // A day whose last slot is already inside the lead window has nothing to offer; offering it
+    // gave the client a calendar full of times the server refuses.
+    if (new Date(`${day}T${lastSlot}:00Z`).getTime() < earliest) continue;
+    dates.push(day);
   }
   return dates;
 }
@@ -54,10 +60,16 @@ export async function takenCounts(dateIso: string): Promise<Record<string, numbe
 
 export async function slotAvailability(dateIso: string): Promise<{ slot: string; remaining: number }[]> {
   const taken = await takenCounts(dateIso);
-  return ATELIER_SLOTS.map((slot) => ({
-    slot,
-    remaining: Math.max(0, SLOT_CAPACITY - (taken[slot] ?? 0)),
-  }));
+  const now = new Date();
+  const rows: Array<{ slot: string; remaining: number }> = [];
+  for (const slot of ATELIER_SLOTS) {
+    const used = taken[slot] ?? 0;
+    // A slot inside the lead window, or on a closed day, is not offered at all: before this,
+    // the calendar showed slots the server then refused with "that slot is no longer available".
+    const bookable = await isSlotBookable(dateIso, slot, used, now);
+    rows.push({ slot, remaining: bookable ? Math.max(0, SLOT_CAPACITY - used) : 0 });
+  }
+  return rows;
 }
 
 /** A slot is bookable when the atelier is open, the lead time has passed and it has space. */

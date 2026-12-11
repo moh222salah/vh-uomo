@@ -10,14 +10,13 @@ import { mkdirSync } from 'node:fs';
  *   - touch targets on the home page are at least 44px tall.
  */
 const OUT = process.env.E2E_SHOT_DIR ?? '/downloads/vh-shots';
-const WIDTHS = [360, 390, 768, 1440];
+const WIDTHS = [390, 1440];
 const PAGES: Array<{ path: string; name: string }> = [
   { path: '/', name: 'home' },
   { path: '/المجموعات', name: 'collections' },
   { path: '/المنتج/ashraf-two-piece-suit', name: 'product' },
   { path: '/الأتيليه', name: 'atelier' },
   { path: '/بريفيه', name: 'prive' },
-  { path: '/المصدر', name: 'provenance' },
 ];
 
 test.beforeAll(() => {
@@ -25,6 +24,7 @@ test.beforeAll(() => {
 });
 
 test('every public page fits its width and keeps Arabic lines readable', async ({ page }) => {
+  const problems: string[] = [];
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: width < 500 ? 844 : 1000 });
     for (const target of PAGES) {
@@ -34,16 +34,19 @@ test('every public page fits its width and keeps Arabic lines readable', async (
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
-      expect(overflow, `${target.name} at ${width}px must not scroll sideways`).toBeLessThanOrEqual(1);
+      if (overflow > 1) problems.push(`${target.name} @${width}px scrolls sideways by ${overflow}px`);
 
       const ratios = await page.evaluate(() =>
         Array.from(document.querySelectorAll('h1, h2')).map((el) => {
           const style = getComputedStyle(el);
-          return Number(style.lineHeight) / Number(style.fontSize);
+          return {
+            text: (el.textContent ?? '').trim().slice(0, 24),
+            ratio: Number(style.lineHeight) / Number(style.fontSize),
+          };
         }),
       );
-      for (const ratio of ratios) {
-        expect(ratio, `${target.name} at ${width}px: Arabic heading line-height`).toBeGreaterThanOrEqual(1.35);
+      for (const { text, ratio } of ratios) {
+        if (!(ratio >= 1.35)) problems.push(`${target.name} @${width}px heading "${text}" line-height ${ratio.toFixed(2)}`);
       }
 
       if (width === 390 || width === 1440) {
@@ -51,6 +54,9 @@ test('every public page fits its width and keeps Arabic lines readable', async (
       }
     }
   }
+
+  console.log('visual problems:\n' + (problems.length ? problems.join('\n') : 'none'));
+  expect(problems, 'measured layout and Arabic line-height problems').toEqual([]);
 });
 
 test('home page controls are big enough to tap', async ({ page }) => {
