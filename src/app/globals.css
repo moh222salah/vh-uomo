@@ -571,3 +571,22 @@ footer a[href^='mailto:'] {
 @media (prefers-reduced-motion: reduce) {
   .garment-scan { display: none; }
 }
+
+
+@theme {
+  --font-arabic: var(--font-noto-arabic), 'Noto Sans Arabic', sans-serif;
+}
+
+@layer base {
+  html[lang='ar'] body {
+    font-family: var(--font-arabic);
+    line-height: 1.75;
+  }
+  html[lang='ar'] h1,
+  html[lang='ar'] h2,
+  html[lang='ar'] h3,
+  html[lang='ar'] .display {
+    font-family: var(--font-arabic);
+    letter-spacing: 0;
+  }
+}
