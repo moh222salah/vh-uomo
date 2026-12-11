@@ -569,7 +569,12 @@ footer a[href^='mailto:'] {
   45%, 100% { transform: translateY(560%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .garment-scan { display: none; }
+  /* display:none hides the scan line but the computed animation keeps looping, which the a11y
+     audit reads as a violation. Stop the animation as well as hiding it. */
+  .garment-scan {
+    display: none;
+    animation: none;
+  }
 }
 
 /* ---- design language v4: the boutique, and soft corners everywhere ---- */
