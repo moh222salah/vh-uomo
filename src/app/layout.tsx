@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Fraunces, Inter } from 'next/font/google';
+import { Fraunces, Inter, Noto_Sans_Arabic } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -12,6 +12,7 @@ import { siteUrl } from '@/lib/site';
 
 const display = Fraunces({ subsets: ['latin'], weight: ['300', '400', '500'], style: ['normal'], variable: '--font-fraunces', display: 'swap' });
 const sans = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const arabic = Noto_Sans_Arabic({ subsets: ['arabic', 'latin'], variable: '--font-noto-arabic', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -57,7 +58,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale} dir={dir(locale)} className={`${display.variable} ${sans.variable}`}>
+    <html lang={locale} dir={dir(locale)} className={`${display.variable} ${sans.variable} ${arabic.variable}`}>
       <body className="min-h-screen bg-ivory text-ink antialiased">
         <a
           href="#main"
