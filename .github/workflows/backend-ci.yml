@@ -34,7 +34,7 @@ jobs:
           restore-keys: ${{ runner.os }}-php-8.3-
       - run: composer validate --no-check-publish
       - run: composer install --prefer-dist --no-interaction --no-progress
-      - run: php artisan test
+      - run: vendor/bin/phpunit
         env:
           APP_ENV: testing
           APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
