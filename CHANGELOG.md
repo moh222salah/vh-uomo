@@ -12,3 +12,10 @@ All notable project changes are documented here. This file is maintained chronol
 - Added `docs/PROJECT_BLUEPRINT.md` as the initial project scope and acceptance-criteria scaffold.
 - No application source code, database records, production configuration or deployment target was changed by this documentation commit.
 - Competitor research, complete technical audit and production verification remain separate work items unless supported by later evidence.
+
+## 2026-12-11 — Laravel API foundation
+- Added an isolated Laravel 13 / PHP 8.3 backend scaffold with PostgreSQL configuration and versioned REST system endpoints.
+- Added Arabic/English locale metadata endpoint and PHPUnit feature tests.
+- Added backend-specific GitHub Actions CI and runtime directory placeholders.
+- Existing Next.js application remains unchanged and authoritative; no database writes, migrations, secrets, or production deployment were performed.
+- Domain-specific API operations and frontend cutover remain pending implementation and parity verification.
