@@ -210,7 +210,8 @@ async function seedAccount(
 export async function ensureSeed(): Promise<void> {
   const existing = await queryOne<{ count: number }>('SELECT COUNT(*) AS count FROM collections');
   if (existing && Number(existing.count) > 0) return;
-  if (process.env.SEED_DEMO === 'false') return;
+  if (process.env.SEED_DEMO !== 'true') return;
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PRODUCTION_DEMO_SEED !== 'true') return;
 
   await transaction(async () => {
     for (const [index, collection] of COLLECTIONS.entries()) {
