@@ -2,25 +2,34 @@ openapi: 3.1.0
 info:
   title: VH Uomo Commerce API
   version: 1.0.0
-  description: Versioned API contract for the VH Uomo storefront, atelier and membership platform. Implementation is planned in Laravel; existing Next.js server actions remain authoritative until parity verification.
+  description: |
+    Implemented Laravel v1 endpoints only. The Next.js application remains the operational system of record
+    for commerce and dispatch workflows until each domain module has an integrated Laravel implementation,
+    authorization parity and migration verification. Do not treat unimplemented routes as available.
 servers:
   - url: /api/v1
-security:
-  - sanctumCookie: []
 tags:
-  - name: Catalogue
-  - name: Cart
-  - name: Orders
-  - name: Atelier
-  - name: Membership
-  - name: Account
+  - name: System
+  - name: Intake
 paths:
   /health:
     get:
       tags: [System]
       summary: Check API process health
       responses:
-        '200': { description: API process is healthy }
+        '200':
+          description: API process is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service, api_version, locale, timestamp]
+                properties:
+                  status: { type: string, const: ok }
+                  service: { type: string }
+                  api_version: { type: string, const: v1 }
+                  locale: { type: string, enum: [ar, en] }
+                  timestamp: { type: string, format: date-time }
   /meta:
     get:
       tags: [System]
@@ -28,172 +37,69 @@ paths:
       parameters:
         - in: query
           name: locale
-          schema: { type: string, enum: [en, ar], default: en }
+          schema: { type: string, enum: [ar, en] }
         - in: header
           name: Accept-Language
           schema: { type: string }
       responses:
-        '200': { description: Locale, direction and supported locales returned }
-  /catalogue/collections:
-    get:
-      tags: [Catalogue]
-      summary: List localized active collections
-      parameters:
-        - $ref: '#/components/parameters/Locale'
-      responses:
-        '200': { description: Collections returned }
-  /catalogue/products:
-    get:
-      tags: [Catalogue]
-      summary: Search and filter active products
-      parameters:
-        - $ref: '#/components/parameters/Locale'
-        - in: query
-          name: collection
-          schema: { type: string }
-        - in: query
-          name: cursor
-          schema: { type: string }
-      responses:
-        '200': { description: Product page returned }
-  /catalogue/products/{slug}:
-    get:
-      tags: [Catalogue]
-      summary: Get localized product, fabrics and available variants
-      parameters:
-        - $ref: '#/components/parameters/Locale'
-        - in: path
-          name: slug
-          required: true
-          schema: { type: string }
-      responses:
-        '200': { description: Product returned }
-        '404': { description: Product not found }
-  /cart:
-    get:
-      tags: [Cart]
-      summary: Read current cart
-      responses:
-        '200': { description: Cart returned }
-  /cart/items:
+        '200':
+          description: Locale and direction returned
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [locale, direction, supported_locales, default_locale, content_localization]
+                properties:
+                  locale: { type: string, enum: [ar, en] }
+                  direction: { type: string, enum: [rtl, ltr] }
+                  supported_locales:
+                    type: array
+                    items: { type: string, enum: [ar, en] }
+                  default_locale: { type: string, const: en }
+                  content_localization: { type: string }
+  /requests:
     post:
-      tags: [Cart]
-      summary: Add a validated product variant to cart
+      tags: [Intake]
+      summary: Submit a VH Uomo Commerce service request
+      description: Public intake endpoint. Limited to 10 requests per minute per client. Creates a new record with status new and a UUID reference.
+      x-rate-limit: 10 requests per minute
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [variant_id, quantity]
+              additionalProperties: false
+              required: [type, contact_name, phone, locale]
               properties:
-                variant_id: { type: integer }
-                quantity: { type: integer, minimum: 1, maximum: 10 }
+                type:
+                  type: string
+                  enum: [atelier_appointment, product_inquiry, private_membership]
+                contact_name: { type: string, minLength: 2, maxLength: 160 }
+                email: { type: [string, "null"], format: email, maxLength: 190 }
+                phone: { type: string, minLength: 7, maxLength: 40 }
+                locale: { type: string, enum: [ar, en] }
+                message: { type: [string, "null"], maxLength: 5000 }
+                metadata:
+                  type: object
+                  additionalProperties: true
       responses:
-        '201': { description: Item added }
-        '422': { description: Variant unavailable or quantity invalid }
-  /cart/items/{id}:
-    patch:
-      tags: [Cart]
-      summary: Change cart item quantity
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema: { type: integer }
-      responses:
-        '200': { description: Cart updated }
-        '422': { description: Quantity invalid or stock insufficient }
-    delete:
-      tags: [Cart]
-      summary: Remove cart item
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema: { type: integer }
-      responses:
-        '204': { description: Item removed }
-  /checkout:
-    post:
-      tags: [Orders]
-      summary: Validate cart and create order transactionally
-      parameters:
-        - in: header
-          name: Idempotency-Key
-          required: true
-          schema: { type: string, minLength: 16 }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [name, email, phone, address, payment_method]
-              properties:
-                name: { type: string }
-                email: { type: string, format: email }
-                phone: { type: string }
-                address: { type: object }
-                payment_method: { type: string, enum: [cod, bank_transfer, atelier] }
-                notes: { type: string }
-      responses:
-        '201': { description: Order created; totals calculated server-side }
-        '409': { description: Idempotency conflict or stock changed }
-        '422': { description: Validation failure }
-  /orders/{orderNumber}:
-    get:
-      tags: [Orders]
-      summary: Read an order owned by the current customer or authorized staff
-      parameters:
-        - in: path
-          name: orderNumber
-          required: true
-          schema: { type: string }
-      responses:
-        '200': { description: Order returned }
-        '404': { description: Order not found }
-  /atelier/appointments:
-    get:
-      tags: [Atelier]
-      summary: List available appointment slots
-      parameters:
-        - $ref: '#/components/parameters/Locale'
-        - in: query
-          name: from
-          schema: { type: string, format: date }
-        - in: query
-          name: to
-          schema: { type: string, format: date }
-      responses:
-        '200': { description: Available slots returned }
-    post:
-      tags: [Atelier]
-      summary: Request fitting or consultation appointment
-      responses:
-        '201': { description: Appointment requested }
-        '422': { description: Slot unavailable }
-  /membership/requests:
-    post:
-      tags: [Membership]
-      summary: Submit VH Privé membership request
-      responses:
-        '201': { description: Membership request recorded }
-  /account/me:
-    get:
-      tags: [Account]
-      summary: Get current customer profile
-      responses:
-        '200': { description: Profile returned }
-        '401': { description: Unauthenticated }
-components:
-  parameters:
-    Locale:
-      in: query
-      name: locale
-      schema: { type: string, enum: [en, ar], default: en }
-  securitySchemes:
-    sanctumCookie:
-      type: apiKey
-      in: cookie
-      name: laravel_session
+        '201':
+          description: Request persisted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [reference, status, created_at]
+                    properties:
+                      reference: { type: string, format: uuid }
+                      status: { type: string, const: new }
+                      created_at: { type: [string, "null"], format: date-time }
+        '422':
+          description: Validation failure
+        '429':
+          description: Rate limit exceeded
