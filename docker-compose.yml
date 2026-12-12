@@ -29,7 +29,7 @@ services:
       NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-}
       SEED_DEMO: ${SEED_DEMO:-true}
       # Local disposable database only; never carry this flag into a real production environment.
-      ALLOW_PRODUCTION_DEMO_SEED: "true"
+      ALLOW_PRODUCTION_DEMO_SEED: "${ALLOW_PRODUCTION_DEMO_SEED:?set true only for the local disposable Compose database}"
       SEED_OWNER_EMAIL: ${SEED_OWNER_EMAIL:-owner@vhuomo.example}
       # No default on purpose: an empty or missing value stops the stack instead of
       # creating an owner account with a password nobody chose.
