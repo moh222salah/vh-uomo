@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { getDb } from './helpers/db';
 
 process.env.SEED_DEMO = 'true';
+process.env.SEED_OWNER_PASSWORD = 'CI-only-owner-password-2026!';
 
 describe('catalogue provenance', () => {
   beforeAll(async () => {

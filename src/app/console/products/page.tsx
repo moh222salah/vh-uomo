@@ -48,6 +48,7 @@ export default async function ProductsPage({
         note="السعر والحالة هنا هما ما يراه العميل في المتجر. الأرشفة تخفي القطعة من المتجر ولا تحذفها."
       />
       <Notice saved={notices.saved} error={notices.error} />
+      <div className="mt-4"><Link href="/الإدارة/المنتجات/new" className="btn">إضافة منتج جديد · New product</Link></div>
 
       <p className="mt-4 text-[11px] text-ink/50">
         {count(products.length)} منتجًا · {count(published)} منشور · {count(products.length - published)} مؤرشف

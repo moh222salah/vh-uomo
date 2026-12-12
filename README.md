@@ -35,12 +35,12 @@ A running application with a real database, not a mock-up.
 | Client accounts: register, sign in, sessions, order history, appointments | VERIFIED | scrypt, HttpOnly cookie |
 | Atelier booking: 21-day calendar, 45-minute slots, two clients per slot, Friday closed, 24-hour lead time | VERIFIED | slot capacity enforced in the database |
 | VH Privé: tiers, thresholds, discount, membership requests | VERIFIED | unit-tested |
-| Staff console at `/الإدارة`: dashboard, orders with a status machine, stock, products, appointments, returns, audit log, CSV export | VERIFIED | every route guarded on the server |
+| Staff console at `/الإدارة`: dashboard, orders with a status machine, stock, bilingual products and fabrics, appointments, returns, audit log, CSV export | VERIFIED | every route guarded on the server |
 | Returns and exchanges: request by order number and phone, staff decision, status trail | VERIFIED | rate-limited |
 | Arabic / English with RTL, Arabic public URLs | VERIFIED | rewritten in `src/middleware.ts` |
 | WhatsApp order confirmation through `wa.me` deep links (no WhatsApp API) | VERIFIED | number from `NEXT_PUBLIC_WHATSAPP_NUMBER` |
 | SEO: metadata, Product JSON-LD, hreflang, sitemap, robots, OG images | VERIFIED | absolute URLs from `SITE_URL` |
-| Unit and database tests | VERIFIED | 43 tests in 8 files, `npm test` |
+| Unit and database tests | VERIFIED | 52 tests in 11 files, `npm test` |
 | Typecheck and production build | VERIFIED | `npm run typecheck`, `npm run build` |
 | Continuous integration: lint, typecheck, tests, build, Playwright journey on a real Postgres | IMPLEMENTED | `.github/workflows/ci.yml`; see CI below |
 | Live deployment | VERIFIED | https://vh-uomo.vercel.app answers 200 |
@@ -52,7 +52,7 @@ A running application with a real database, not a mock-up.
 | Card payments | NOT BUILT | Needs a provider decision (Paymob, Fawry, Stripe) and merchant keys. Checkout offers cash on delivery, bank transfer and atelier payment. The `payment_method` column and the order lifecycle are already shaped for it. |
 | Transactional email | NOT BUILT | No SMTP or provider is configured, so confirmations are shown on screen and recorded in the audit log, not sent. |
 | Redis rate limiting | NOT BUILT | The limiter is in-process; a multi-instance deployment needs a shared store. |
-| Product authoring in the console | NOT BUILT | The catalogue is seeded; staff manage stock, publishing, orders, appointments and returns. Creating a product from the console is the next slice. |
+| Product authoring in the console | IMPLEMENTED | Staff can create bilingual products and fabric records, select a collection/fabric, set price and made-to-measure, and create initial size variants. Product image upload and multi-colour authoring remain open. |
 | Laravel API (`backend/`) | NOT WIRED | An isolated scaffold with its own CI and PHPUnit tests, kept as a documented alternative path for heavy domain logic. The Next.js application is the only runtime; nothing imports it. See `ARCHITECTURE.md`. |
 | Real product photography | BLOCKED | Waits on the maison's own images. The current photographs are licensed stock, labelled as such below, and illustrate the category rather than the stock. |
 | Custom domain | BLOCKED | The owner's decision; the app runs on the Vercel hostname. |
@@ -72,14 +72,14 @@ cp .env.example .env      # set DATABASE_URL and SEED_OWNER_PASSWORD at minimum
 npm run dev               # http://localhost:3000
 ```
 
-Point `DATABASE_URL` at an empty database. The first request applies the schema and, with
-`SEED_DEMO=true`, seeds the catalogue, the team accounts and a demo client. Data persists because it
+Point `DATABASE_URL` at an empty database. The first request applies the schema. Demo records are opt-in with
+`SEED_DEMO=true`; production additionally requires `ALLOW_PRODUCTION_DEMO_SEED=true`. Data persists because it
 lives in Postgres, not in the function filesystem.
 
 ```bash
 npm run typecheck         # tsc --noEmit
 npm run lint              # eslint, next/core-web-vitals
-npm test                  # vitest: 43 unit and database tests on PGlite
+npm test                  # vitest: 52 unit and database tests on PGlite
 npm run build && npm start  # production build
 npm run test:e2e          # Playwright journey; needs the app running on E2E_PORT with a seeded database
 ```
@@ -91,6 +91,7 @@ with a Postgres service beside it.
 
 ```bash
 cp .env.example .env      # set SEED_OWNER_PASSWORD and NEXT_PUBLIC_WHATSAPP_NUMBER
+# Set ALLOW_PRODUCTION_DEMO_SEED=true only for this disposable local Compose database
 docker compose up --build # http://localhost:3000
 ```
 

@@ -75,6 +75,7 @@ jobs:
       DATABASE_URL: postgres://vh:vh@127.0.0.1:5432/vh_uomo?sslmode=disable
       SITE_URL: http://127.0.0.1:3010
       SEED_DEMO: 'true'
+      ALLOW_PRODUCTION_DEMO_SEED: 'true'
       SEED_OWNER_EMAIL: owner@vhuomo.example
       SEED_OWNER_PASSWORD: ci-${{ github.run_id }}-Owner1
       SEED_STAFF_PASSWORD: ci-${{ github.run_id }}-Staff1

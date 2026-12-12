@@ -4,7 +4,7 @@ import { requireStaff } from '@/lib/auth';
 
 export const metadata: Metadata = {
   title: 'إدارة الميزون · VH Uomo',
-  description: 'لوحة إدارة المتجر: الطلبات، المنتجات، المخزون.',
+  description: 'لوحة إدارة المتجر: الطلبات، المنتجات، الخامات، المخزون.',
   robots: { index: false, follow: false },
 };
 
@@ -12,6 +12,7 @@ const NAV = [
   { href: '/الإدارة', ar: 'لوحة القيادة', en: 'Dashboard' },
   { href: '/الإدارة/الطلبات', ar: 'الطلبات', en: 'Orders' },
   { href: '/الإدارة/المنتجات', ar: 'المنتجات', en: 'Products' },
+  { href: '/الإدارة/الخامات', ar: 'الخامات', en: 'Fabrics' },
   { href: '/الإدارة/المخزون', ar: 'المخزون', en: 'Stock' },
 ];
 

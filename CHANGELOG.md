@@ -86,3 +86,47 @@ matters, what did **not** change.
 - Prevented concurrent/repeated cancellation attempts from restoring the same inventory more than once.
 - Added database-backed coverage for cancellation inventory restoration and rejected duplicate cancellation.
 - No production data or deployment was changed.
+
+## 2026-12-12 — OpenAPI implementation parity
+- Replaced planned-only API paths with the exact Laravel v1 routes that currently exist: health, locale metadata and the rate-limited public intake endpoint.
+- Documented the accepted request types, field constraints, response envelope and HTTP validation/rate-limit responses.
+- Explicitly marked Next.js as the current operational system of record until Laravel domain modules and authorization parity are implemented and verified.
+- Documentation only; no application runtime or production data was changed.
+
+## 2026-12-12 — Laravel system endpoint tests
+- Added feature coverage for the implemented health and locale metadata endpoints.
+- Verifies Arabic RTL negotiation and safe English LTR fallback for unsupported locales.
+- Tests are isolated from persistence and do not alter any production data.
+
+## 2026-12-12 — Safe demo seeding defaults
+- Demo data is now seeded only when `SEED_DEMO=true` is explicitly configured.
+- Production processes additionally require `ALLOW_PRODUCTION_DEMO_SEED=true`; without both flags, the application will not insert demo customers, products, equipment, orders or accounts into a production database.
+- The VH Uomo disposable Playwright database explicitly opts in through its CI-only environment; production deployment settings are not changed by this commit.
+- Existing database records are not deleted or modified.
+
+## 2026-12-12 — Bilingual product authoring
+- Added a staff-only product creation workflow with bilingual names, summaries and stories, collection/fabric validation, price, made-to-measure flag and initial size variants.
+- Product creation and all initial variants are inserted transactionally; a new product remains unpublished until staff review and explicit publishing.
+- SKU values are generated from the product slug, size and colour; audit history records the authenticated staff actor.
+- Added tests for successful product creation, variant creation and invalid bilingual content.
+- Product image upload and multi-colour authoring remain unbuilt; no product was added to production data.
+
+## 2026-12-12 — Atomic inventory sheet updates
+- Stock-sheet submissions now validate every row before writing any row.
+- Updates execute in one database transaction with row locks, and each stock-change audit entry commits atomically with its inventory update.
+- Duplicate conflicting values for the same variant are rejected before the transaction starts.
+- Added tests for all-or-nothing validation, row locks and audit writes.
+- No production stock values were changed.
+
+## 2026-12-12 — Fabric catalogue management
+- Added staff-only bilingual fabric authoring with supplier/mill, composition, weight (GSM), season and bilingual care notes.
+- Fabric records are inserted transactionally with slug uniqueness checks and authenticated audit attribution.
+- Added `/الإدارة/الخامات` to the console navigation; the product authoring form can now link a product to a newly managed fabric.
+- Added tests for successful fabric creation and weight validation.
+- No live fabric records were created or changed.
+
+## 2026-12-12 — Local Compose seed opt-in
+- Docker Compose now requires an explicit `ALLOW_PRODUCTION_DEMO_SEED=true` value for its disposable local database; it no longer enables the production seed override silently.
+- Local seed owner passwords must be supplied by the operator and are not stored in source control. Staff/client demo accounts remain optional.
+- Production deployments must not set the local Compose override.
+

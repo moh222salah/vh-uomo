@@ -210,7 +210,16 @@ async function seedAccount(
 export async function ensureSeed(): Promise<void> {
   const existing = await queryOne<{ count: number }>('SELECT COUNT(*) AS count FROM collections');
   if (existing && Number(existing.count) > 0) return;
-  if (process.env.SEED_DEMO === 'false') return;
+  if (process.env.SEED_DEMO !== 'true') return;
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PRODUCTION_DEMO_SEED !== 'true') return;
+
+  const ownerEmail = (process.env.SEED_OWNER_EMAIL ?? 'owner@vhuomo.example').toLowerCase();
+  const ownerPassword = process.env.SEED_OWNER_PASSWORD?.trim();
+  if (!ownerPassword) {
+    throw new Error('SEED_OWNER_PASSWORD is required before demo catalogue records can be seeded.');
+  }
+  const ownerPasswordIssue = passwordProblem(ownerPassword);
+  if (ownerPasswordIssue) throw new Error(`SEED_OWNER_PASSWORD is not usable: ${ownerPasswordIssue}`);
 
   await transaction(async () => {
     for (const [index, collection] of COLLECTIONS.entries()) {
@@ -251,22 +260,7 @@ export async function ensureSeed(): Promise<void> {
       }
     }
 
-    const ownerEmail = (process.env.SEED_OWNER_EMAIL ?? 'owner@vhuomo.example').toLowerCase();
-    const ownerPassword = process.env.SEED_OWNER_PASSWORD?.trim();
-    // The owner account is the only way into the console, so no password is invented for it.
-    // A production process refuses to seed a fresh database without one; anywhere else it says
-    // so and leaves the account out (delivery protocol, law 6).
-    if (!ownerPassword) {
-      const reason = 'SEED_OWNER_PASSWORD is not set, so the owner account was not created.';
-      if (process.env.NODE_ENV === 'production') {
-        throw new Error(
-          `${reason} Set it in the environment (see .env.example), or set SEED_DEMO=false if this database is already seeded.`,
-        );
-      }
-      console.warn(`[seed] ${reason} Copy .env.example to .env, set it, and reset the database.`);
-    } else {
-      await seedAccount(ownerEmail, ownerPassword, 'Maison Owner', '+201000000000', 'owner', 'noir');
-    }
+    await seedAccount(ownerEmail, ownerPassword, 'Maison Owner', '+201000000000', 'owner', 'noir');
 
     // The two demo accounts exist only when their own passwords are set. Their addresses stay
     // predictable so that this file and the documentation cannot drift apart.
