@@ -10,6 +10,7 @@ import type { OrderStatus } from '@/lib/types';
 const HOME = '/الإدارة';
 const ORDERS = '/الإدارة/الطلبات';
 const PRODUCTS = '/الإدارة/المنتجات';
+const FABRICS = '/الإدارة/الخامات';
 const STOCK = '/الإدارة/المخزون';
 
 /** Percent-encodes each segment so Arabic route names survive the Location header. */
@@ -109,6 +110,47 @@ export async function saveStockSheetAction(formData: FormData): Promise<void> {
   revalidatePath(PRODUCTS);
   revalidatePath(HOME);
   back(back_, { saved: String(changed) });
+}
+
+/** Adds a bilingual fabric record for product authoring and provenance. */
+export async function createFabricAction(formData: FormData): Promise<void> {
+  const staff = await requireStaff(FABRICS);
+  const slug = String(formData.get('slug') ?? '').trim().toLowerCase();
+  const nameAr = String(formData.get('nameAr') ?? '').trim();
+  const nameEn = String(formData.get('nameEn') ?? '').trim();
+  const mill = String(formData.get('mill') ?? '').trim();
+  const composition = String(formData.get('composition') ?? '').trim();
+  const weight = Number(formData.get('weightGsm') ?? 0);
+  const season = String(formData.get('season') ?? '').trim();
+  const noteAr = String(formData.get('noteAr') ?? '').trim();
+  const noteEn = String(formData.get('noteEn') ?? '').trim();
+
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 100) back(FABRICS, { error: 'رابط الخامة يجب أن يكون أحرفًا إنجليزية صغيرة وأرقامًا وشرطات فقط.' });
+  if (nameAr.length < 2 || nameEn.length < 2 || nameAr.length > 100 || nameEn.length > 100) back(FABRICS, { error: 'اسم الخامة مطلوب باللغتين.' });
+  if (mill.length < 2 || mill.length > 120) back(FABRICS, { error: 'اسم المصنع أو المورد مطلوب.' });
+  if (composition.length < 2 || composition.length > 240) back(FABRICS, { error: 'تركيب الخامة مطلوب (2–240 حرفًا).' });
+  if (!Number.isSafeInteger(weight) || weight < 80 || weight > 600) back(FABRICS, { error: 'وزن الخامة يجب أن يكون بين 80 و600 GSM.' });
+  if (season.length < 2 || season.length > 60) back(FABRICS, { error: 'أدخل الموسم أو نطاق الاستخدام.' });
+  if (noteAr.length < 10 || noteEn.length < 10 || noteAr.length > 1000 || noteEn.length > 1000) back(FABRICS, { error: 'ملاحظات الخامة مطلوبة باللغتين (10–1000 حرف).' });
+
+  try {
+    await transaction(async () => {
+      await query('LOCK TABLE fabrics IN SHARE ROW EXCLUSIVE MODE');
+      const existing = await queryOne<{ slug: string }>('SELECT slug FROM fabrics WHERE slug = ?', [slug]);
+      if (existing) throw new Error('DUPLICATE_FABRIC');
+      await run(
+        `INSERT INTO fabrics (slug, name_en, name_ar, mill, composition, weight_gsm, season, note_en, note_ar)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [slug, nameEn, nameAr, mill, composition, weight, season, noteEn, noteAr],
+      );
+      await audit(staff.email, 'fabric.created', 'fabric', slug, `${nameEn} · ${composition} · ${weight} GSM`);
+    });
+  } catch (error) {
+    back(FABRICS, { error: error instanceof Error && error.message === 'DUPLICATE_FABRIC' ? 'رابط الخامة مستخدم بالفعل.' : 'تعذّر حفظ الخامة. راجع البيانات وحاول مرة أخرى.' });
+  }
+  revalidatePath(FABRICS);
+  revalidatePath(PRODUCTS);
+  back(FABRICS, { saved: '1' });
 }
 
 /** Creates a bilingual product and its first size variants in one transaction. New products stay unpublished until staff review. */
