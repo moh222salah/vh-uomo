@@ -52,7 +52,7 @@ A running application with a real database, not a mock-up.
 | Card payments | NOT BUILT | Needs a provider decision (Paymob, Fawry, Stripe) and merchant keys. Checkout offers cash on delivery, bank transfer and atelier payment. The `payment_method` column and the order lifecycle are already shaped for it. |
 | Transactional email | NOT BUILT | No SMTP or provider is configured, so confirmations are shown on screen and recorded in the audit log, not sent. |
 | Redis rate limiting | NOT BUILT | The limiter is in-process; a multi-instance deployment needs a shared store. |
-| Product authoring in the console | NOT BUILT | The catalogue is seeded; staff manage stock, publishing, orders, appointments and returns. Creating a product from the console is the next slice. |
+| Product authoring in the console | IMPLEMENTED | Staff can create bilingual products, select a collection/fabric, set price and made-to-measure, and create initial size variants. Product image upload and multi-colour authoring remain open. |
 | Laravel API (`backend/`) | NOT WIRED | An isolated scaffold with its own CI and PHPUnit tests, kept as a documented alternative path for heavy domain logic. The Next.js application is the only runtime; nothing imports it. See `ARCHITECTURE.md`. |
 | Real product photography | BLOCKED | Waits on the maison's own images. The current photographs are licensed stock, labelled as such below, and illustrate the category rather than the stock. |
 | Custom domain | BLOCKED | The owner's decision; the app runs on the Vercel hostname. |
