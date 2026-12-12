@@ -73,25 +73,37 @@ export async function changeOrderStatusAction(formData: FormData): Promise<void>
 export async function saveStockSheetAction(formData: FormData): Promise<void> {
   const staff = await requireStaff(STOCK);
   const back_ = returnPath(formData, STOCK);
-  let changed = 0;
+  const updates = new Map<number, number>();
 
+  // Validate the complete sheet before the first write; reject duplicate/conflicting row values.
   for (const [key, value] of formData.entries()) {
     if (!key.startsWith('stock:')) continue;
     const id = Number(key.slice('stock:'.length));
     const next = Number(String(value).trim());
-    if (!Number.isInteger(id) || id <= 0) continue;
-    if (!Number.isFinite(next) || next < 0 || !Number.isInteger(next) || next > 100_000) {
+    if (!Number.isSafeInteger(id) || id <= 0) continue;
+    if (!Number.isSafeInteger(next) || next < 0 || next > 100_000) {
       back(back_, { error: 'كمية المخزون يجب أن تكون رقمًا صحيحًا بين صفر و١٠٠٠٠٠.' });
     }
-    const row = await queryOne<{ id: number; sku: string; stock: number }>(
-      'SELECT id, sku, stock FROM variants WHERE id = ?',
-      [id],
-    );
-    if (!row || row.stock === next) continue;
-    await run('UPDATE variants SET stock = ? WHERE id = ?', [next, id]);
-    await audit(staff.email, 'stock.updated', 'variant', row.sku, `${row.stock} -> ${next}`);
-    changed += 1;
+    if (updates.has(id) && updates.get(id) !== next) {
+      back(back_, { error: 'توجد قيمتان مختلفتان لنفس صف المخزون. أعد تحميل الصفحة.' });
+    }
+    updates.set(id, next);
   }
+
+  const changed = await transaction(async () => {
+    let count = 0;
+    for (const [id, next] of updates) {
+      const row = await queryOne<{ id: number; sku: string; stock: number }>(
+        'SELECT id, sku, stock FROM variants WHERE id = ? FOR UPDATE',
+        [id],
+      );
+      if (!row || row.stock === next) continue;
+      await run('UPDATE variants SET stock = ? WHERE id = ?', [next, id]);
+      await audit(staff.email, 'stock.updated', 'variant', row.sku, `${row.stock} -> ${next}`);
+      count += 1;
+    }
+    return count;
+  });
 
   revalidatePath(STOCK);
   revalidatePath(PRODUCTS);
