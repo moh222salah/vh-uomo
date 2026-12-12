@@ -54,5 +54,10 @@ SEO and languages: Arabic is the public address of every page, English at /en, c
 --- TWO FACTS RECORDED WITHOUT ARGUMENT ---
 - The boutique redesign commit 7e016e8 is authored and committed as "Claude <noreply@anthropic.com>",
   not in his name, which his own law 8 forbids. It is deployed because he ruled it takes priority.
-- The deployed production site (main at 21568b4) does not yet carry the /en routing, the four-width
-  fixes or the Arabic line-height floor: those live on the closeout branch awaiting the final deploy.
+- Production is dpl_8e5ZXAoYEGj2h1D7qVxwVTWVNvrH, SHA 102adc99, built from the closeout branch and
+  live since 01:20 EET on Dec 12. It already carries the /en storefront, the four-width fixes, the
+  Arabic line-height floor, the cloth hero and the phone scrim. The five commits after it are lint,
+  CI, a11y and two test fixes, so a deploy from a4a767c changes almost nothing a visitor sees.
+- Main is 43 commits ahead of that deployed build (admin product and fabric authoring, atomic stock
+  sheets, demo-seed guards, API docs, 02:09-02:37 EET on Dec 12) and none of it has ever been
+  deployed. That work is not on the closeout branch either.
