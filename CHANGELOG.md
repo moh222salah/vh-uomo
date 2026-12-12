@@ -98,3 +98,9 @@ matters, what did **not** change.
 - Verifies Arabic RTL negotiation and safe English LTR fallback for unsupported locales.
 - Tests are isolated from persistence and do not alter any production data.
 
+## 2026-12-12 — Safe demo seeding defaults
+- Demo data is now seeded only when `SEED_DEMO=true` is explicitly configured.
+- Production processes additionally require `ALLOW_PRODUCTION_DEMO_SEED=true`; without both flags, the application will not insert demo customers, products, equipment, orders or accounts into a production database.
+- The VH Uomo disposable Playwright database explicitly opts in through its CI-only environment; production deployment settings are not changed by this commit.
+- Existing database records are not deleted or modified.
+
