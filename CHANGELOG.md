@@ -125,3 +125,8 @@ matters, what did **not** change.
 - Added tests for successful fabric creation and weight validation.
 - No live fabric records were created or changed.
 
+## 2026-12-12 — Local Compose seed opt-in
+- Docker Compose now requires an explicit `ALLOW_PRODUCTION_DEMO_SEED=true` value for its disposable local database; it no longer enables the production seed override silently.
+- Local seed owner passwords must be supplied by the operator and are not stored in source control. Staff/client demo accounts remain optional.
+- Production deployments must not set the local Compose override.
+
