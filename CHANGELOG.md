@@ -104,3 +104,10 @@ matters, what did **not** change.
 - The VH Uomo disposable Playwright database explicitly opts in through its CI-only environment; production deployment settings are not changed by this commit.
 - Existing database records are not deleted or modified.
 
+## 2026-12-12 — Bilingual product authoring
+- Added a staff-only product creation workflow with bilingual names, summaries and stories, collection/fabric validation, price, made-to-measure flag and initial size variants.
+- Product creation and all initial variants are inserted transactionally; a new product remains unpublished until staff review and explicit publishing.
+- SKU values are generated from the product slug, size and colour; audit history records the authenticated staff actor.
+- Added tests for successful product creation, variant creation and invalid bilingual content.
+- Product image upload and multi-colour authoring remain unbuilt; no product was added to production data.
+
