@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireStaff } from '@/lib/auth';
-import { audit, queryOne, run } from '@/lib/db';
+import { audit, query, queryOne, run, transaction } from '@/lib/db';
 import { nextStatuses, updateOrderStatus } from '@/lib/orders';
 import type { OrderStatus } from '@/lib/types';
 
@@ -97,6 +97,78 @@ export async function saveStockSheetAction(formData: FormData): Promise<void> {
   revalidatePath(PRODUCTS);
   revalidatePath(HOME);
   back(back_, { saved: String(changed) });
+}
+
+/** Creates a bilingual product and its first size variants in one transaction. New products stay unpublished until staff review. */
+export async function createProductAction(formData: FormData): Promise<void> {
+  const staff = await requireStaff(PRODUCTS);
+  const slug = String(formData.get('slug') ?? '').trim().toLowerCase();
+  const collectionSlug = String(formData.get('collectionSlug') ?? '').trim();
+  const fabricSlug = String(formData.get('fabricSlug') ?? '').trim() || null;
+  const nameAr = String(formData.get('nameAr') ?? '').trim();
+  const nameEn = String(formData.get('nameEn') ?? '').trim();
+  const summaryAr = String(formData.get('summaryAr') ?? '').trim();
+  const summaryEn = String(formData.get('summaryEn') ?? '').trim();
+  const storyAr = String(formData.get('storyAr') ?? '').trim();
+  const storyEn = String(formData.get('storyEn') ?? '').trim();
+  const priceEgp = Number(String(formData.get('priceEgp') ?? '').trim());
+  const madeToMeasure = formData.get('madeToMeasure') === 'on' ? 1 : 0;
+  const sizes = [...new Set(formData.getAll('sizes').map((value) => String(value).trim().toUpperCase()))];
+  const allowedSizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '48', '50', '52', '54', '56', '58', '60'];
+  const colorEn = String(formData.get('colorEn') ?? '').trim();
+  const colorAr = String(formData.get('colorAr') ?? '').trim();
+  const colorHex = String(formData.get('colorHex') ?? '').trim();
+  const initialStock = Number(formData.get('initialStock') ?? 0);
+  const detail = PRODUCTS;
+
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 100) back(detail, { error: 'رابط المنتج يجب أن يكون أحرفًا إنجليزية صغيرة وأرقامًا وشرطات فقط.' });
+  if (nameAr.length < 2 || nameEn.length < 2 || nameAr.length > 160 || nameEn.length > 160) back(detail, { error: 'اسم المنتج مطلوب بالعربية والإنجليزية.' });
+  if (summaryAr.length < 10 || summaryEn.length < 10 || summaryAr.length > 1000 || summaryEn.length > 1000) back(detail, { error: 'الوصف المختصر مطلوب باللغتين (10–1000 حرف).' });
+  if (storyAr.length < 20 || storyEn.length < 20 || storyAr.length > 5000 || storyEn.length > 5000) back(detail, { error: 'قصة المنتج مطلوبة باللغتين (20–5000 حرف).' });
+  if (!Number.isFinite(priceEgp) || priceEgp <= 0 || priceEgp > 500000) back(detail, { error: 'السعر يجب أن يكون بين جنيه واحد و500000 جنيه.' });
+  if (sizes.length === 0 || sizes.length > 13 || sizes.some((size) => !allowedSizes.includes(size))) back(detail, { error: 'اختر مقاسًا واحدًا على الأقل من المقاسات المتاحة.' });
+  if (colorEn.length < 2 || colorAr.length < 2 || !/^#[0-9a-fA-F]{6}$/.test(colorHex)) back(detail, { error: 'أدخل اسم اللون بالعربية والإنجليزية وكود HEX صحيحًا.' });
+  if (!Number.isSafeInteger(initialStock) || initialStock < 0 || initialStock > 100000) back(detail, { error: 'المخزون الابتدائي يجب أن يكون بين صفر و100000.' });
+
+  const priceCents = Math.round(priceEgp * 100);
+  try {
+    const productId = await transaction(async () => {
+      await query('LOCK TABLE products IN SHARE ROW EXCLUSIVE MODE');
+      const duplicate = await queryOne<{ id: number }>('SELECT id FROM products WHERE slug = ?', [slug]);
+      if (duplicate) throw new Error('DUPLICATE_PRODUCT_SLUG');
+      const collection = await queryOne<{ slug: string }>('SELECT slug FROM collections WHERE slug = ?', [collectionSlug]);
+      if (!collection) throw new Error('INVALID_COLLECTION');
+      if (fabricSlug && !await queryOne<{ slug: string }>('SELECT slug FROM fabrics WHERE slug = ?', [fabricSlug])) {
+        throw new Error('INVALID_FABRIC');
+      }
+
+      const product = await run(
+        `INSERT INTO products
+          (slug, collection_slug, fabric_slug, name_en, name_ar, summary_en, summary_ar, story_en, story_ar,
+           price_cents, made_to_measure, featured, active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0) RETURNING id`,
+        [slug, collectionSlug, fabricSlug, nameEn, nameAr, summaryEn, summaryAr, storyEn, storyAr, priceCents, madeToMeasure],
+      );
+      for (const size of sizes) {
+        const sku = `VH-${slug.toUpperCase()}-${size}-${colorEn.toUpperCase().replace(/[^A-Z0-9]+/g, '-')}`;
+        await run(
+          'INSERT INTO variants (product_id, size, color_en, color_ar, color_hex, sku, stock) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          [product.lastInsertRowid, size, colorEn, colorAr, colorHex.toUpperCase(), sku, initialStock],
+        );
+      }
+      await audit(staff.email, 'product.created', 'product', product.lastInsertRowid, `${slug} · ${sizes.length} sizes · unpublished`);
+      return product.lastInsertRowid;
+    });
+    revalidatePath(PRODUCTS);
+    revalidatePath('/');
+    back(`${PRODUCTS}/${productId}`, { saved: 'created' });
+  } catch (error) {
+    const message = error instanceof Error && error.message === 'DUPLICATE_PRODUCT_SLUG'
+      ? 'رابط المنتج مستخدم بالفعل.' : error instanceof Error && error.message === 'INVALID_COLLECTION'
+        ? 'المجموعة المختارة غير موجودة.' : error instanceof Error && error.message === 'INVALID_FABRIC'
+          ? 'الخامة المختارة غير موجودة.' : 'تعذّر إنشاء المنتج. راجع البيانات وحاول مرة أخرى.';
+    back(detail, { error: message });
+  }
 }
 
 /** Edits the product itself: both names, both summaries, price, featured and published state. */
