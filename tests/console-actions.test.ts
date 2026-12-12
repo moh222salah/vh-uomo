@@ -1,0 +1,78 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const requireStaff = vi.fn();
+const query = vi.fn();
+const queryOne = vi.fn();
+const run = vi.fn();
+const audit = vi.fn();
+const transaction = vi.fn(async (callback: () => Promise<unknown>) => callback());
+const redirect = vi.fn((url: string): never => { throw new Error(`REDIRECT:${url}`); });
+
+vi.mock('@/lib/auth', () => ({ requireStaff }));
+vi.mock('@/lib/db', () => ({ audit, query, queryOne, run, transaction }));
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+vi.mock('next/navigation', () => ({ redirect }));
+
+describe('console product authoring', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    requireStaff.mockResolvedValue({ id: 1, email: 'owner@vhuomo.example', role: 'owner' });
+    queryOne.mockResolvedValueOnce(null).mockResolvedValueOnce({ slug: 'formal-suits' });
+    run.mockResolvedValueOnce({ changes: 1, lastInsertRowid: 42 })
+      .mockResolvedValueOnce({ changes: 1, lastInsertRowid: 101 })
+      .mockResolvedValueOnce({ changes: 1, lastInsertRowid: 102 });
+    transaction.mockImplementation(async (callback: () => Promise<unknown>) => callback());
+  });
+
+  it('creates a bilingual unpublished product and one variant per selected size', async () => {
+    const { createProductAction } = await import('@/app/console/actions');
+    const form = new FormData();
+    form.set('slug', 'midnight-navy-suit');
+    form.set('collectionSlug', 'formal-suits');
+    form.set('nameAr', 'بدلة كحلي منتصف الليل');
+    form.set('nameEn', 'Midnight Navy Suit');
+    form.set('summaryAr', 'بدلة صوف إيطالي بقصة دقيقة ولمسة راقية تناسب المناسبات الرسمية.');
+    form.set('summaryEn', 'Italian wool tailoring with a precise silhouette and a refined finish for formal occasions.');
+    form.set('storyAr', 'صُممت هذه القطعة لتجمع بين الراحة والبنية المتوازنة، مع خامة مختارة وتفاصيل خياطة دقيقة تمنحها حضورًا هادئًا يدوم.');
+    form.set('storyEn', 'Designed to balance comfort and structure, this piece uses a considered cloth and careful finishing for a composed look that lasts.');
+    form.set('priceEgp', '18500');
+    form.set('sizes', 'M');
+    form.append('sizes', 'L');
+    form.set('colorEn', 'Midnight Navy');
+    form.set('colorAr', 'كحلي ليلي');
+    form.set('colorHex', '#0A2342');
+    form.set('initialStock', '3');
+
+    await expect(createProductAction(form)).rejects.toThrow('REDIRECT:');
+    expect(query).toHaveBeenCalledWith('LOCK TABLE products IN SHARE ROW EXCLUSIVE MODE');
+    expect(run).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining('INSERT INTO products'),
+      expect.arrayContaining(['midnight-navy-suit', 'formal-suits', null, 'Midnight Navy Suit', 'بدلة كحلي منتصف الليل', expect.any(String), expect.any(String), expect.any(String), expect.any(String), 1850000, 0]),
+    );
+    expect(run).toHaveBeenNthCalledWith(2, expect.stringContaining('INSERT INTO variants'), [42, 'M', 'Midnight Navy', 'كحلي ليلي', '#0A2342', 'VH-MIDNIGHT-NAVY-SUIT-M-MIDNIGHT-NAVY', 3]);
+    expect(run).toHaveBeenNthCalledWith(3, expect.stringContaining('INSERT INTO variants'), [42, 'L', 'Midnight Navy', 'كحلي ليلي', '#0A2342', 'VH-MIDNIGHT-NAVY-SUIT-L-MIDNIGHT-NAVY', 3]);
+    expect(audit).toHaveBeenCalledWith('owner@vhuomo.example', 'product.created', 'product', 42, expect.any(String));
+    expect(redirect).toHaveBeenCalledWith(expect.stringContaining('saved=created'));
+  });
+
+  it('rejects missing bilingual product story before touching the database', async () => {
+    const { createProductAction } = await import('@/app/console/actions');
+    const form = new FormData();
+    form.set('slug', 'new-suit');
+    form.set('nameAr', 'بدلة جديدة');
+    form.set('nameEn', 'New Suit');
+    form.set('summaryAr', 'وصف مختصر صالح للمنتج الجديد.');
+    form.set('summaryEn', 'A valid short description for the new product.');
+    form.set('storyAr', 'قصير');
+    form.set('storyEn', 'Short');
+    form.set('priceEgp', '1000');
+    form.set('sizes', 'M');
+    form.set('colorEn', 'Navy');
+    form.set('colorAr', 'كحلي');
+    form.set('colorHex', '#0A2342');
+
+    await expect(createProductAction(form)).rejects.toThrow('REDIRECT:');
+    expect(run).not.toHaveBeenCalled();
+  });
+});
