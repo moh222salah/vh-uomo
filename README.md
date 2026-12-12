@@ -35,7 +35,7 @@ A running application with a real database, not a mock-up.
 | Client accounts: register, sign in, sessions, order history, appointments | VERIFIED | scrypt, HttpOnly cookie |
 | Atelier booking: 21-day calendar, 45-minute slots, two clients per slot, Friday closed, 24-hour lead time | VERIFIED | slot capacity enforced in the database |
 | VH Privé: tiers, thresholds, discount, membership requests | VERIFIED | unit-tested |
-| Staff console at `/الإدارة`: dashboard, orders with a status machine, stock, products, appointments, returns, audit log, CSV export | VERIFIED | every route guarded on the server |
+| Staff console at `/الإدارة`: dashboard, orders with a status machine, stock, bilingual products and fabrics, appointments, returns, audit log, CSV export | VERIFIED | every route guarded on the server |
 | Returns and exchanges: request by order number and phone, staff decision, status trail | VERIFIED | rate-limited |
 | Arabic / English with RTL, Arabic public URLs | VERIFIED | rewritten in `src/middleware.ts` |
 | WhatsApp order confirmation through `wa.me` deep links (no WhatsApp API) | VERIFIED | number from `NEXT_PUBLIC_WHATSAPP_NUMBER` |
@@ -52,7 +52,7 @@ A running application with a real database, not a mock-up.
 | Card payments | NOT BUILT | Needs a provider decision (Paymob, Fawry, Stripe) and merchant keys. Checkout offers cash on delivery, bank transfer and atelier payment. The `payment_method` column and the order lifecycle are already shaped for it. |
 | Transactional email | NOT BUILT | No SMTP or provider is configured, so confirmations are shown on screen and recorded in the audit log, not sent. |
 | Redis rate limiting | NOT BUILT | The limiter is in-process; a multi-instance deployment needs a shared store. |
-| Product authoring in the console | IMPLEMENTED | Staff can create bilingual products, select a collection/fabric, set price and made-to-measure, and create initial size variants. Product image upload and multi-colour authoring remain open. |
+| Product authoring in the console | IMPLEMENTED | Staff can create bilingual products and fabric records, select a collection/fabric, set price and made-to-measure, and create initial size variants. Product image upload and multi-colour authoring remain open. |
 | Laravel API (`backend/`) | NOT WIRED | An isolated scaffold with its own CI and PHPUnit tests, kept as a documented alternative path for heavy domain logic. The Next.js application is the only runtime; nothing imports it. See `ARCHITECTURE.md`. |
 | Real product photography | BLOCKED | Waits on the maison's own images. The current photographs are licensed stock, labelled as such below, and illustrate the category rather than the stock. |
 | Custom domain | BLOCKED | The owner's decision; the app runs on the Vercel hostname. |
