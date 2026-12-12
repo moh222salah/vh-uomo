@@ -29,3 +29,30 @@
 
 ## Evidence boundaries
 This audit is based on the current repository tree, package manifest and README. It is not a live production audit, security penetration test, database backup, or deployment verification.
+
+## Execution update — 2026-12-12
+
+**Current main:** `47e7640440e1957081fd434f1e9212e33c7419e8`
+
+### Implemented since the baseline
+- Row-locked, transactional order cancellation with one-time inventory restoration and an audit event.
+- Per-slot reservation locks and enforced appointment state transitions.
+- Staff-only bilingual product authoring with collection/fabric validation, initial size variants, generated SKUs and unpublished-by-default creation.
+- Staff-only bilingual fabric register with supplier, composition, GSM, season and care notes.
+- Atomic stock-sheet validation and updates with row locks and transactional audit writes.
+- Production demo seeding now requires explicit opt-in; production additionally requires `ALLOW_PRODUCTION_DEMO_SEED=true`.
+- Arabic route mapping for the fabric console and tests for product, fabric, stock and seed safety.
+
+### Verification
+- CI on parent code commit `0a2539e`: lint, typecheck, 52 tests and production build passed. Real-Postgres Playwright journey was still running when this audit was updated: https://github.com/moh222salah/vh-uomo/actions/runs/48905569223
+- CI for the current README-only main commit is queued: https://github.com/moh222salah/vh-uomo/actions/runs/48905857199
+- Laravel health/meta feature tests passed on the API test commit: https://github.com/moh222salah/vh-uomo/actions/runs/48904330851
+
+### Remaining / blocked
+- Product image/media upload and multi-colour authoring are not built.
+- Card payments and transactional email require provider selection, merchant credentials and approved policies.
+- Redis-backed rate limiting is required for multi-instance deployment.
+- Laravel remains an isolated intake/system scaffold; Next.js server actions remain the operational source of truth until domain parity and controlled cutover are proven.
+- Custom domain, real product photography and client acceptance remain outside repository control.
+
+No production migration, production data mutation or deployment was performed. The README test count is 52 across 11 files.
