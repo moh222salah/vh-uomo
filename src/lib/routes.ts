@@ -36,6 +36,7 @@ export const ROUTES: RoutePair[] = [
   { ar: '/الإدارة/الطلبات', internal: '/console/orders' },
   { ar: '/الإدارة/المنتجات/', internal: '/console/products/' },
   { ar: '/الإدارة/المنتجات', internal: '/console/products' },
+  { ar: '/الإدارة/الخامات', internal: '/console/fabrics' },
   { ar: '/الإدارة/المخزون', internal: '/console/stock' },
   { ar: '/الإدارة', internal: '/console' },
   { ar: '/الإدارة/', internal: '/console/' },
