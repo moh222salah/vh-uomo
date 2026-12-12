@@ -72,8 +72,8 @@ cp .env.example .env      # set DATABASE_URL and SEED_OWNER_PASSWORD at minimum
 npm run dev               # http://localhost:3000
 ```
 
-Point `DATABASE_URL` at an empty database. The first request applies the schema and, with
-`SEED_DEMO=true`, seeds the catalogue, the team accounts and a demo client. Data persists because it
+Point `DATABASE_URL` at an empty database. The first request applies the schema. Demo records are opt-in with
+`SEED_DEMO=true`; production additionally requires `ALLOW_PRODUCTION_DEMO_SEED=true`. Data persists because it
 lives in Postgres, not in the function filesystem.
 
 ```bash
