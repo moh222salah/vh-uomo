@@ -75,4 +75,36 @@ describe('console product authoring', () => {
     await expect(createProductAction(form)).rejects.toThrow('REDIRECT:');
     expect(run).not.toHaveBeenCalled();
   });
+
+  it('validates the whole stock sheet and commits row-locked updates with audits', async () => {
+    queryOne
+      .mockResolvedValueOnce({ id: 7, sku: 'VH-SUIT-M-NAVY', stock: 1 })
+      .mockResolvedValueOnce({ id: 8, sku: 'VH-SUIT-L-NAVY', stock: 4 });
+    run.mockResolvedValue({ changes: 1, lastInsertRowid: 0 });
+    const { saveStockSheetAction } = await import('@/app/console/actions');
+    const form = new FormData();
+    form.set('returnTo', '/الإدارة/المخزون');
+    form.set('stock:7', '3');
+    form.set('stock:8', '0');
+
+    await expect(saveStockSheetAction(form)).rejects.toThrow('REDIRECT:');
+    expect(transaction).toHaveBeenCalledOnce();
+    expect(queryOne).toHaveBeenNthCalledWith(1, 'SELECT id, sku, stock FROM variants WHERE id = ? FOR UPDATE', [7]);
+    expect(queryOne).toHaveBeenNthCalledWith(2, 'SELECT id, sku, stock FROM variants WHERE id = ? FOR UPDATE', [8]);
+    expect(run).toHaveBeenNthCalledWith(1, 'UPDATE variants SET stock = ? WHERE id = ?', [3, 7]);
+    expect(run).toHaveBeenNthCalledWith(2, 'UPDATE variants SET stock = ? WHERE id = ?', [0, 8]);
+    expect(audit).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects an invalid stock row before writing any row', async () => {
+    const { saveStockSheetAction } = await import('@/app/console/actions');
+    const form = new FormData();
+    form.set('stock:7', '5');
+    form.set('stock:8', '-1');
+
+    await expect(saveStockSheetAction(form)).rejects.toThrow('REDIRECT:');
+    expect(queryOne).not.toHaveBeenCalled();
+    expect(run).not.toHaveBeenCalled();
+    expect(transaction).not.toHaveBeenCalled();
+  });
 });
