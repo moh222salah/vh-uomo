@@ -51,7 +51,7 @@ SEO and languages: Arabic is the public address of every page, English at /en, c
    rather than photographed cloth, and the motion is a scroll-driven turn rather than a crafted
    sequence. Reaching 4.4 needs two criteria at 5, which is a design decision, not a bug fix.
 
---- TWO FACTS RECORDED WITHOUT ARGUMENT ---
+--- THREE FACTS RECORDED WITHOUT ARGUMENT ---
 - The boutique redesign commit 7e016e8 is authored and committed as "Claude <noreply@anthropic.com>",
   not in his name, which his own law 8 forbids. It is deployed because he ruled it takes priority.
 - Production is dpl_8e5ZXAoYEGj2h1D7qVxwVTWVNvrH, SHA 102adc99, built from the closeout branch and
