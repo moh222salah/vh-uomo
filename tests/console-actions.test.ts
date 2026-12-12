@@ -110,4 +110,47 @@ describe('console product authoring', () => {
     expect(run).not.toHaveBeenCalled();
     expect(transaction).not.toHaveBeenCalled();
   });
+
+  it('creates a bilingual fabric with a transactional audit event', async () => {
+    queryOne.mockReset().mockResolvedValueOnce(null);
+    run.mockReset().mockResolvedValue({ changes: 1, lastInsertRowid: 0 });
+    const { createFabricAction } = await import('@/app/console/actions');
+    const form = new FormData();
+    form.set('slug', 'super-120s-merino');
+    form.set('nameAr', 'صوف ميرينو سوبر 120');
+    form.set('nameEn', 'Super 120s Merino Wool');
+    form.set('mill', 'Vitale Barberis Canonico');
+    form.set('composition', '100% merino wool');
+    form.set('weightGsm', '260');
+    form.set('season', 'All season');
+    form.set('noteAr', 'نسيج ناعم ومتوازن مناسب للبدل الرسمية طوال العام مع عناية جافة متخصصة.');
+    form.set('noteEn', 'A balanced fine cloth for year-round formal tailoring. Dry clean only and store on a broad hanger.');
+
+    await expect(createFabricAction(form)).rejects.toThrow('REDIRECT:');
+    expect(query).toHaveBeenCalledWith('LOCK TABLE fabrics IN SHARE ROW EXCLUSIVE MODE');
+    expect(run).toHaveBeenCalledWith(
+      expect.stringContaining('INSERT INTO fabrics'),
+      ['super-120s-merino', 'Super 120s Merino Wool', 'صوف ميرينو سوبر 120', 'Vitale Barberis Canonico', '100% merino wool', 260, 'All season', expect.any(String), expect.any(String)],
+    );
+    expect(audit).toHaveBeenCalledWith('owner@vhuomo.example', 'fabric.created', 'fabric', 'super-120s-merino', expect.any(String));
+    expect(redirect).toHaveBeenCalledWith(expect.stringContaining('saved=1'));
+  });
+
+  it('rejects out-of-range fabric weight before database access', async () => {
+    const { createFabricAction } = await import('@/app/console/actions');
+    const form = new FormData();
+    form.set('slug', 'bad-fabric');
+    form.set('nameAr', 'خامة');
+    form.set('nameEn', 'Fabric');
+    form.set('mill', 'Mill');
+    form.set('composition', '100% wool');
+    form.set('weightGsm', '20');
+    form.set('season', 'All season');
+    form.set('noteAr', 'ملاحظات عربية صالحة ومفصلة عن الخامة وطريقة العناية بها.');
+    form.set('noteEn', 'A detailed English fabric note that explains care and handling.');
+
+    await expect(createFabricAction(form)).rejects.toThrow('REDIRECT:');
+    expect(query).not.toHaveBeenCalled();
+    expect(run).not.toHaveBeenCalled();
+  });
 });
