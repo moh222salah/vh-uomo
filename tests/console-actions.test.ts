@@ -15,13 +15,16 @@ vi.mock('next/navigation', () => ({ redirect }));
 
 describe('console product authoring', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    requireStaff.mockResolvedValue({ id: 1, email: 'owner@vhuomo.example', role: 'owner' });
-    queryOne.mockResolvedValueOnce(null).mockResolvedValueOnce({ slug: 'formal-suits' });
-    run.mockResolvedValueOnce({ changes: 1, lastInsertRowid: 42 })
+    requireStaff.mockReset().mockResolvedValue({ id: 1, email: 'owner@vhuomo.example', role: 'owner' });
+    query.mockReset();
+    queryOne.mockReset().mockResolvedValueOnce(null).mockResolvedValueOnce({ slug: 'formal-suits' });
+    run.mockReset()
+      .mockResolvedValueOnce({ changes: 1, lastInsertRowid: 42 })
       .mockResolvedValueOnce({ changes: 1, lastInsertRowid: 101 })
       .mockResolvedValueOnce({ changes: 1, lastInsertRowid: 102 });
-    transaction.mockImplementation(async (callback: () => Promise<unknown>) => callback());
+    audit.mockReset();
+    transaction.mockReset().mockImplementation(async (callback: () => Promise<unknown>) => callback());
+    redirect.mockReset().mockImplementation((url: string): never => { throw new Error(`REDIRECT:${url}`); });
   });
 
   it('creates a bilingual unpublished product and one variant per selected size', async () => {
