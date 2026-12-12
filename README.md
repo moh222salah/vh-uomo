@@ -91,6 +91,7 @@ with a Postgres service beside it.
 
 ```bash
 cp .env.example .env      # set SEED_OWNER_PASSWORD and NEXT_PUBLIC_WHATSAPP_NUMBER
+# Set ALLOW_PRODUCTION_DEMO_SEED=true only for this disposable local Compose database
 docker compose up --build # http://localhost:3000
 ```
 
