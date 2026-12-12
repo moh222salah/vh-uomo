@@ -40,7 +40,7 @@ A running application with a real database, not a mock-up.
 | Arabic / English with RTL, Arabic public URLs | VERIFIED | rewritten in `src/middleware.ts` |
 | WhatsApp order confirmation through `wa.me` deep links (no WhatsApp API) | VERIFIED | number from `NEXT_PUBLIC_WHATSAPP_NUMBER` |
 | SEO: metadata, Product JSON-LD, hreflang, sitemap, robots, OG images | VERIFIED | absolute URLs from `SITE_URL` |
-| Unit and database tests | VERIFIED | 43 tests in 8 files, `npm test` |
+| Unit and database tests | VERIFIED | 52 tests in 11 files, `npm test` |
 | Typecheck and production build | VERIFIED | `npm run typecheck`, `npm run build` |
 | Continuous integration: lint, typecheck, tests, build, Playwright journey on a real Postgres | IMPLEMENTED | `.github/workflows/ci.yml`; see CI below |
 | Live deployment | VERIFIED | https://vh-uomo.vercel.app answers 200 |
@@ -79,7 +79,7 @@ lives in Postgres, not in the function filesystem.
 ```bash
 npm run typecheck         # tsc --noEmit
 npm run lint              # eslint, next/core-web-vitals
-npm test                  # vitest: 43 unit and database tests on PGlite
+npm test                  # vitest: 52 unit and database tests on PGlite
 npm run build && npm start  # production build
 npm run test:e2e          # Playwright journey; needs the app running on E2E_PORT with a seeded database
 ```
