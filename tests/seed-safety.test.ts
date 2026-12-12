@@ -23,4 +23,13 @@ describe('production demo-seed safety', () => {
     expect(run).not.toHaveBeenCalled();
     expect(transaction).not.toHaveBeenCalled();
   });
+  it('refuses to seed the catalogue before an owner password is supplied', async () => {
+    vi.stubEnv('NODE_ENV', 'test');
+    vi.stubEnv('SEED_DEMO', 'true');
+    vi.stubEnv('SEED_OWNER_PASSWORD', '');
+    const { ensureSeed } = await import('@/lib/seed');
+    await expect(ensureSeed()).rejects.toThrow('SEED_OWNER_PASSWORD');
+    expect(transaction).not.toHaveBeenCalled();
+    expect(run).not.toHaveBeenCalled();
+  });
 });
