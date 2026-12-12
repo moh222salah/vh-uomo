@@ -127,12 +127,13 @@ export async function createProductAction(formData: FormData): Promise<void> {
   if (storyAr.length < 20 || storyEn.length < 20 || storyAr.length > 5000 || storyEn.length > 5000) back(detail, { error: 'قصة المنتج مطلوبة باللغتين (20–5000 حرف).' });
   if (!Number.isFinite(priceEgp) || priceEgp <= 0 || priceEgp > 500000) back(detail, { error: 'السعر يجب أن يكون بين جنيه واحد و500000 جنيه.' });
   if (sizes.length === 0 || sizes.length > 13 || sizes.some((size) => !allowedSizes.includes(size))) back(detail, { error: 'اختر مقاسًا واحدًا على الأقل من المقاسات المتاحة.' });
-  if (colorEn.length < 2 || colorAr.length < 2 || !/^#[0-9a-fA-F]{6}$/.test(colorHex)) back(detail, { error: 'أدخل اسم اللون بالعربية والإنجليزية وكود HEX صحيحًا.' });
+  if (!/^[A-Za-z0-9][A-Za-z0-9 -]{1,38}$/.test(colorEn) || colorAr.length < 2 || colorAr.length > 40 || !/^#[0-9a-fA-F]{6}$/.test(colorHex)) back(detail, { error: 'أدخل اسم اللون بالعربية والإنجليزية وكود HEX صحيحًا.' });
   if (!Number.isSafeInteger(initialStock) || initialStock < 0 || initialStock > 100000) back(detail, { error: 'المخزون الابتدائي يجب أن يكون بين صفر و100000.' });
 
   const priceCents = Math.round(priceEgp * 100);
+  let productId: number;
   try {
-    const productId = await transaction(async () => {
+    productId = await transaction(async () => {
       await query('LOCK TABLE products IN SHARE ROW EXCLUSIVE MODE');
       const duplicate = await queryOne<{ id: number }>('SELECT id FROM products WHERE slug = ?', [slug]);
       if (duplicate) throw new Error('DUPLICATE_PRODUCT_SLUG');
@@ -159,9 +160,6 @@ export async function createProductAction(formData: FormData): Promise<void> {
       await audit(staff.email, 'product.created', 'product', product.lastInsertRowid, `${slug} · ${sizes.length} sizes · unpublished`);
       return product.lastInsertRowid;
     });
-    revalidatePath(PRODUCTS);
-    revalidatePath('/');
-    back(`${PRODUCTS}/${productId}`, { saved: 'created' });
   } catch (error) {
     const message = error instanceof Error && error.message === 'DUPLICATE_PRODUCT_SLUG'
       ? 'رابط المنتج مستخدم بالفعل.' : error instanceof Error && error.message === 'INVALID_COLLECTION'
@@ -169,6 +167,9 @@ export async function createProductAction(formData: FormData): Promise<void> {
           ? 'الخامة المختارة غير موجودة.' : 'تعذّر إنشاء المنتج. راجع البيانات وحاول مرة أخرى.';
     back(detail, { error: message });
   }
+  revalidatePath(PRODUCTS);
+  revalidatePath('/');
+  back(`${PRODUCTS}/${productId}`, { saved: 'created' });
 }
 
 /** Edits the product itself: both names, both summaries, price, featured and published state. */
