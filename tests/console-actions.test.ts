@@ -80,10 +80,10 @@ describe('console product authoring', () => {
   });
 
   it('validates the whole stock sheet and commits row-locked updates with audits', async () => {
-    queryOne
+    queryOne.mockReset()
       .mockResolvedValueOnce({ id: 7, sku: 'VH-SUIT-M-NAVY', stock: 1 })
       .mockResolvedValueOnce({ id: 8, sku: 'VH-SUIT-L-NAVY', stock: 4 });
-    run.mockResolvedValue({ changes: 1, lastInsertRowid: 0 });
+    run.mockReset().mockResolvedValue({ changes: 1, lastInsertRowid: 0 });
     const { saveStockSheetAction } = await import('@/app/console/actions');
     const form = new FormData();
     form.set('returnTo', '/الإدارة/المخزون');
