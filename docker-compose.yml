@@ -1,23 +1,40 @@
+# Local parity stack: the same image that ships to a Node host, next to a real Postgres.
+#   cp .env.example .env      then set DATABASE_URL is not needed here (compose sets it),
+#   set SEED_OWNER_PASSWORD and NEXT_PUBLIC_WHATSAPP_NUMBER, then: docker compose up --build
 services:
   db:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: vh
-      POSTGRES_PASSWORD: vh
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vh}
       POSTGRES_DB: vh_uomo
-    ports:
-      - '5432:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U vh -d vh_uomo']
+      interval: 5s
+      timeout: 5s
+      retries: 12
     volumes:
       - vh-data:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
 
   app:
     build: .
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
-      DATABASE_URL: postgres://vh:vh@db:5432/vh_uomo
-      NODE_ENV: production
-      SEED_DEMO: 'true'
+      DATABASE_URL: postgres://vh:${POSTGRES_PASSWORD:-vh}@db:5432/vh_uomo?sslmode=disable
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+      NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-}
+      SEED_DEMO: ${SEED_DEMO:-true}
+      SEED_OWNER_EMAIL: ${SEED_OWNER_EMAIL:-owner@vhuomo.example}
+      # No default on purpose: an empty or missing value stops the stack instead of
+      # creating an owner account with a password nobody chose.
+      SEED_OWNER_PASSWORD: ${SEED_OWNER_PASSWORD:?set SEED_OWNER_PASSWORD in .env (10+ characters, letters and a digit)}
+      # Optional demo accounts: created only when their passwords are set.
+      SEED_STAFF_PASSWORD: ${SEED_STAFF_PASSWORD:-}
+      SEED_CLIENT_PASSWORD: ${SEED_CLIENT_PASSWORD:-}
     ports:
       - '3000:3000'
 

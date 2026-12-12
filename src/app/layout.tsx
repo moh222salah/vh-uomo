@@ -9,6 +9,8 @@ import ScrollProgress from '@/components/ScrollProgress';
 import { WhatsAppProvider } from '@/components/WhatsAppContext';
 import { dir, getLocale } from '@/lib/i18n';
 import { siteUrl } from '@/lib/site';
+import JsonLd from '@/components/JsonLd';
+import { organisationLd, websiteLd } from '@/lib/seo';
 
 const display = Fraunces({ subsets: ['latin'], weight: ['300', '400', '500'], style: ['normal'], variable: '--font-fraunces', display: 'swap' });
 const sans = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
@@ -60,9 +62,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} dir={dir(locale)} className={`${display.variable} ${sans.variable} ${arabic.variable}`}>
       <body className="min-h-screen bg-ivory text-ink antialiased">
+        {/* The house and the site itself. No address, no telephone, no opening hours:
+            the maison has not supplied them, and an invented one in structured data is
+            worse than a missing one. */}
+        <JsonLd data={[organisationLd(), websiteLd()]} />
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:border focus:border-ink focus:bg-ivory focus:px-4 focus:py-2 focus:text-xs focus:uppercase focus:tracking-[0.2em]"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:inline-flex focus:min-h-[44px] focus:min-w-[44px] focus:items-center focus:border focus:border-ink focus:bg-ivory focus:px-4 focus:py-2 focus:text-xs focus:uppercase focus:tracking-[0.2em]"
         >
           {locale === 'ar' ? 'تخطَّ إلى المحتوى' : 'Skip to content'}
         </a>
@@ -70,7 +76,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <CursorGlow />
         <WhatsAppProvider locale={locale}>
           <Header locale={locale} />
-          <main id="main" className="pb-16 sm:pb-0">{children}</main>
+          <main id="main" tabIndex={-1} className="pb-16 sm:pb-0">{children}</main>
           <Footer locale={locale} />
           <FloatingWhatsApp />
         </WhatsAppProvider>

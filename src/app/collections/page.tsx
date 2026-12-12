@@ -1,10 +1,25 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import JsonLd from '@/components/JsonLd';
 import ProductCard from '@/components/ProductCard';
 import { getLocale, pick, t } from '@/lib/i18n';
 import { listCollections, listProducts } from '@/lib/catalog';
+import { breadcrumbLd, pageMetadata, sectionPhoto } from '@/lib/seo';
+import { seoCopy } from '@/lib/seo-copy';
 
-export const metadata: Metadata = { title: 'Collections' };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const copy = seoCopy('/collections', locale);
+  const photo = sectionPhoto('suit-blue');
+  return pageMetadata({
+    internal: '/collections',
+    locale,
+    title: copy.title,
+    description: copy.description,
+    photo,
+    photoAlt: photo.alt[locale],
+  });
+}
 
 export default async function CollectionsPage() {
   const locale = await getLocale();
@@ -13,6 +28,15 @@ export default async function CollectionsPage() {
 
   return (
     <div className="page-hero shell py-14">
+      <JsonLd
+        data={breadcrumbLd(
+          [
+            { internal: '/', name: locale === 'ar' ? 'الرئيسية' : 'Home' },
+            { internal: '/collections', name: t(locale, 'collections.title') },
+          ],
+          locale,
+        )}
+      />
       <div className="hero-aurora" aria-hidden />
       <p className="eyebrow relative">VH Uomo</p>
       <h1 className="gradient-text relative mt-4 text-4xl md:text-6xl">{t(locale, 'collections.title')}</h1>

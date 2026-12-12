@@ -1,5 +1,16 @@
 node_modules
 .next
-data
 .git
+.github
+data
+test-results
+playwright-report
 *.log
+.env
+.env.*
+!.env.example
+backend/vendor
+backend/node_modules
+docs
+e2e
+tests

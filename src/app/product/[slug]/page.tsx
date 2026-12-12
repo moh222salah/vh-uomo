@@ -10,16 +10,28 @@ import { getLocale, pick, t } from '@/lib/i18n';
 import Photo from '@/components/Photo';
 import { WhatsAppMessage } from '@/components/WhatsAppContext';
 import { productPhoto } from '@/lib/imagery';
+import JsonLd from '@/components/JsonLd';
+import { breadcrumbLd, pageMetadata, productLd } from '@/lib/seo';
+import { publicPath } from '@/lib/routes';
+import { absoluteUrl } from '@/lib/seo';
+import { catalogueStatus } from '@/lib/provenance';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const detail = await getProduct(slug);
-  if (!detail) return { title: 'Piece' };
-  return {
-    title: detail.product.name_en,
-    description: detail.product.summary_en,
-    openGraph: { title: detail.product.name_en, description: detail.product.summary_en },
-  };
+  if (!detail) return { title: 'Piece', robots: { index: false, follow: false } };
+  const locale = await getLocale();
+  const name = pick(detail.product as unknown as Record<string, unknown>, 'name', locale);
+  const summary = pick(detail.product as unknown as Record<string, unknown>, 'summary', locale);
+  const photo = productPhoto(detail.product.slug);
+  return pageMetadata({
+    internal: `/product/${slug}`,
+    locale,
+    title: name,
+    description: summary,
+    photo,
+    photoAlt: photo.alt[locale],
+  });
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -28,33 +40,51 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!detail) notFound();
   const locale = await getLocale();
   const { product, variants, fabric, collection } = detail;
-  const siteUrl = process.env.SITE_URL ?? 'https://vh-uomo.vercel.app';
+  const name = pick(product as unknown as Record<string, unknown>, 'name', locale);
+  const summary = pick(product as unknown as Record<string, unknown>, 'summary', locale);
+  const photo = productPhoto(product.slug);
+  const pieceUrl = absoluteUrl(encodeURI(publicPath(`/product/${product.slug}`, locale)));
+  const demo = catalogueStatus(product.slug) === 'demo';
+  const inStock = variants.some((variant) => variant.stock > 0);
   const waText =
     locale === 'ar'
-      ? `مرحباً، أستفسر عن ${product.name_ar} (${formatMoney(product.price_cents, 'ar')}) — ${siteUrl}/product/${product.slug}`
-      : `Hello, I would like to ask about ${product.name_en} (${formatMoney(product.price_cents, 'en')}) — ${siteUrl}/product/${product.slug}`;
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.name_en,
-    description: product.summary_en,
-    brand: { '@type': 'Brand', name: 'VH Uomo' },
-    category: collection?.name_en,
-    offers: {
-      '@type': 'Offer',
-      priceCurrency: 'EGP',
-      price: (product.price_cents / 100).toFixed(2),
-      availability: variants.some((variant) => variant.stock > 0)
-        ? 'https://schema.org/InStock'
-        : 'https://schema.org/OutOfStock',
-    },
-  };
+      ? `مرحباً، أستفسر عن ${name} (${formatMoney(product.price_cents, 'ar')}) — ${pieceUrl}`
+      : `Hello, I would like to ask about ${name} (${formatMoney(product.price_cents, 'en')}) — ${pieceUrl}`;
+  const structuredData = [
+    productLd({
+      name,
+      description: summary,
+      slug: product.slug,
+      sku: variants[0]?.sku ?? product.slug,
+      category: collection ? pick(collection as unknown as Record<string, unknown>, 'name', locale) : null,
+      photo,
+      priceCents: product.price_cents,
+      inStock,
+      demo,
+    }),
+    breadcrumbLd(
+      [
+        { internal: '/', name: locale === 'ar' ? 'الرئيسية' : 'Home' },
+        { internal: '/collections', name: t(locale, 'collections.title') },
+        ...(collection
+          ? [
+              {
+                internal: `/collections/${collection.slug}`,
+                name: pick(collection as unknown as Record<string, unknown>, 'name', locale),
+              },
+            ]
+          : []),
+        { internal: `/product/${product.slug}`, name },
+      ],
+      locale,
+    ),
+  ];
 
   return (
     <>
       <WhatsAppMessage text={waText} />
     <div className="shell py-12">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLd data={structuredData} />
       <nav className="text-[11px] uppercase tracking-[0.18em] text-ink/50">
         <Link href="/المجموعات" className="hover:text-brass">{t(locale, 'collections.title')}</Link>
         {collection ? (
@@ -87,6 +117,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             {pick(product as unknown as Record<string, unknown>, 'name', locale)}
           </h1>
           <p className="mt-3 text-lg text-brass">{formatMoney(product.price_cents, locale)}</p>
+          {demo ? (
+            <p className="mt-2 inline-block border border-brass/50 bg-ivory/90 px-2 py-1 text-[9px] uppercase tracking-[0.18em] text-brass">
+              {t(locale, 'product.demoChip')}
+            </p>
+          ) : null}
           <p className="mt-5 text-sm leading-relaxed text-ink/70">
             {pick(product as unknown as Record<string, unknown>, 'summary', locale)}
           </p>

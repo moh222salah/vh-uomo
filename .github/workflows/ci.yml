@@ -1,23 +1,132 @@
 name: CI
 
+# Runs on every pull request and on main. Nothing here deploys: the workflow only
+# proves the build, the tests and the journey. Deployment is a separate, gated step.
+
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
-  verify:
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      - run: npm run lint
+
+  verify:
+    name: Typecheck, unit tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit and database tests (PGlite)
+        run: npm test
+      - name: Production build
+        run: npm run build
+
+  e2e:
+    name: Journey on a real Postgres (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
         env:
-          SESSION_SECRET: ci-only-secret
-          SEED_DEMO: 'true'
+          POSTGRES_USER: vh
+          POSTGRES_PASSWORD: vh
+          POSTGRES_DB: vh_uomo
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vh -d vh_uomo"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # A throwaway database that exists only for this job. sslmode=disable is correct
+      # for loopback; the app still validates certificates for every remote database.
+      DATABASE_URL: postgres://vh:vh@127.0.0.1:5432/vh_uomo?sslmode=disable
+      SITE_URL: http://127.0.0.1:3010
+      SEED_DEMO: 'true'
+      SEED_OWNER_EMAIL: owner@vhuomo.example
+      SEED_OWNER_PASSWORD: ci-${{ github.run_id }}-Owner1
+      SEED_STAFF_PASSWORD: ci-${{ github.run_id }}-Staff1
+      SEED_CLIENT_PASSWORD: ci-${{ github.run_id }}-Client1
+      E2E_OWNER_EMAIL: owner@vhuomo.example
+      E2E_OWNER_PASSWORD: ci-${{ github.run_id }}-Owner1
+      E2E_CHANNEL: bundled
+      E2E_PORT: '3010'
+      # The suites write their evidence into the workspace so the job can keep it;
+      # the defaults point at a sandbox path that does not exist on a runner.
+      E2E_SHOT_DIR: ${{ github.workspace }}/artifacts/shots
+      E2E_PERF_OUT: ${{ github.workspace }}/artifacts/perf.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Install the browser Playwright drives
+        run: npx playwright install --with-deps chromium
+      - name: Production build
+        run: npm run build
+      - name: Start the production server
+        run: |
+          set -euo pipefail
+          npm run start -- -p 3010 > /tmp/vh-server.log 2>&1 &
+          for attempt in $(seq 1 90); do
+            if curl -sf -o /dev/null http://127.0.0.1:3010/robots.txt; then
+              echo "server answered on attempt ${attempt}"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "server did not answer within 90s"
+          tail -n 80 /tmp/vh-server.log
+          exit 1
+      - name: Journey, atelier booking, performance and visual pass
+        run: |
+          mkdir -p artifacts/shots
+          npm run test:e2e
+      - name: Server log
+        if: always()
+        run: tail -n 80 /tmp/vh-server.log
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-and-performance-evidence
+          path: |
+            artifacts
+            test-results
+            playwright-report
+          retention-days: 7
+          if-no-files-found: ignore

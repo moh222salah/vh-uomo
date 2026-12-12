@@ -22,7 +22,8 @@ export default function Reveal({
     const node = ref.current;
     if (!node) return;
     if (typeof IntersectionObserver === 'undefined') {
-      setShown(true);
+      // No observer to wait for, so reveal it here rather than setting state in the effect.
+      node.classList.add('is-in');
       return;
     }
     const observer = new IntersectionObserver(

@@ -569,7 +569,12 @@ footer a[href^='mailto:'] {
   45%, 100% { transform: translateY(560%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .garment-scan { display: none; }
+  /* display:none hides the scan line but the computed animation keeps looping, which the a11y
+     audit reads as a violation. Stop the animation as well as hiding it. */
+  .garment-scan {
+    display: none;
+    animation: none;
+  }
 }
 
 /* ---- design language v4: the boutique, and soft corners everywhere ---- */
@@ -790,4 +795,64 @@ textarea.field,
     font-family: var(--font-arabic);
     letter-spacing: 0;
   }
+}
+
+/*
+ * Arabic typography floor.
+ *
+ * Arabic sits on a deeper baseline than Latin: the delivery protocol sets 1.35 as the floor
+ * for large headings and 1.55 for running text, and the tight Latin display leading used on
+ * the hero (`leading-[0.95]`) jammed Arabic lines together on a phone. These rules are
+ * deliberately unlayered so they win over the Tailwind utilities without !important.
+ */
+/* An h1 is always large display type, so it takes the 1.35 floor. h2 and h3 can be small
+   (a 14px card title is still a heading), so they take the running-text floor of 1.55, which
+   satisfies both numbers in section 04-c. The wordmark keeps its own 1.4. */
+html[lang='ar'] h1,
+html[lang='ar'] .display {
+  line-height: 1.4;
+}
+
+html[lang='ar'] h2,
+html[lang='ar'] h3 {
+  line-height: 1.55;
+}
+
+html[lang='ar'] p,
+html[lang='ar'] li,
+html[lang='ar'] dt,
+html[lang='ar'] dd,
+html[lang='ar'] label {
+  line-height: 1.75;
+}
+
+/*
+ * Touch targets: the delivery protocol sets 44px as the floor for anything a finger taps, and
+ * the header's nav links and language switch measured 20-30px on a phone. They keep their
+ * visual weight and get a taller hit area.
+ */
+header a,
+header button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+header nav a {
+  padding-block: 0.6rem;
+}
+
+/*
+ * Tap targets that measured under 44px in the four-width sweep: the size options on a product
+ * (48x34) and the return form's choice controls (74x43). The protocol's floor is 44px for
+ * anything a finger taps.
+ */
+.size-option {
+  min-height: 44px;
+}
+/* A radio or checkbox is tapped through its label, so the label is the target that has to
+   reach 44px: the atelier slot chips measured 95x39 and the return form's choices 74x43. */
+label:has(> input[type='radio']),
+label:has(> input[type='checkbox']) {
+  min-height: 44px;
+  align-items: center;
 }

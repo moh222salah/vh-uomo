@@ -1,6 +1,6 @@
 'use server';
 
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { ensureCartToken, addItem, CartError, removeItem, setQty } from '@/lib/cart';
@@ -15,15 +15,40 @@ import {
 import { LOCALE_COOKIE } from '@/lib/i18n';
 import { normalizePhone, passwordProblem, validateCheckout, validateRegistration } from '@/lib/validation';
 import { rateLimit } from '@/lib/ratelimit';
+import { internalFromEnglish, publicPath, toInternal } from '@/lib/routes';
 import { queryOne, run, audit } from '@/lib/db';
 import type { OrderStatus } from '@/lib/types';
 import type { FormState } from '@/lib/forms';
+
+/**
+ * The caller's address, for the form rate limits. Behind Vercel every request carries
+ * x-forwarded-for; a local run has neither header, so it shares one bucket.
+ */
+async function clientKey(scope: string): Promise<string> {
+  const list = await headers();
+  const forwarded = list.get('x-forwarded-for') ?? '';
+  const ip = forwarded.split(',')[0]?.trim() || list.get('x-real-ip') || 'local';
+  return `${scope}:${ip}`;
+}
 
 export async function setLocale(formData: FormData): Promise<void> {
   const locale = formData.get('locale') === 'ar' ? 'ar' : 'en';
   const store = await cookies();
   store.set(LOCALE_COOKIE, locale, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' });
   revalidatePath('/', 'layout');
+
+  // The address is the language now: Arabic at the bare path, English under /en. Setting the
+  // cookie alone left the visitor on the same URL with the same language, so the switch has to
+  // move them to the other address of the page they were reading.
+  const referer = (await headers()).get('referer') ?? '';
+  let internal = '/';
+  try {
+    const pathname = decodeURIComponent(new URL(referer).pathname);
+    internal = internalFromEnglish(pathname) ?? toInternal(pathname) ?? pathname;
+  } catch {
+    internal = '/';
+  }
+  redirect(encodeURI(publicPath(internal, locale)));
 }
 
 export async function addToCartAction(formData: FormData): Promise<void> {
@@ -62,6 +87,13 @@ export async function checkoutAction(_prev: FormState, formData: FormData): Prom
   const parsed = validateCheckout(formData);
   if (!parsed.ok) return { errors: parsed.errors };
 
+  // The limiter runs after validation: a submission the server already refused for its fields
+  // must be answered with those fields, not with a limiter message that hides them.
+  const limit = rateLimit(await clientKey('checkout'), 10, 60 * 60 * 1000);
+  if (!limit.allowed) {
+    return { errors: {}, message: 'Too many orders from this connection. Try again later, or message us on WhatsApp.' };
+  }
+
   const token = await ensureCartToken();
   const user = await getCurrentUser();
   let orderNumber: string;
@@ -73,7 +105,9 @@ export async function checkoutAction(_prev: FormState, formData: FormData): Prom
     throw error;
   }
   revalidatePath('/admin');
-  redirect(`/checkout/success/${orderNumber}`);
+  // The Arabic path is the public address of the confirmation page. Redirecting straight to
+  // the internal English route left the address bar in English after checkout.
+  redirect(encodeURI(`/الدفع/تم/${orderNumber}`));
 }
 
 export async function loginAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -127,6 +161,11 @@ export async function changePasswordAction(_prev: FormState, formData: FormData)
 }
 
 export async function registerAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const limit = rateLimit(await clientKey('register'), 5, 60 * 60 * 1000);
+  if (!limit.allowed) {
+    return { errors: {}, message: 'Too many accounts created from this connection. Try again later.' };
+  }
+
   const parsed = validateRegistration(formData);
   if (!parsed.ok) return { errors: parsed.errors };
   const { name, email, password, phone } = parsed.value;
@@ -199,6 +238,9 @@ export async function requestPriveAction(_prev: FormState, formData: FormData): 
   if (city.length < 2) errors.city = 'Enter your city.';
   if (Object.keys(errors).length > 0) return { errors };
 
+  const limit = rateLimit(await clientKey('prive'), 5, 60 * 60 * 1000);
+  if (!limit.allowed) return { errors: {}, message: 'You have already asked for membership. The maison will be in touch.' };
+
   const user = await getCurrentUser();
   const existing = await queryOne<{ id: number }>('SELECT id FROM prive_requests WHERE email = ?', [email]);
   if (!existing) {
@@ -261,6 +303,9 @@ export async function adminUpdateStockAction(formData: FormData): Promise<void> 
 
 /** Stores the WhatsApp number a customer adds on the confirmation page. */
 export async function saveOrderPhoneAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const limit = rateLimit(await clientKey('order-phone'), 10, 15 * 60 * 1000);
+  if (!limit.allowed) return { errors: {}, message: 'Too many attempts. Try again in a few minutes.' };
+
   const orderNumber = String(form.get('order_number') ?? '').trim();
   const phone = normalizePhone(String(form.get('phone') ?? ''));
   if (!phone) {

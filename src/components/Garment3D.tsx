@@ -158,7 +158,8 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         const cctx = clothCanvas.getContext('2d');
         const bctx = bumpCanvas.getContext('2d');
         if (cctx && bctx) {
-          cctx.fillStyle = '#0a0a0c';
+          // Not pure black: a black base flattens every weave detail the light could catch.
+          cctx.fillStyle = '#14161f';
           cctx.fillRect(0, 0, 512, 512);
           bctx.fillStyle = '#808080';
           bctx.fillRect(0, 0, 512, 512);
@@ -182,8 +183,24 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
               bctx.stroke();
             }
           }
-          for (let i = 0; i < 9000; i += 1) {
-            cctx.fillStyle = `rgba(120,124,140,${0.03 + Math.random() * 0.05})`;
+          // a second, finer twill pass so the cloth reads at close range, not just at a glance
+          for (let y = 0; y < 512; y += 3) {
+            const dir = Math.floor(y / 32) % 2 === 0 ? 1 : -1;
+            cctx.strokeStyle = 'rgba(96,100,116,0.28)';
+            cctx.lineWidth = 0.8;
+            cctx.beginPath();
+            cctx.moveTo(0, y);
+            cctx.lineTo(512, y + 3 * dir);
+            cctx.stroke();
+            bctx.strokeStyle = 'rgba(255,255,255,0.32)';
+            bctx.lineWidth = 0.8;
+            bctx.beginPath();
+            bctx.moveTo(0, y);
+            bctx.lineTo(512, y + 3 * dir);
+            bctx.stroke();
+          }
+          for (let i = 0; i < 26000; i += 1) {
+            cctx.fillStyle = `rgba(140,146,166,${0.04 + Math.random() * 0.07})`;
             cctx.fillRect(Math.random() * 512, Math.random() * 512, 1, 1);
           }
         }
@@ -199,13 +216,18 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         const woolProps = {
           map: woolMap,
           bumpMap: woolBump,
-          bumpScale: 2.2,
-          roughness: 0.78,
+          // Worsted wool: a deep bump so the twill casts its own micro-shadow, a roughness map so
+          // the gloss breaks up across the cloth, and a sheen that catches the rim light.
+          bumpScale: 4.6,
+          roughness: 0.92,
+          roughnessMap: woolBump,
           metalness: 0,
-          sheen: 0.55,
-          sheenRoughness: 0.5,
-          sheenColor: new THREE.Color(0x8d93a8),
-          envMapIntensity: 1.1,
+          sheen: 0.95,
+          sheenRoughness: 0.32,
+          sheenColor: new THREE.Color(0xb9c0d6),
+          clearcoat: 0.14,
+          clearcoatRoughness: 0.55,
+          envMapIntensity: 1.35,
           side: THREE.DoubleSide,
           transparent: true,
           opacity: 1,
@@ -476,7 +498,8 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
           { y: 1.49, w: 0.1, d: 0.082 },
         ]);
         const shirt = new THREE.Mesh(loft(SHIRT, { rows: 50, cols: 72 }), poplin);
-        garment.add(shirt);
+        // The form is not added to the scene: the protocol bans mannequin-like 3D figures, so the
+        // jacket assembles on its own (DECISIONS D-09).
         const collarShirt = new THREE.Mesh(
           loft(
             sec([
@@ -488,13 +511,13 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
           ),
           poplin,
         );
-        garment.add(collarShirt);
+        // collar shirt stays off the scene with the form
         // shirt collar points
         for (const side of [-1, 1]) {
           const point = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 0.005), poplin);
           point.position.set(side * 0.05, 1.495, 0.088);
           point.rotation.set(0.2, side * -0.45, side * -0.3);
-          garment.add(point);
+          // collar point stays off the scene with the form
         }
 
         // the form's neck and its turned walnut cap
@@ -505,7 +528,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         const capRing = new THREE.Mesh(new THREE.TorusGeometry(0.067, 0.006, 10, 40), brass);
         capRing.rotation.x = Math.PI / 2;
         capRing.position.y = 1.612;
-        garment.add(neckForm, cap, capRing);
+        // neck and walnut cap stay off the scene with the form
 
         // ---- tie: a knot, a blade, in wine silk
         const tieBlade = new THREE.Mesh(
@@ -526,7 +549,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         knot.position.set(0, 1.43, 0.112);
         const tie = new THREE.Group();
         tie.add(tieBlade, knot);
-        garment.add(tie);
+        // the tie needs a shirt under it; both stay off the scene
 
         // ---- sleeves, pitched forward as a relaxed arm hangs, with a shirt cuff
         const sleeveParts: InstanceType<typeof THREE.Object3D>[] = [];
@@ -565,7 +588,8 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
           const link = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.012, 16), brass);
           link.rotation.z = Math.PI / 2;
           link.position.set(side * (0.332 + 0.048), 0.715, 0.07);
-          garment.add(sleeve, shoulder, cuff, hand, link);
+          // the sleeves and cuffs belong to the jacket; the hand is the form's, so it stays off
+          garment.add(sleeve, shoulder, cuff, link);
           sleeveParts.push(link);
         }
 
@@ -591,7 +615,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
           shoe.position.set(side * 0.094, 0.045, 0.08);
           const heel = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.03, 0.07), leather);
           heel.position.set(side * 0.094, 0.015, -0.02);
-          garment.add(leg, shoe, heel);
+          // legs and shoes stay off the scene with the form
         }
 
         // ---- chest pocket, a folded white square and the buttons
@@ -628,7 +652,7 @@ export default function Garment3D({ posterSrc, posterSrcSet, alt, className = ''
         }
         const tieBar = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.006, 0.01), brass);
         tieBar.position.set(0, 1.16, 0.163);
-        garment.add(tieBar);
+
 
         const buttons: InstanceType<typeof THREE.Mesh>[] = [];
         for (const y of [1.0, 0.89]) {

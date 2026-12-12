@@ -69,8 +69,11 @@ if (!match) throw new Error('no order number on the success page');
 
 log('== admin');
 await page.goto(`${BASE}/account/login`, { waitUntil: 'networkidle2' });
-await page.type('#email', process.env.ADMIN_EMAIL ?? 'owner@vhuomo.example');
-await page.type('#password', process.env.ADMIN_PASSWORD ?? 'ChangeMe!2026');
+const adminEmail = process.env.ADMIN_EMAIL ?? 'owner@vhuomo.example';
+const adminPassword = process.env.ADMIN_PASSWORD;
+if (!adminPassword) throw new Error('ADMIN_PASSWORD is not set: this check signs in as the owner, so there is no default.');
+await page.type('#email', adminEmail);
+await page.type('#password', adminPassword);
 const loginBtn = await page.$('form button[type=submit]');
 await loginBtn.click();
 await wait(3000);

@@ -11,11 +11,11 @@ export default function CountUp({ to, className = '' }: { to: number; className?
     const node = ref.current;
     if (!node) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver === 'undefined') return;
-    setValue(0);
     let frame = 0;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry?.isIntersecting) return;
       observer.disconnect();
+      setValue(0);
       const start = performance.now();
       const run = (now: number) => {
         const k = Math.min(1, (now - start) / 1600);
