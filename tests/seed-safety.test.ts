@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const queryOne = vi.fn();
 const run = vi.fn();
@@ -6,6 +6,7 @@ const transaction = vi.fn();
 vi.mock('@/lib/db', () => ({ db: vi.fn(), queryOne, run, transaction }));
 
 describe('production demo-seed safety', () => {
+  afterEach(() => vi.unstubAllEnvs());
   beforeEach(() => {
     vi.resetModules();
     queryOne.mockReset().mockResolvedValue({ count: 0 });
