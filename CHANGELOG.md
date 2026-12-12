@@ -118,3 +118,10 @@ matters, what did **not** change.
 - Added tests for all-or-nothing validation, row locks and audit writes.
 - No production stock values were changed.
 
+## 2026-12-12 — Fabric catalogue management
+- Added staff-only bilingual fabric authoring with supplier/mill, composition, weight (GSM), season and bilingual care notes.
+- Fabric records are inserted transactionally with slug uniqueness checks and authenticated audit attribution.
+- Added `/الإدارة/الخامات` to the console navigation; the product authoring form can now link a product to a newly managed fabric.
+- Added tests for successful fabric creation and weight validation.
+- No live fabric records were created or changed.
+
