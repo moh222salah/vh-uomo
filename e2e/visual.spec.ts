@@ -160,6 +160,28 @@ async function measure(page: Page): Promise<Measurement> {
   });
 }
 
+/**
+ * Evidence capture. Headless Chromium sometimes refuses a full-page capture on a tall page
+ * ("Unable to capture screenshot", seen on collections at 1440). The screenshot is evidence,
+ * not an assertion: retry once, then fall back to the viewport so the page's layout, control
+ * and line-height checks still decide the test.
+ */
+async function capture(page: Page, file: string): Promise<void> {
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      await page.screenshot({ path: file, fullPage: true, animations: 'disabled', caret: 'hide' });
+      return;
+    } catch (error) {
+      if (attempt === 2) {
+        console.log(`[screenshot] full-page capture failed twice (${(error as Error).message}); falling back to the viewport`);
+        await page.screenshot({ path: file, animations: 'disabled', caret: 'hide' });
+        return;
+      }
+      await page.waitForTimeout(500);
+    }
+  }
+}
+
 for (const target of PAGES) {
   test(`${target.name} holds its width and its controls`, async ({ page }) => {
     const width = page.viewportSize()?.width ?? 0;
@@ -176,7 +198,7 @@ for (const target of PAGES) {
     const response = await page.goto(encodeURI(target.path), { waitUntil: 'domcontentloaded' });
     expect(response?.status(), `${target.name} answers with the expected status`).toBe(target.status ?? 200);
     await settle(page);
-    await page.screenshot({ path: `${OUT}/${target.name}-${width}.png`, fullPage: true, animations: 'disabled', caret: 'hide' });
+    await capture(page, `${OUT}/${target.name}-${width}.png`);
 
     const found = await measure(page);
     console.log(
