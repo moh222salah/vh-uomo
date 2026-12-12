@@ -1,0 +1,25 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const queryOne = vi.fn();
+const run = vi.fn();
+const transaction = vi.fn();
+vi.mock('@/lib/db', () => ({ db: vi.fn(), queryOne, run, transaction }));
+
+describe('production demo-seed safety', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    queryOne.mockReset().mockResolvedValue({ count: 0 });
+    run.mockReset();
+    transaction.mockReset();
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('SEED_DEMO', 'true');
+    vi.stubEnv('ALLOW_PRODUCTION_DEMO_SEED', '');
+  });
+
+  it('does not write demo records in production without the explicit second opt-in', async () => {
+    const { ensureSeed } = await import('@/lib/seed');
+    await ensureSeed();
+    expect(run).not.toHaveBeenCalled();
+    expect(transaction).not.toHaveBeenCalled();
+  });
+});
