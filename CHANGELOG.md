@@ -86,3 +86,10 @@ matters, what did **not** change.
 - Prevented concurrent/repeated cancellation attempts from restoring the same inventory more than once.
 - Added database-backed coverage for cancellation inventory restoration and rejected duplicate cancellation.
 - No production data or deployment was changed.
+
+## 2026-12-12 — OpenAPI implementation parity
+- Replaced planned-only API paths with the exact Laravel v1 routes that currently exist: health, locale metadata and the rate-limited public intake endpoint.
+- Documented the accepted request types, field constraints, response envelope and HTTP validation/rate-limit responses.
+- Explicitly marked Next.js as the current operational system of record until Laravel domain modules and authorization parity are implemented and verified.
+- Documentation only; no application runtime or production data was changed.
+
