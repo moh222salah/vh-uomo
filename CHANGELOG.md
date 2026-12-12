@@ -93,3 +93,8 @@ matters, what did **not** change.
 - Explicitly marked Next.js as the current operational system of record until Laravel domain modules and authorization parity are implemented and verified.
 - Documentation only; no application runtime or production data was changed.
 
+## 2026-12-12 — Laravel system endpoint tests
+- Added feature coverage for the implemented health and locale metadata endpoints.
+- Verifies Arabic RTL negotiation and safe English LTR fallback for unsupported locales.
+- Tests are isolated from persistence and do not alter any production data.
+
