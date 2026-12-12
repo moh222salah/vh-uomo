@@ -111,3 +111,10 @@ matters, what did **not** change.
 - Added tests for successful product creation, variant creation and invalid bilingual content.
 - Product image upload and multi-colour authoring remain unbuilt; no product was added to production data.
 
+## 2026-12-12 — Atomic inventory sheet updates
+- Stock-sheet submissions now validate every row before writing any row.
+- Updates execute in one database transaction with row locks, and each stock-change audit entry commits atomically with its inventory update.
+- Duplicate conflicting values for the same variant are rejected before the transaction starts.
+- Added tests for all-or-nothing validation, row locks and audit writes.
+- No production stock values were changed.
+
