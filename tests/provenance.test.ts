@@ -28,13 +28,14 @@ describe('catalogue provenance', () => {
   it('records a licence and a source page for every photograph the storefront uses', async () => {
     const { listCollections, listProducts } = await import('@/lib/catalog');
     const { collectionPhoto, photos, productPhoto } = await import('@/lib/imagery');
-    const { PHOTO_PROVENANCE } = await import('@/lib/provenance');
+    const { PHOTO_PROVENANCE, isGenerated } = await import('@/lib/provenance');
 
     const used = new Set<string>();
     for (const product of await listProducts({ limit: 60 })) used.add(productPhoto(product.slug).name);
     for (const collection of await listCollections()) used.add(collectionPhoto(collection.slug).name);
 
     for (const name of used) {
+      if (isGenerated(name)) continue; // generated studio set: labelled as illustration, no source page
       const provenance = PHOTO_PROVENANCE[name as keyof typeof PHOTO_PROVENANCE];
       expect(provenance, name).toBeDefined();
       expect(provenance.licence).toBe('Pexels License');

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { listCollections, listProducts } from '@/lib/catalog';
 
 import { productPhoto } from '@/lib/imagery';
-import { catalogueStatus, PHOTO_PROVENANCE, PROVENANCE_STATEMENT, PRODUCT_PROVENANCE } from '@/lib/provenance';
+import { catalogueStatus, isGenerated, PHOTO_PROVENANCE, photoProvenance, PROVENANCE_STATEMENT, PRODUCT_PROVENANCE } from '@/lib/provenance';
 
 /**
  * The catalogue's provenance as data, so any surface can label a piece without
@@ -36,10 +36,10 @@ export async function GET() {
         note: PRODUCT_PROVENANCE[product.slug]?.note ?? null,
         photo: {
           name: photo.name,
-          status: 'stock' as const,
-          licence: PHOTO_PROVENANCE[photo.name].licence,
-          licenceUrl: PHOTO_PROVENANCE[photo.name].licenceUrl,
-          sourceUrl: PHOTO_PROVENANCE[photo.name].sourceUrl,
+          status: isGenerated(photo.name) ? ('generated' as const) : ('stock' as const),
+          licence: photoProvenance(photo.name).licence,
+          licenceUrl: photoProvenance(photo.name).licenceUrl,
+          sourceUrl: photoProvenance(photo.name).sourceUrl,
         },
       };
     }),
