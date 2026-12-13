@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Fraunces, Inter, Noto_Sans_Arabic } from 'next/font/google';
+import { Alexandria, Amiri, Bodoni_Moda, Jost } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -12,9 +12,10 @@ import { siteUrl } from '@/lib/site';
 import JsonLd from '@/components/JsonLd';
 import { organisationLd, websiteLd } from '@/lib/seo';
 
-const display = Fraunces({ subsets: ['latin'], weight: ['300', '400', '500'], style: ['normal'], variable: '--font-fraunces', display: 'swap' });
-const sans = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-const arabic = Noto_Sans_Arabic({ subsets: ['arabic', 'latin'], variable: '--font-noto-arabic', display: 'swap' });
+const display = Bodoni_Moda({ subsets: ['latin'], weight: ['400', '500'], style: ['normal'], variable: '--font-bodoni', display: 'swap' });
+const sans = Jost({ subsets: ['latin'], variable: '--font-jost', display: 'swap' });
+const arabic = Alexandria({ subsets: ['arabic', 'latin'], variable: '--font-alexandria', display: 'swap' });
+const arabicDisplay = Amiri({ subsets: ['arabic'], weight: ['400', '700'], variable: '--font-amiri', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -60,7 +61,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale} dir={dir(locale)} className={`${display.variable} ${sans.variable} ${arabic.variable}`}>
+    <html lang={locale} dir={dir(locale)} className={`${display.variable} ${sans.variable} ${arabic.variable} ${arabicDisplay.variable}`}>
       <body className="min-h-screen bg-ivory text-ink antialiased">
         {/* The house and the site itself. No address, no telephone, no opening hours:
             the maison has not supplied them, and an invented one in structured data is

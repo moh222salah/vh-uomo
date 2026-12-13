@@ -1,0 +1,151 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+
+/**
+ * Turns the tuxedo of the hero render itself. The jacket is cut out of the picture, the wall
+ * behind it is filled in, and the cutout swings on its stand as a curved surface. Under
+ * prefers-reduced-motion nothing is drawn and the still picture shows.
+ */
+const SOURCE = '/maison/maison-rotunda-1344.webp';
+const BOX = { x: 590, y: 240, w: 166, h: 250 };
+const AXIS = 672;
+const MID = 365;
+const HALF = 70;
+const DEPTH = 30;
+const FOCAL = 700;
+const SCALE = 3;
+const OUTLINE: [number, number][] = [[667, 254], [671, 252], [676, 254], [677, 259], [675, 264], [674, 271], [676, 275], [684, 277], [686, 281], [687, 287], [689, 290], [695, 295], [708, 303], [720, 306], [728, 309], [732, 316], [735, 328], [737, 349], [738, 367], [739, 390], [740, 413], [740, 435], [740, 452], [737, 457], [736, 462], [728, 463], [720, 461], [719, 455], [717, 444], [716, 431], [714, 449], [712, 465], [709, 472], [701, 475], [693, 474], [689, 470], [685, 459], [659, 459], [655, 470], [647, 475], [638, 475], [626, 472], [623, 468], [623, 458], [626, 431], [623, 449], [624, 461], [616, 463], [608, 463], [604, 455], [604, 444], [606, 424], [606, 401], [607, 376], [608, 353], [612, 330], [615, 314], [618, 309], [628, 305], [640, 301], [654, 292], [657, 287], [658, 281], [659, 277], [668, 275], [669, 271], [668, 264], [667, 259]];
+
+function layer() {
+  const canvas = document.createElement('canvas');
+  canvas.width = BOX.w * SCALE;
+  canvas.height = BOX.h * SCALE;
+  return canvas.getContext('2d', { willReadFrequently: true })!;
+}
+
+function outline(ctx: CanvasRenderingContext2D) {
+  ctx.beginPath();
+  OUTLINE.forEach(([x, y]) => ctx.lineTo((x - BOX.x) * SCALE, (y - BOX.y) * SCALE));
+  ctx.closePath();
+}
+
+function cutout(image: HTMLImageElement) {
+  const ctx = layer();
+  outline(ctx);
+  ctx.clip();
+  ctx.drawImage(image, BOX.x, BOX.y, BOX.w, BOX.h, 0, 0, ctx.canvas.width, ctx.canvas.height);
+  return ctx.canvas;
+}
+
+/** The wall behind the jacket: each row is blended between the pixels on either side of it. */
+function backWall(image: HTMLImageElement) {
+  const { width, height } = layer().canvas;
+  const mask = layer();
+  outline(mask);
+  mask.fill();
+  mask.lineWidth = 3 * SCALE;
+  mask.stroke();
+  const alpha = mask.getImageData(0, 0, width, height).data;
+  const ctx = layer();
+  ctx.drawImage(image, BOX.x, BOX.y, BOX.w, BOX.h, 0, 0, width, height);
+  const picture = ctx.getImageData(0, 0, width, height);
+  const source = picture.data;
+
+  const rows = Array.from({ length: height }, (_, y) => {
+    let first = -1;
+    let last = -1;
+    for (let x = 0; x < width; x++) {
+      if (alpha[(y * width + x) * 4 + 3]! > 0) {
+        if (first < 0) first = x;
+        last = x;
+      }
+    }
+    if (first < 0) return null;
+    const sample = (from: number) =>
+      [0, 1, 2].map((channel) => {
+        let sum = 0;
+        for (let x = from; x < from + 24; x++) sum += source[(y * width + Math.min(width - 1, Math.max(0, x))) * 4 + channel]!;
+        return sum / 24;
+      });
+    return { first, last, left: sample(first - 24), right: sample(last + 1) };
+  });
+
+  const output = ctx.createImageData(width, height);
+  rows.forEach((row, y) => {
+    if (!row) return;
+    const near = rows.slice(Math.max(0, y - 18), y + 19).filter((other) => other !== null);
+    for (let x = row.first; x <= row.last; x++) {
+      const at = (y * width + x) * 4;
+      if (!alpha[at + 3]) continue;
+      const t = (x - row.first) / Math.max(1, row.last - row.first);
+      for (let c = 0; c < 3; c++) {
+        output.data[at + c] = near.reduce((sum, other) => sum + other.left[c]! * (1 - t) + other.right[c]! * t, 0) / near.length;
+      }
+      output.data[at + 3] = alpha[at + 3]!;
+    }
+  });
+  ctx.putImageData(output, 0, 0);
+  return ctx.canvas;
+}
+
+function project(x: number, angle: number): [number, number] {
+  const z = DEPTH * Math.max(0, 1 - (x / HALF) ** 2);
+  const scale = FOCAL / (FOCAL + x * Math.sin(angle));
+  return [(x * Math.cos(angle) + z * Math.sin(angle)) * scale, scale];
+}
+
+const tint = (amount: number) => (amount > 0 ? `rgba(255, 222, 165, ${amount * 0.22})` : `rgba(0, 0, 0, ${-amount * 0.6})`);
+
+export default function HeroSuit() {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const image = new Image();
+    let frame = 0;
+    image.onload = () => {
+      const suit = cutout(image);
+      const wall = backWall(image);
+      const turned = layer();
+      const { width, height } = turned.canvas;
+      canvas.width = width;
+      canvas.height = height;
+
+      const draw = (time: number) => {
+        const angle = Math.sin((time / 9000) * Math.PI * 2) * 0.48;
+        turned.globalCompositeOperation = 'source-over';
+        turned.clearRect(0, 0, width, height);
+        for (let column = 0; column < width; column++) {
+          const [from, scale] = project(column / SCALE + BOX.x - AXIS, angle);
+          const [to] = project((column + 1) / SCALE + BOX.x - AXIS, angle);
+          turned.drawImage(suit, column, 0, 1, height, (AXIS - BOX.x + from) * SCALE, (MID - BOX.y) * SCALE * (1 - scale), (to - from) * SCALE + 0.6, height * scale);
+        }
+        const light = turned.createLinearGradient(0, 0, width, 0);
+        light.addColorStop(0, tint(angle));
+        light.addColorStop(0.5, 'rgba(0, 0, 0, 0)');
+        light.addColorStop(1, tint(-angle));
+        turned.globalCompositeOperation = 'source-atop';
+        turned.fillStyle = light;
+        turned.fillRect(0, 0, width, height);
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.drawImage(wall, 0, 0);
+        ctx.drawImage(turned.canvas, 0, 0);
+        frame = requestAnimationFrame(draw);
+      };
+      frame = requestAnimationFrame(draw);
+    };
+    image.src = SOURCE;
+
+    return () => {
+      image.onload = null;
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return <canvas ref={ref} className="maison-hero-suit" />;
+}
