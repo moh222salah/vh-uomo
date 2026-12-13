@@ -403,20 +403,6 @@ header.sticky {
   box-shadow: 0 1px 0 rgba(217, 185, 122, 0.08), 0 20px 40px -30px rgba(0, 0, 0, 0.8);
 }
 
-/* footer wordmark */
-.footer-mark {
-  font-family: var(--font-display);
-  -webkit-text-stroke: 1px rgba(239, 233, 223, 0.16);
-  color: transparent;
-  background: linear-gradient(100deg, transparent 30%, rgba(217, 185, 122, 0.5) 50%, transparent 70%) no-repeat -100% 0 / 60% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  transition: background-position 1600ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.footer-mark:hover {
-  background-position: 200% 0;
-}
-
 /* 404 */
 .float-404 {
   animation: vh-float404 6s ease-in-out infinite alternate;
@@ -577,53 +563,8 @@ footer a[href^='mailto:'] {
   }
 }
 
-/* ---- design language v4: the boutique, and soft corners everywhere ---- */
+/* ---- design language v4: soft corners everywhere ---- */
 
-.boutique {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  --px: 0;
-  --py: 0;
-}
-.boutique-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.62;
-  filter: saturate(0.92);
-}
-.boutique-vignette {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgba(11, 10, 9, 0.93) 0%, rgba(11, 10, 9, 0.7) 38%, rgba(11, 10, 9, 0.2) 70%, rgba(11, 10, 9, 0.55) 100%),
-    linear-gradient(180deg, rgba(11, 10, 9, 0.55), transparent 22%, transparent 78%, rgba(11, 10, 9, 0.95));
-}
-[dir='rtl'] .boutique-vignette {
-  transform: scaleX(-1);
-}
-.layer-back { transform: translate(calc(var(--px) * -10px), calc(var(--py) * -6px)); }
-.layer-mid { transform: translate(calc(var(--px) * -22px), calc(var(--py) * -10px)); }
-.layer-front { transform: translate(calc(var(--px) * -38px), calc(var(--py) * -14px)); }
-.suit-sway {
-  animation: vh-sway 7s ease-in-out infinite alternate;
-  animation-delay: var(--d, 0s);
-}
-@keyframes vh-sway {
-  from { transform: translate(var(--tx, 0), 0) rotate(-1.1deg); }
-  to { transform: translate(var(--tx, 0), 0) rotate(1.1deg); }
-}
-.cone {
-  animation: vh-cone 6s ease-in-out infinite alternate;
-  animation-delay: var(--d, 0s);
-}
-@keyframes vh-cone {
-  from { opacity: 0.55; }
-  to { opacity: 1; }
-}
 .showpiece::after {
   content: '';
   position: absolute;
@@ -774,7 +715,7 @@ textarea.field,
   to { transform: rotate(4deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .suit-sway, .cone, .rail-grid > *::before { animation: none; }
+  .rail-grid > *::before { animation: none; }
   .group:hover .icon-draw path { animation: none; }
 }
 
@@ -855,4 +796,215 @@ label:has(> input[type='radio']),
 label:has(> input[type='checkbox']) {
   min-height: 44px;
   align-items: center;
+}
+
+
+/* ---- design language v5: the maison in pictures, and the house mark ---- */
+
+/* the mark in the header and footer */
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 0.75rem;
+}
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.brand-lockup-mark {
+  height: 2.5rem;
+  width: auto;
+  filter: drop-shadow(0 6px 18px rgba(217, 185, 122, 0.22));
+  transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 600ms ease;
+}
+.brand-link:hover .brand-lockup-mark,
+.brand-link:focus-visible .brand-lockup-mark {
+  transform: translateY(-2px) scale(1.04);
+  filter: drop-shadow(0 8px 24px rgba(217, 185, 122, 0.45));
+}
+.brand-lockup-word {
+  display: none;
+  flex-direction: column;
+  line-height: 1;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+.brand-lockup-word > span:first-child {
+  font-size: 1.15rem;
+  letter-spacing: 0.34em;
+  color: var(--color-ink);
+}
+.brand-lockup-word > span:last-child {
+  margin-top: 0.4rem;
+  font-size: 0.5625rem;
+  letter-spacing: 0.62em;
+  color: var(--color-brass);
+}
+@media (min-width: 400px) {
+  .brand-lockup-word {
+    display: flex;
+  }
+}
+.footer-brand {
+  display: flex;
+  align-items: center;
+}
+.footer-logo {
+  width: clamp(11rem, 26vw, 16rem);
+  height: auto;
+  filter: drop-shadow(0 20px 50px rgba(217, 185, 122, 0.22));
+}
+
+/* hero: three renders dissolving into one another */
+.maison-hero {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #0b0a09;
+}
+.maison-hero-frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: vh-hero-cycle 30s linear infinite;
+  animation-delay: calc(var(--i) * 10s - 3s);
+}
+.maison-hero-frame:first-child {
+  opacity: 1;
+}
+/* Push the mannequin behind the showpiece card, away from the headline. The card sits at the
+   inline-end in LTR and at the inline-start in RTL, so the shift flips with the direction. */
+.maison-hero-frame > img {
+  transform: scale(1.26) translateX(11%);
+}
+[dir='rtl'] .maison-hero-frame > img {
+  transform: scale(1.26) translateX(-11%);
+}
+.maison-hero-frame img {
+  transform-origin: 50% 60%;
+  animation: vh-hero-drift 30s ease-in-out infinite;
+  animation-delay: inherit;
+}
+@keyframes vh-hero-cycle {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  33% { opacity: 1; }
+  41% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes vh-hero-drift {
+  0% { scale: 1; }
+  41% { scale: 1.07; }
+  100% { scale: 1.07; }
+}
+.maison-hero-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(11, 10, 9, 0.95) 0%, rgba(11, 10, 9, 0.8) 45%, rgba(11, 10, 9, 0.35) 75%, rgba(11, 10, 9, 0.6) 100%),
+    linear-gradient(180deg, rgba(11, 10, 9, 0.55), transparent 24%, transparent 70%, rgba(11, 10, 9, 0.97));
+}
+[dir='rtl'] .maison-hero-vignette {
+  transform: scaleX(-1);
+}
+
+/* the gallery */
+.maison-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-stone);
+  border-radius: 1.5rem;
+  background: var(--color-mist);
+  aspect-ratio: 4 / 3;
+  isolation: isolate;
+}
+.maison-frame-wide {
+  aspect-ratio: 16 / 9;
+}
+@media (min-width: 768px) {
+  .maison-frame-wide {
+    aspect-ratio: 21 / 9;
+  }
+}
+.maison-frame img {
+  transition: transform 1600ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 900ms ease;
+}
+.maison-frame:hover img {
+  transform: scale(1.04);
+}
+.maison-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 55%, rgba(11, 10, 9, 0.82));
+}
+.maison-badge {
+  position: absolute;
+  inset-block-start: 0.9rem;
+  inset-inline-start: 0.9rem;
+  z-index: 2;
+  border: 1px solid rgba(239, 233, 223, 0.22);
+  border-radius: 999px;
+  background: rgba(11, 10, 9, 0.62);
+  padding: 0.3rem 0.75rem;
+  font-size: 0.625rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(239, 233, 223, 0.85);
+  backdrop-filter: blur(10px);
+}
+.maison-caption {
+  position: absolute;
+  inset-inline: 1.1rem;
+  inset-block-end: 1rem;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--color-ink);
+}
+
+/* closing band over a render */
+.maison-band {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.maison-band-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.maison-band-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(11, 10, 9, 0.94), rgba(11, 10, 9, 0.62) 55%, rgba(11, 10, 9, 0.82)),
+    linear-gradient(180deg, rgba(11, 10, 9, 0.5), transparent 30%, rgba(11, 10, 9, 0.7));
+}
+[dir='rtl'] .maison-band-bg::after {
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maison-hero-frame,
+  .maison-hero-frame img {
+    animation: none;
+  }
+  .maison-hero-frame:not(:first-child) {
+    display: none;
+  }
+  .maison-frame img,
+  .brand-lockup-mark {
+    transition: none;
+  }
 }

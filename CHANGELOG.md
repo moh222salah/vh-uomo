@@ -3,6 +3,19 @@
 All notable changes to this project. Newest first. Each entry says what changed and, where it
 matters, what did **not** change.
 
+## 2026-12-13 — House logo and maison imagery
+
+- **Logo.** The supplied logo is traced to SVG (`public/brand/`) and used in the header, the footer, the
+  favicon, the Apple and PWA icons (new `manifest.webmanifest`), the social preview and the Organization
+  structured data.
+- **Home page.** The drawn rail-of-suits backdrop is replaced by a CSS-only crossfade of three maison
+  renders (stops under reduced motion). New "the house, imagined" gallery and a closing band over a render.
+  Every render is labelled as an artist impression.
+- Removed `BoutiqueBackdrop` and its CSS. Catalogue, checkout, accounts, booking and admin are untouched.
+- Checks: `tsc`, `eslint` (0 errors), 53 unit tests pass, production build passes and the home page was
+  screenshotted at 1440 and 390 wide against a local Postgres. The Google Fonts fetch is blocked in this
+  sandbox, so that build used a temporary font fallback that is not committed. Playwright suites were not run.
+
 ## 2026-12-12 — DevOps, CI and the repository's front door (gate G5, items 11 and 12)
 
 - **CI now runs the whole pipeline.** `.github/workflows/ci.yml` has three jobs: `lint`, `verify`

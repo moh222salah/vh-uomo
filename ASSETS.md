@@ -92,8 +92,10 @@ preview can never show a different garment from the page it opens. Generated wit
 | Item | Path | Status |
 | --- | --- | --- |
 | Wordmark "VH UOMO" set in type | rendered from the display face | IMPLEMENTED |
-| Favicon | `src/app/icon.svg`, `src/app/favicon.ico` | IMPLEMENTED, awaiting the house's own mark (C-20) |
-| Apple touch icon | `src/app/apple-icon.png`, `public/apple-touch-icon.png` | IMPLEMENTED, awaiting the house's own mark (C-20) |
+| House logo (lockup and shield) | `public/brand/vh-uomo-logo.svg`, `public/brand/vh-uomo-mark.svg`, traced from the owner-supplied logo | IMPLEMENTED |
+| Favicon | `src/app/icon.svg`, `src/app/favicon.ico` | IMPLEMENTED from the house mark |
+| Apple touch icon, PWA icons | `src/app/apple-icon.png`, `public/apple-touch-icon.png`, `public/brand/vh-uomo-icon-{192,512}.png` | IMPLEMENTED from the house mark |
+| Social preview | `public/og.png` (1200x630, render plus logo) | IMPLEMENTED |
 
 ## 3D and motion
 
@@ -106,10 +108,10 @@ preview can never show a different garment from the page it opens. Generated wit
 
 | Item | Where used | Marked illustrative | Status |
 | --- | --- | --- | --- |
-| (none) | - | - | NOT STARTED |
+| Maison renders (`public/maison/maison-{rotunda,dome,skyline,hall,glow,showroom}-{1344,960,560}.webp`), generated with Gemini and supplied by the owner on 2026-12-13 | Home hero backdrop, "the house, imagined" gallery, closing band (`src/lib/maison.ts`) | Yes: every frame carries the "Artist impression / تصوّر فنّي" label | IMPLEMENTED |
 
-Nothing in the build today is generated imagery. If a generated image is ever used, it gets a
-row here marked illustrative, and the interface says so next to it.
+These renders are not photographs of a premises, stock or clients. `maison-glow` is shipped but not yet
+placed on a page. The owner should confirm the generator's terms allow commercial use.
 
 ## Blocked on the owner
 

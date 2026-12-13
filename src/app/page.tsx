@@ -8,7 +8,10 @@ import Garment3D from '@/components/Garment3D';
 import MemberCard3D from '@/components/MemberCard3D';
 import Tilt from '@/components/Tilt';
 import Icon from '@/components/Icon';
-import BoutiqueBackdrop from '@/components/BoutiqueBackdrop';
+import HeroBackdrop from '@/components/HeroBackdrop';
+import MaisonShowcase from '@/components/MaisonShowcase';
+import MaisonPicture from '@/components/MaisonPicture';
+import { maison } from '@/lib/maison';
 import StagesMaking from '@/components/StagesMaking';
 import { collectionPhoto, photoSrc, photoSrcSet, photos } from '@/lib/imagery';
 import { listCollections, listProducts } from '@/lib/catalog';
@@ -50,7 +53,7 @@ export default async function HomePage() {
   return (
     <div>
       <section className="relative overflow-hidden border-b border-stone">
-        <BoutiqueBackdrop />
+        <HeroBackdrop locale={locale} />
         {/* On a phone the rail of suits sits directly behind the headline, the paragraph and the
             call to action, so the backdrop gets a scrim there. From md up the copy has its own
             column and the backdrop can be seen at full strength. */}
@@ -138,6 +141,8 @@ export default async function HomePage() {
           <span>{ticker.repeat(2)}</span>
         </div>
       </div>
+
+      <MaisonShowcase locale={locale} />
 
       <section className="shell py-20">
         <div className="flex flex-wrap items-end justify-between gap-6">
@@ -310,11 +315,15 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-t border-stone bg-mist/40">
-        <div className="shell flex flex-wrap items-center justify-between gap-6 py-14">
+      <section className="maison-band border-t border-stone">
+        <div className="maison-band-bg" aria-hidden>
+          <MaisonPicture image={maison['maison-showroom']} locale={locale} sizes="100vw" />
+        </div>
+        <div className="shell relative flex flex-wrap items-center justify-between gap-6 py-20">
           <Reveal>
-            <h2 className="text-2xl md:text-[2rem]">{t(locale, 'atelier.title')}</h2>
-            <p className="mt-2 text-xs uppercase tracking-[0.22em] text-ink/45">{t(locale, 'home.fact.address')} · {t(locale, 'footer.hours')}</p>
+            <p className="eyebrow">{t(locale, 'maison.band.note')}</p>
+            <h2 className="mt-4 max-w-[20ch] text-3xl md:text-[2.6rem]">{t(locale, 'maison.band.title')}</h2>
+            <p className="mt-3 text-xs uppercase tracking-[0.22em] text-ink/55">{t(locale, 'home.fact.address')} · {t(locale, 'footer.hours')}</p>
           </Reveal>
           <Reveal delay={90}>
             <Link href="/الأتيليه" className="btn">{t(locale, 'stages.cta')}</Link>

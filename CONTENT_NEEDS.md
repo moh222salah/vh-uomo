@@ -33,7 +33,7 @@ Status vocabulary: **VERIFIED**, **IMPLEMENTED**, **BLOCKED**, **NOT STARTED**.
 | C-17 | Collection and season naming | Home hero, ticker, collection pages | Brand and product fact | BLOCKED |
 | C-18 | Which sizes and colours each piece is cut in, and the stock held | Product page, cart, console | Inventory fact | BLOCKED |
 | C-19 | The public domain, and confirmation that `vh-uomo.vercel.app` stays the canonical host | Every canonical URL, hreflang pair, sitemap, robots | A domain change rewrites every canonical and alternate | BLOCKED |
-| C-20 | Brand files: wordmark, monogram, favicon set | Header, footer, `icon.svg`, `apple-icon.png`, social previews | Brand asset | BLOCKED |
+| C-20 | Brand files: wordmark, monogram, favicon set | Header, footer, `icon.svg`, `apple-icon.png`, social previews | Brand asset | IMPLEMENTED: logo supplied by the owner and traced to SVG on 2026-12-13; owner to confirm the final vector master |
 | C-21 | Licence text for the three typefaces shipped in the build (Fraunces, Inter, Noto Sans Arabic) | Repository licence folder | Font licence must ship with the font | BLOCKED |
 
 ## Demonstration data that is in the build today

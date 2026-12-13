@@ -120,6 +120,15 @@ const STRINGS: Record<string, Entry> = {
   'payment.bank_transfer': { en: 'Bank transfer', ar: 'تحويل بنكي' },
   'payment.atelier': { en: 'Pay at the atelier', ar: 'الدفع في الأتيليه' },
 
+  'maison.eyebrow': { en: 'The house, imagined', ar: 'البيت كما نتصوّره' },
+  'maison.title': { en: 'A room worthy of the fitting.', ar: 'مساحةٌ تليق بالقياس.' },
+  'maison.body': {
+    en: 'A calm hall, warm light and one garment at the centre: the atmosphere VH Uomo is built around. These are artist renders of that idea, not photographs of a premises.',
+    ar: 'قاعة هادئة، وضوء دافئ، وقطعة واحدة في المنتصف: هذه هي الأجواء التي يُبنى عليها VH Uomo. الصور هنا تصوّرات فنّية لهذه الفكرة، وليست صورًا لمقرّ قائم.',
+  },
+  'maison.illustrative': { en: 'Artist impression', ar: 'تصوّر فنّي' },
+  'maison.band.title': { en: 'Your fitting begins in this room.', ar: 'قياسك يبدأ من هذه القاعة.' },
+  'maison.band.note': { en: 'Artist impression of the maison', ar: 'تصوّر فنّي للبيت' },
   'home.ticker': { en: 'Made to measure in Cairo · VH Prive · Atelier fittings · ', ar: 'تفصيل خاص في القاهرة · VH بريفيه · بروفات الأتيليه · ' },
   'home.fact.cairo': { en: 'The house', ar: 'البيت' },
   'home.fact.address': { en: 'Cairo', ar: 'القاهرة' },

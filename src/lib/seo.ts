@@ -143,7 +143,7 @@ export function organisationLd() {
     '@id': `${siteUrl()}/#organisation`,
     name: 'VH Uomo',
     url: siteUrl(),
-    logo: absoluteUrl('/icon.svg'),
+    logo: absoluteUrl('/brand/vh-uomo-icon-512.png'),
     description: 'A Cairo maison for menswear: ready-to-wear tailoring, made-to-measure commissions and the VH Prive membership.',
   };
 }

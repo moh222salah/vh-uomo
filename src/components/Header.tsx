@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import BrandLogo from '@/components/BrandLogo';
 import { setLocale } from '@/app/actions';
 import { getCurrentUser } from '@/lib/auth';
 import { cartCount, readCartToken } from '@/lib/cart';
@@ -14,11 +15,8 @@ export default async function Header({ locale }: { locale: Locale }) {
   return (
     <header className="sticky top-0 z-30 border-b border-stone/80 bg-ivory/85 backdrop-blur-xl">
       <div className="shell flex items-center justify-between gap-6 py-3.5">
-        <Link href="/" className="group flex items-baseline gap-2.5" aria-label="VH Uomo">
-          <span className="font-display text-[26px] leading-none tracking-[0.16em]">VH</span>
-          <span className="hidden text-[9px] uppercase tracking-[0.46em] text-brass transition-opacity group-hover:opacity-70 sm:block">
-            Uomo
-          </span>
+        <Link href="/" className="brand-link" aria-label="VH Uomo">
+          <BrandLogo variant="header" />
         </Link>
 
         <nav className="hidden items-center gap-8 text-[10.5px] uppercase tracking-[0.24em] text-ink/75 md:flex">
