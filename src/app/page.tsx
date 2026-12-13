@@ -4,7 +4,6 @@ import Link from 'next/link';
 import Photo from '@/components/Photo';
 import ProductCard from '@/components/ProductCard';
 import Reveal from '@/components/Reveal';
-import Garment3D from '@/components/Garment3D';
 import MemberCard3D from '@/components/MemberCard3D';
 import Tilt from '@/components/Tilt';
 import Icon from '@/components/Icon';
@@ -54,16 +53,8 @@ export default async function HomePage() {
     <div>
       <section className="relative overflow-hidden border-b border-stone">
         <HeroBackdrop locale={locale} />
-        {/* On a phone the rail of suits sits directly behind the headline, the paragraph and the
-            call to action, so the backdrop gets a scrim there. From md up the copy has its own
-            column and the backdrop can be seen at full strength. */}
-        <div
-          className="pointer-events-none absolute inset-0 md:hidden"
-          style={{ background: 'linear-gradient(to bottom, rgba(8,7,10,0.94) 0%, rgba(8,7,10,0.74) 45%, rgba(8,7,10,0.94) 100%)' }}
-          aria-hidden
-        />
         <div className="hero-aurora" aria-hidden />
-        <div className="shell relative grid items-end gap-10 pb-14 pt-14 md:grid-cols-[1.15fr_0.85fr] md:pb-20 md:pt-20">
+        <div className="shell relative grid items-end gap-10 pb-14 pt-[22rem] md:grid-cols-[1.15fr_0.85fr] md:pb-20 md:pt-20">
           <div>
             <Reveal>
               <div className="flex items-center gap-4">
@@ -110,21 +101,6 @@ export default async function HomePage() {
               </dl>
             </Reveal>
           </div>
-
-          <Reveal delay={140} className="relative">
-            <Tilt>
-            <div className="showpiece relative aspect-[4/5] overflow-hidden border border-stone bg-ivory/55 shadow-[0_50px_120px_-40px_rgba(217,185,122,0.45)]">
-              <Garment3D
-                posterSrc={photoSrc(hero)}
-                posterSrcSet={photoSrcSet(hero)}
-                alt={hero.alt[locale]}
-                className="absolute inset-0 h-full w-full"
-                label={t(locale, 'hero.3d.label')}
-                hint={t(locale, 'hero.3d.hint')}
-              />
-            </div>
-            </Tilt>
-          </Reveal>
         </div>
 
         <div className="overflow-hidden border-t border-stone bg-mist/50 py-3">

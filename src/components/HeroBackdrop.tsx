@@ -1,25 +1,19 @@
+import HeroSuit from '@/components/HeroSuit';
 import MaisonPicture from '@/components/MaisonPicture';
-import { maison, type MaisonName } from '@/lib/maison';
+import { maison } from '@/lib/maison';
 import type { Locale } from '@/lib/types';
 
 /**
- * The picture behind the headline: three renders of the maison that dissolve into one
- * another on a slow loop, each drifting very slightly. It is CSS only, so it costs no
- * JavaScript, and under prefers-reduced-motion it stops on the first frame.
- *
- * The first frame is the largest-contentful-paint image of the page, so it is the only
- * one that loads eagerly.
+ * The picture behind the headline: one render of the maison, with its own tuxedo turning
+ * on the stand. The stage keeps the render's 16:9 so the canvas stays registered on it.
  */
-const FRAMES: MaisonName[] = ['maison-rotunda', 'maison-skyline', 'maison-hall'];
-
 export default function HeroBackdrop({ locale }: { locale: Locale }) {
   return (
     <div className="maison-hero" aria-hidden>
-      {FRAMES.map((name, index) => (
-        <div key={name} className="maison-hero-frame" style={{ ['--i' as string]: index }}>
-          <MaisonPicture image={maison[name]} locale={locale} sizes="100vw" priority={index === 0} />
-        </div>
-      ))}
+      <div className="maison-hero-stage">
+        <MaisonPicture image={maison['maison-rotunda']} locale={locale} sizes="(min-width: 768px) 130vw, 240vw" priority />
+        <HeroSuit />
+      </div>
       <div className="maison-hero-vignette" />
     </div>
   );

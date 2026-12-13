@@ -18,12 +18,12 @@ export default function Footer({ locale }: { locale: Locale }) {
             <p className="mt-3 text-xs leading-relaxed text-ink/60">{t(locale, 'footer.hours')}</p>
             {number ? (
               <a
-                href={whatsAppHref(number, t(locale, 'wa.floatGeneral'))}
+                href={whatsAppHref(number, locale === 'ar' ? 'مرحباً، عندي استفسار عن VH أومو.' : 'Hello, I have a question about VH Uomo.')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-4 inline-block text-[11px] uppercase tracking-[0.24em] text-brass hover:text-ink"
               >
-                {t(locale, 'wa.floatTitle')} ↗
+                {locale === 'ar' ? 'واتساب' : 'WhatsApp'} ↗
               </a>
             ) : null}
           </div>
