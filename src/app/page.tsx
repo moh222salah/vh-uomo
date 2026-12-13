@@ -47,22 +47,21 @@ export default async function HomePage() {
   const heroTitle = t(locale, 'home.hero.title');
   const sentenceBreak = heroTitle.indexOf('. ');
   const accentFrom = sentenceBreak === -1 ? Number.POSITIVE_INFINITY : heroTitle.slice(0, sentenceBreak + 1).split(' ').length;
-  const ticker = t(locale, 'home.ticker');
 
   return (
     <div>
       <section className="relative overflow-hidden border-b border-stone">
         <HeroBackdrop locale={locale} />
         <div className="hero-aurora" aria-hidden />
-        <div className="shell relative grid items-end gap-10 pb-14 pt-[22rem] md:grid-cols-[1.15fr_0.85fr] md:pb-20 md:pt-20">
-          <div>
+        <div className="shell pointer-events-none relative grid items-end gap-10 pb-14 pt-[25rem] md:grid-cols-[1.15fr_0.85fr] md:pb-24 md:pt-24">
+          <div className="pointer-events-auto">
             <Reveal>
               <div className="flex items-center gap-4">
                 <span className="h-px w-12 bg-brass" aria-hidden />
                 <p className="eyebrow">{t(locale, 'home.hero.eyebrow')}</p>
               </div>
             </Reveal>
-            <h1 className={`mt-7 max-w-[22ch] text-[13vw] font-light md:text-[5.4rem] ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[0.95]'}`}>
+            <h1 className={`mt-7 max-w-[22ch] text-[11.5vw] font-light md:text-[5.4rem] ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[0.95] max-md:min-h-[4lh]'}`}>
               {heroTitle
                 .split(' ')
                 .map((word, index) => (
@@ -102,21 +101,7 @@ export default async function HomePage() {
             </Reveal>
           </div>
         </div>
-
-        <div className="overflow-hidden border-t border-stone bg-mist/50 py-3">
-          <div className="marquee-track" aria-hidden>
-            <span className="whitespace-pre text-[10px] uppercase tracking-[0.42em] text-ink/35">{ticker.repeat(3)}</span>
-            <span className="whitespace-pre text-[10px] uppercase tracking-[0.42em] text-ink/35">{ticker.repeat(3)}</span>
-          </div>
-        </div>
       </section>
-
-      <div className="outline-marquee overflow-hidden py-10" aria-hidden>
-        <div className="marquee-track">
-          <span>{ticker.repeat(2)}</span>
-          <span>{ticker.repeat(2)}</span>
-        </div>
-      </div>
 
       <MaisonShowcase locale={locale} />
 
