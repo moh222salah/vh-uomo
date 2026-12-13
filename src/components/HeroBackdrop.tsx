@@ -1,11 +1,4 @@
-/** Studio cut-outs that travel round the ring, in order. */
-const SUITS = ['velvet', 'ivory', 'midnight', 'burgundy', 'royal', 'camel', 'emerald', 'check'];
-const TURN_SECONDS = 48;
-
-/**
- * The picture behind the headline: the studio room, with a ring of suits on their forms
- * turning a full circle in front of it. CSS only; it holds still under reduced motion.
- */
+/** The picture behind the headline: the studio room. */
 export default function HeroBackdrop() {
   return (
     <div className="maison-hero" aria-hidden>
@@ -20,13 +13,6 @@ export default function HeroBackdrop() {
         alt=""
       />
       <div className="maison-hero-vignette" />
-      <div className="hero-ring">
-        {SUITS.map((id, i) => (
-          <div key={id} className="hero-ring-item" style={{ animationDelay: `${(-i * TURN_SECONDS) / SUITS.length}s` }}>
-            <img src={`/studio/cut/${id}.webp`} width={540} height={720} alt="" style={{ animationDelay: `${(-i * TURN_SECONDS) / SUITS.length}s` }} />
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
