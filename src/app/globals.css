@@ -1317,3 +1317,64 @@ html:has(.mobile-menu[open]) {
 .studio-controls { display: flex; justify-content: center; gap: 0.75rem; padding-block: 0.5rem; }
 .studio-controls button { min-height: 44px; min-width: 6rem; border: 1px solid rgba(217, 185, 122, 0.5); }
 html:has(.studio-view[open]) { overflow: hidden; }
+
+/* ---- hero: the studio room and the turning ring of suits ---- */
+.hero-room {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.72);
+}
+.hero-ring {
+  --item: 190px;
+  --radius: 135px;
+  position: absolute;
+  inset-inline: 0;
+  top: 2.5rem;
+  height: 23rem;
+  perspective: 1400px;
+  perspective-origin: 50% 10%;
+  transform-style: preserve-3d;
+}
+.hero-ring-item {
+  position: absolute;
+  left: calc(50% - var(--item) / 2);
+  bottom: 0;
+  width: var(--item);
+  animation: hero-orbit 48s linear infinite;
+}
+.hero-ring-item img {
+  width: 100%;
+  height: auto;
+  /* The photographs stop at the thigh: let the legs fall into shadow. */
+  mask-image: linear-gradient(180deg, #000 72%, transparent 99%);
+  animation: hero-orbit-light 48s linear infinite;
+}
+@keyframes hero-orbit {
+  from { transform: rotateY(0deg) translateZ(var(--radius)) rotateY(0deg); }
+  to { transform: rotateY(360deg) translateZ(var(--radius)) rotateY(-360deg); }
+}
+@keyframes hero-orbit-light {
+  0%, 100% { filter: brightness(1.08) drop-shadow(0 18px 24px rgba(0, 0, 0, 0.55)); }
+  25%, 75% { filter: brightness(0.7); }
+  50% { filter: brightness(0.38); }
+}
+@media (min-width: 768px) {
+  .hero-ring {
+    --item: clamp(220px, 21vw, 380px);
+    --radius: clamp(190px, 17vw, 330px);
+    inset-inline: auto 0;
+    width: 54%;
+    top: auto;
+    bottom: 3rem;
+    height: 82%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-ring-item,
+  .hero-ring-item img {
+    animation-play-state: paused;
+  }
+}
