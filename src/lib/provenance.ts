@@ -99,8 +99,22 @@ export function catalogueStatus(slug: string): CatalogueStatus {
   return PRODUCT_PROVENANCE[slug] ? 'demo' : 'unreviewed';
 }
 
-export function photoProvenance(name: PhotoName): PhotoProvenance {
-  return PHOTO_PROVENANCE[name];
+/**
+ * The studio set in /public/studio is generated imagery: illustrations of garments that do not
+ * exist as stock, not photographs. It has no source page, only a statement of what it is.
+ */
+export const GENERATED_PROVENANCE = {
+  licence: 'Generated illustration (owned by the maison)',
+  licenceUrl: '/provenance',
+  sourceUrl: null,
+} as const;
+
+export function photoProvenance(name: string): PhotoProvenance | typeof GENERATED_PROVENANCE {
+  return (PHOTO_PROVENANCE as Record<string, PhotoProvenance>)[name] ?? GENERATED_PROVENANCE;
+}
+
+export function isGenerated(name: string): boolean {
+  return !(name in PHOTO_PROVENANCE);
 }
 
 /** The one-paragraph statement the honesty page and the API both carry. */

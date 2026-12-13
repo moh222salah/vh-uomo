@@ -5,7 +5,7 @@ import { getLocale, pick } from '@/lib/i18n';
 import { formatMoney } from '@/lib/money';
 import { collectionPhoto, productPhoto } from '@/lib/imagery';
 import {
-  catalogueStatus, DEMO_ITEMS, PHOTO_PROVENANCE, PROVENANCE_STATEMENT, REAL_ITEMS,
+  catalogueStatus, DEMO_ITEMS, PHOTO_PROVENANCE, photoProvenance, PROVENANCE_STATEMENT, REAL_ITEMS,
 } from '@/lib/provenance';
 import type { Locale } from '@/lib/types';
 import { pageMetadata, sectionPhoto } from '@/lib/seo';
@@ -116,7 +116,7 @@ export default async function ProvenancePage() {
       price: formatMoney(product.price_cents, locale),
       status,
       photo: photo.name,
-      photoSource: PHOTO_PROVENANCE[photo.name]?.sourceUrl ?? null,
+      photoSource: photoProvenance(photo.name).sourceUrl,
     };
   });
 

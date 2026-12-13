@@ -46,7 +46,7 @@ export function canonicalUrl(internal: string, locale: Locale): string {
 }
 
 /** Social preview files are generated from the same licensed photographs the page shows. */
-export function ogImagePath(name: PhotoName): string {
+export function ogImagePath(name: string): string {
   return `/og/${name}.jpg`;
 }
 

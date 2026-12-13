@@ -30,8 +30,15 @@ export type PhotoName =
   | 'pocket-square'
   | 'waistcoat-check';
 
+export type StudioName =
+  | 'burgundy' | 'camel' | 'check' | 'dove' | 'emerald' | 'ivory'
+  | 'midnight' | 'olive' | 'plum' | 'royal' | 'rust' | 'velvet'
+  | 'detail-pocket' | 'detail-shoes' | 'room' | 'room-left' | 'room-right';
+
 export type Photo = {
-  name: PhotoName;
+  name: PhotoName | StudioName;
+  /** Files of the generated studio set live in /public/studio, not /public/images. */
+  studio?: true;
   widths: number[];
   width: number;
   height: number;
@@ -143,45 +150,82 @@ export const photos: Record<PhotoName, Photo> = {
   }),
 };
 
-const productPhotos: Record<string, PhotoName> = {
-  'ashraf-two-piece-suit': 'suit-blue',
-  'cairo-charcoal-flannel-suit': 'suit-grey',
-  'barathea-evening-suit': 'suit-tuxedo',
-  'chalk-stripe-boardroom-suit': 'suit-plaid-detail',
-  'camel-cashmere-overcoat': 'overcoat-camel',
-  'ivory-linen-shirt': 'knit-linen',
-  'olive-cotton-twill-chino': 'trousers-folded',
-  'midnight-silk-dinner-jacket': 'jacket-hanger',
-  'made-to-measure-two-piece': 'hero-fitting',
-  'made-to-measure-three-piece': 'tailor-jacket',
-  'occasion-waistcoat': 'waistcoat-check',
-  'merino-roll-neck': 'turtleneck-white',
-  'calf-leather-belt': 'accessories-shoes',
-  'silk-pocket-square': 'pocket-square',
+const studio = (name: StudioName, alt: Photo['alt'], size: { widths: number[]; width: number; height: number } = { widths: [432, 864], width: 864, height: 1152 }): Photo => ({
+  name,
+  studio: true,
+  ...size,
+  alt,
+});
+
+const suit = (name: StudioName, en: string, ar: string) => studio(name, {
+  en: `Illustration of a ${en} suit on a mannequin in the studio, with shelves of cloth and shoes on both sides`,
+  ar: `تصوّر فنّي لبدلة ${ar} على مانيكان داخل الاستوديو، وعلى جانبيها رفوف أقمشة وأحذية`,
+});
+
+/** The generated studio set. Illustrations, not photographs of VH Uomo stock; see provenance.ts. */
+export const studioPhotos: Record<StudioName, Photo> = {
+  burgundy: suit('burgundy', 'burgundy three-piece', 'ثلاث قطع بلون العنابي'),
+  camel: suit('camel', 'camel three-piece', 'ثلاث قطع بلون الجملي'),
+  check: suit('check', 'charcoal checked three-piece', 'ثلاث قطع رمادية مقلّمة'),
+  dove: suit('dove', 'dove-grey three-piece', 'ثلاث قطع بلون الحمامي'),
+  emerald: suit('emerald', 'emerald-green three-piece', 'ثلاث قطع بلون الزمرّدي'),
+  ivory: suit('ivory', 'ivory dinner jacket', 'سهرة بجاكيت عاجي'),
+  midnight: suit('midnight', 'midnight-blue tuxedo', 'سموكن كحلي ليلي'),
+  olive: suit('olive', 'olive three-piece', 'ثلاث قطع بلون الزيتي'),
+  plum: suit('plum', 'plum three-piece', 'ثلاث قطع بلون البرقوقي'),
+  royal: suit('royal', 'royal-blue three-piece', 'ثلاث قطع بلون الأزرق الملكي'),
+  rust: suit('rust', 'rust three-piece', 'ثلاث قطع بلون الصدأ'),
+  velvet: suit('velvet', 'black velvet tuxedo', 'سموكن مخمل أسود'),
+  'detail-pocket': studio('detail-pocket', { en: 'Close crop of a tailored jacket with a folded pocket square', ar: 'لقطة قريبة لجاكيت مفصّل مع منديل جيب مطوي' }),
+  'detail-shoes': studio('detail-shoes', { en: 'Leather shoes on a walnut shelf in the studio', ar: 'أحذية جلد على رف من خشب الجوز في الاستوديو' }),
+  'room-left': studio('room-left', { en: 'Racks of suits and shelves of cloth in the studio', ar: 'رفوف بدل وأقمشة داخل الاستوديو' }, { widths: [600, 1200], width: 1200, height: 800 }),
+  'room-right': studio('room-right', { en: 'Suits on display beside shelves of ties and shoes', ar: 'بدل معروضة بجوار رفوف كرافتات وأحذية' }, { widths: [600, 1200], width: 1200, height: 800 }),
+  room: studio('room', { en: 'The studio with racks of suits', ar: 'الاستوديو برفوف البدل' }, { widths: [960, 1344], width: 1344, height: 756 }),
 };
 
-const collectionPhotos: Record<string, PhotoName> = {
-  'formal-suits': 'suit-blue',
-  tailoring: 'hero-fitting',
-  'smart-casual': 'overcoat-camel',
-  evening: 'suit-tuxedo',
-  casual: 'street-coat',
-  'occasion-wear': 'atelier-fabric',
-  lifestyle: 'accessories-watch',
+const productPhotos: Record<string, StudioName> = {
+  'ashraf-two-piece-suit': 'royal',
+  'cairo-charcoal-flannel-suit': 'check',
+  'barathea-evening-suit': 'midnight',
+  'chalk-stripe-boardroom-suit': 'dove',
+  'camel-cashmere-overcoat': 'camel',
+  'ivory-linen-shirt': 'ivory',
+  'olive-cotton-twill-chino': 'olive',
+  'midnight-silk-dinner-jacket': 'velvet',
+  'made-to-measure-two-piece': 'burgundy',
+  'made-to-measure-three-piece': 'plum',
+  'occasion-waistcoat': 'emerald',
+  'merino-roll-neck': 'rust',
+  'calf-leather-belt': 'detail-shoes',
+  'silk-pocket-square': 'detail-pocket',
+};
+
+const collectionPhotos: Record<string, StudioName> = {
+  'formal-suits': 'royal',
+  tailoring: 'burgundy',
+  'smart-casual': 'camel',
+  evening: 'velvet',
+  casual: 'olive',
+  'occasion-wear': 'emerald',
+  lifestyle: 'rust',
 };
 
 export function productPhoto(slug: string): Photo {
-  return photos[productPhotos[slug] ?? 'studio-ties'];
+  return studioPhotos[productPhotos[slug] ?? 'room'];
 }
 
 export function collectionPhoto(slug: string): Photo {
-  return photos[collectionPhotos[slug] ?? 'studio-ties'];
+  return studioPhotos[collectionPhotos[slug] ?? 'room'];
 }
 
+const studioFile = (photo: Photo, width: number) => `/studio/${photo.name}${width === 864 ? '' : `-${width}`}.webp`;
+
 export function photoSrcSet(photo: Photo): string {
+  if (photo.studio) return photo.widths.map((width) => `${studioFile(photo, width)} ${width}w`).join(', ');
   return photo.widths.map((width) => `/images/${photo.name}-${width}.webp ${width}w`).join(', ');
 }
 
 export function photoSrc(photo: Photo): string {
+  if (photo.studio) return studioFile(photo, photo.widths[0]!);
   return `/images/${photo.name}-${photo.widths[0]}.webp`;
 }

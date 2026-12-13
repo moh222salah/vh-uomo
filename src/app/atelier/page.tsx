@@ -4,7 +4,7 @@ import { bookableDates, slotAvailability } from '@/lib/appointments';
 import { getCurrentUser } from '@/lib/auth';
 import { getLocale, t } from '@/lib/i18n';
 import Photo from '@/components/Photo';
-import { photos } from '@/lib/imagery';
+import { studioPhotos } from '@/lib/imagery';
 import { pageMetadata, sectionPhoto } from '@/lib/seo';
 import { seoCopy } from '@/lib/seo-copy';
 
@@ -43,13 +43,13 @@ export default async function AtelierPage() {
         </ul>
         <div className="mt-10 grid gap-3 sm:grid-cols-2">
           <div className="aspect-[3/2] overflow-hidden border border-stone bg-mist sm:col-span-2">
-            <Photo photo={photos['atelier-workshop']} alt={photos['atelier-workshop'].alt[locale]} sizes="(min-width: 768px) 44vw, 92vw" />
+            <Photo photo={studioPhotos.room} alt={studioPhotos.room.alt[locale]} sizes="(min-width: 768px) 44vw, 92vw" />
           </div>
           <div className="aspect-[3/2] overflow-hidden border border-stone bg-mist">
-            <Photo photo={photos['atelier-fitting']} alt={photos['atelier-fitting'].alt[locale]} sizes="(min-width: 768px) 22vw, 45vw" />
+            <Photo photo={studioPhotos['room-left']} alt={studioPhotos['room-left'].alt[locale]} sizes="(min-width: 768px) 22vw, 45vw" />
           </div>
           <div className="aspect-[3/2] overflow-hidden border border-stone bg-mist">
-            <Photo photo={photos['atelier-fabric']} alt={photos['atelier-fabric'].alt[locale]} sizes="(min-width: 768px) 22vw, 45vw" />
+            <Photo photo={studioPhotos['room-right']} alt={studioPhotos['room-right'].alt[locale]} sizes="(min-width: 768px) 22vw, 45vw" />
           </div>
         </div>
       </div>
