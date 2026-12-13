@@ -1,40 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 380" width="1440" height="380" role="img" aria-labelledby="t d">
-<title id="t">VH UOMO</title><desc id="d">THE MODERN MENSWEAR MAISON</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="380" viewBox="0 0 1440 380" role="img" aria-labelledby="title desc">
+<title id="title">VH UOMO</title><desc id="desc">READY-TO-WEAR · MADE-TO-MEASURE · PRIVÉ</desc>
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071014"/><stop offset=".58" stop-color="#25221e"/><stop offset="1" stop-color="#071014"/></linearGradient>
- <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity=".9"/><stop offset=".5" stop-color="#c8a66b"/><stop offset="1" stop-color="#25221e"/></linearGradient>
- <linearGradient id="shine"><stop stop-color="#c8a66b" stop-opacity="0"/><stop offset=".5" stop-color="#c8a66b" stop-opacity=".26"/><stop offset="1" stop-color="#c8a66b" stop-opacity="0"/></linearGradient>
- <radialGradient id="aura"><stop stop-color="#c8a66b" stop-opacity=".3"/><stop offset="1" stop-color="#c8a66b" stop-opacity="0"/></radialGradient>
- <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#d5eee8" stroke-opacity=".06"/></pattern>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="12"/><feOffset dy="15"/><feComponentTransfer><feFuncA type="linear" slope=".5"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071114"/><stop offset=".55" stop-color="#25221e"/><stop offset="1" stop-color="#071114"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".94"/><stop offset=".48" stop-color="#c8a66b"/><stop offset="1" stop-color="#25221e"/></linearGradient>
+ <linearGradient id="leftFace" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#25221e"/><stop offset="1" stop-color="#050a0d"/></linearGradient>
+ <linearGradient id="rightFace" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c8a66b" stop-opacity=".65"/><stop offset="1" stop-color="#25221e"/></linearGradient>
+ <linearGradient id="scan"><stop stop-color="#c8a66b" stop-opacity="0"/><stop offset=".5" stop-color="#c8a66b" stop-opacity=".24"/><stop offset="1" stop-color="#c8a66b" stop-opacity="0"/></linearGradient>
+ <radialGradient id="aura"><stop stop-color="#c8a66b" stop-opacity=".28"/><stop offset="1" stop-color="#c8a66b" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" fill="none" stroke="#e2eee8" stroke-opacity=".055"/></pattern>
+ <filter id="shadow" x="-40%" y="-35%" width="180%" height="190%"><feGaussianBlur in="SourceAlpha" stdDeviation="12"/><feOffset dy="15"/><feComponentTransfer><feFuncA type="linear" slope=".48"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <style>
-.float{animation:float 6.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-.orbit{animation:orbit 24s linear infinite;transform-box:fill-box;transform-origin:center}
+.float{animation:float 6.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.orbit{animation:orbit 22s linear infinite;transform-box:fill-box;transform-origin:center}
 .scan{animation:scan 8s ease-in-out infinite}
-.pulse{animation:pulse 2.6s ease-in-out infinite}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+.pulse{animation:pulse 2.5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-13px) rotate(1deg)}}
 @keyframes orbit{to{transform:rotate(360deg)}}
 @keyframes scan{0%{transform:translateX(-1650px)}55%,100%{transform:translateX(1650px)}}
-@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes pulse{0%,100%{opacity:.28}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.float,.orbit,.scan,.pulse{animation:none!important}}
 </style>
-<rect width="1440" height="380" rx="26" fill="url(#bg)"/><rect width="1440" height="380" rx="26" fill="url(#grid)"/>
-<ellipse cx="1120" cy="190" rx="300" ry="230" fill="url(#aura)"/>
-<path d="M55 48h55M55 48v55M1385 48h-55M1385 48v55M55 332h55M55 332v-55M1385 332h-55M1385 332v-55" stroke="#c8a66b" stroke-opacity=".5" fill="none" stroke-width="2"/>
-<rect class="scan" x="0" y="0" width="180" height="380" fill="url(#shine)"/>
-<text x="94" y="147" fill="#f7f3e9" font-family="Inter,Arial,sans-serif" font-size="58" font-weight="800" letter-spacing="2">VH UOMO</text>
-<rect x="98" y="178" width="240" height="5" rx="2.5" fill="url(#metal)"/>
-<text x="98" y="222" fill="#d8e4df" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="600" letter-spacing="2.5">THE MODERN MENSWEAR MAISON</text>
-<text x="98" y="275" fill="#c8a66b" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="4">DIGITAL EXPERIENCE · BUILT FOR REAL WORK</text>
-<ellipse cx="1120" cy="310" rx="160" ry="28" fill="#000" opacity=".33" filter="url(#shadow)"/>
-<ellipse class="orbit" cx="1120" cy="190" rx="210" ry="76" fill="none" stroke="#c8a66b" stroke-opacity=".65" stroke-width="2" stroke-dasharray="110 34 34 54"/>
-<ellipse cx="1120" cy="190" rx="177" ry="61" fill="none" stroke="#fff" stroke-opacity=".15" stroke-dasharray="3 12"/>
-<g class="float" transform="translate(1005 58)" filter="url(#shadow)">
- <path d="M115 18 230 79 115 140 0 79Z" fill="#ffffff" fill-opacity=".08" stroke="#c8a66b" stroke-opacity=".7"/>
- <path d="M0 79 115 140V262L0 201Z" fill="#25221e" stroke="#c8a66b" stroke-opacity=".7"/>
- <path d="M115 140 230 79V201L115 262Z" fill="#c8a66b" fill-opacity=".25" stroke="#c8a66b" stroke-opacity=".85"/>
- <path d="M44 75 88 54 115 69 142 54 186 75 210 115 173 138 160 110 160 222 70 222 70 110 57 138 20 115Z" fill="url(#metal)" fill-opacity=".28" stroke="#f2e9d8" stroke-width="5" stroke-linejoin="round"/><path d="m88 54 27 15 27-15-16 48h-22Z" fill="#c8a66b" stroke="#fff" stroke-opacity=".85" stroke-width="3"/><path d="m115 103-16 28 16 77 16-77Z" fill="#c8a66b" stroke="#fff" stroke-opacity=".65" stroke-width="2"/>
+<rect width="1440" height="380" rx="26" fill="url(#bg)"/>
+<rect width="1440" height="380" rx="26" fill="url(#grid)"/>
+<ellipse cx="300" cy="190" rx="300" ry="230" fill="url(#aura)"/>
+<path d="M48 44h55M48 44v55M1392 44h-55M1392 44v55M48 336h55M48 336v-55M1392 336h-55M1392 336v-55" fill="none" stroke="#c8a66b" stroke-opacity=".45" stroke-width="2"/>
+<rect class="scan" width="160" height="380" fill="url(#scan)"/>
+<!-- 3D cube stays in its own left-side visual zone -->
+<ellipse cx="300" cy="316" rx="158" ry="24" fill="#000" opacity=".35" filter="url(#shadow)"/>
+<g class="orbit" transform="translate(300 190)"><ellipse rx="220" ry="78" fill="none" stroke="#c8a66b" stroke-opacity=".58" stroke-width="2" stroke-dasharray="116 28 36 56"/><ellipse rx="188" ry="62" fill="none" stroke="#fff" stroke-opacity=".13" stroke-dasharray="3 12"/><circle cx="220" cy="0" r="6" fill="#fff2d1" filter="url(#glow)"/></g>
+<g class="float" transform="translate(172 49)" filter="url(#shadow)">
+ <path d="M128 15 246 78 128 142 10 78Z" fill="#fff" fill-opacity=".1" stroke="#c8a66b" stroke-opacity=".92" stroke-width="3"/>
+ <path d="M10 78 128 142V282L10 216Z" fill="url(#leftFace)" stroke="#c8a66b" stroke-opacity=".82" stroke-width="3"/>
+ <path d="M128 142 246 78V216L128 282Z" fill="url(#rightFace)" stroke="#c8a66b" stroke-opacity=".9" stroke-width="3"/>
+ <path d="M128 142v140" stroke="#fff" stroke-opacity=".42" stroke-width="2"/>
+ <g transform="translate(0 0)"><path d="M58 151 92 133 128 151 164 133 198 151 216 183 185 204 172 177 172 246 84 246 84 177 71 204 40 183Z" fill="url(#metal)" fill-opacity=".38" stroke="#fff0d6" stroke-width="4" stroke-linejoin="round"/><path d="m92 133 36 18 36-18-18 49h-36Z" fill="#c8a66b" stroke="#fff" stroke-opacity=".8" stroke-width="2"/><path d="m128 182-14 25 14 39 14-39Z" fill="#f5dfb8" fill-opacity=".55"/></g>
+ <path d="M28 91 128 146 128 263" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>
 </g>
-<circle class="pulse" cx="1322" cy="94" r="7" fill="#c8a66b"/><circle cx="1322" cy="94" r="19" fill="none" stroke="#c8a66b" stroke-opacity=".5"/>
+<circle class="pulse" cx="518" cy="86" r="6" fill="#c8a66b"/><circle cx="518" cy="86" r="17" fill="none" stroke="#c8a66b" stroke-opacity=".4"/>
+<!-- Separate right-side title zone: never overlaps the cube -->
+<g text-anchor="end" font-family="Inter,Arial,sans-serif">
+ <text x="1332" y="126" fill="#c8a66b" font-size="12" font-weight="700" letter-spacing="4">THE MODERN MENSWEAR MAISON</text>
+ <text x="1332" y="195" fill="#f8f5ed" font-size="52" font-weight="800" letter-spacing="1.2">VH UOMO</text>
+ <path d="M1030 222H1334" stroke="url(#metal)" stroke-width="4" stroke-linecap="round"/>
+ <text x="1332" y="270" fill="#d5e0da" font-size="18" font-weight="600" letter-spacing="1.6">READY-TO-WEAR · MADE-TO-MEASURE · PRIVÉ</text>
+ <text x="1332" y="315" fill="#c8a66b" font-size="11" font-weight="700" letter-spacing="3">DESIGNED FOR CLARITY · BUILT FOR TRUST</text>
+</g>
+<path d="M700 70V310" stroke="#ffffff" stroke-opacity=".12" stroke-width="1"/>
 </svg>
