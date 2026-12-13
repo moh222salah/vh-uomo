@@ -11,7 +11,7 @@ export default function HeroBackdrop({ locale }: { locale: Locale }) {
   return (
     <div className="maison-hero" aria-hidden>
       <div className="maison-hero-stage">
-        <MaisonPicture image={maison['maison-rotunda']} locale={locale} sizes="(min-width: 768px) 130vw, 380vw" priority />
+        <MaisonPicture image={maison['maison-rotunda']} locale={locale} sizes="(min-width: 768px) 130vw, 240vw" priority />
         <HeroSuit locale={locale} />
       </div>
       <div className="maison-hero-vignette" />

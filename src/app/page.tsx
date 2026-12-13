@@ -61,7 +61,7 @@ export default async function HomePage() {
                 <p className="eyebrow">{t(locale, 'home.hero.eyebrow')}</p>
               </div>
             </Reveal>
-            <h1 className={`mt-7 max-w-[22ch] text-[11.5vw] font-light md:text-[5.4rem] ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[0.95]'}`}>
+            <h1 className={`mt-7 max-w-[22ch] text-[11.5vw] font-light md:text-[5.4rem] ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[0.95] max-md:min-h-[4lh]'}`}>
               {heroTitle
                 .split(' ')
                 .map((word, index) => (

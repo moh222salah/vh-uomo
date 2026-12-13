@@ -10,7 +10,6 @@ import { useEffect, useRef } from 'react';
  * by hand; it keeps its momentum, then drifts back to the sway after a pause. The source is a
  * single picture, so it turns about 50 degrees each way, not a full circle.
  */
-const SOURCE = '/maison/maison-rotunda-1344.webp';
 const BOX = { x: 590, y: 240, w: 166, h: 250 };
 const AXIS = 672;
 const MID = 365;
@@ -18,6 +17,8 @@ const HALF = 70;
 const DEPTH = 30;
 const FOCAL = 700;
 const SCALE = 3;
+/** BOX and OUTLINE are measured on the 1344px render; a smaller file is sampled in proportion. */
+const MEASURED_WIDTH = 1344;
 const OUTLINE: [number, number][] = [[667, 254], [671, 252], [676, 254], [677, 259], [675, 264], [674, 271], [676, 275], [684, 277], [686, 281], [687, 287], [689, 290], [695, 295], [708, 303], [720, 306], [728, 309], [732, 316], [735, 328], [737, 349], [738, 367], [739, 390], [740, 413], [740, 435], [740, 452], [737, 457], [736, 462], [728, 463], [720, 461], [719, 455], [717, 444], [716, 431], [714, 449], [712, 465], [709, 472], [701, 475], [693, 474], [689, 470], [685, 459], [659, 459], [655, 470], [647, 475], [638, 475], [626, 472], [623, 468], [623, 458], [626, 431], [623, 449], [624, 461], [616, 463], [608, 463], [604, 455], [604, 444], [606, 424], [606, 401], [607, 376], [608, 353], [612, 330], [615, 314], [618, 309], [628, 305], [640, 301], [654, 292], [657, 287], [658, 281], [659, 277], [668, 275], [669, 271], [668, 264], [667, 259]];
 
 function layer() {
@@ -25,6 +26,12 @@ function layer() {
   canvas.width = BOX.w * SCALE;
   canvas.height = BOX.h * SCALE;
   return canvas.getContext('2d', { willReadFrequently: true })!;
+}
+
+/** Draws the jacket's box from whichever size of the render the page already downloaded. */
+function drawBox(ctx: CanvasRenderingContext2D, image: HTMLImageElement) {
+  const k = image.naturalWidth / MEASURED_WIDTH;
+  ctx.drawImage(image, BOX.x * k, BOX.y * k, BOX.w * k, BOX.h * k, 0, 0, ctx.canvas.width, ctx.canvas.height);
 }
 
 function outline(ctx: CanvasRenderingContext2D) {
@@ -37,7 +44,7 @@ function cutout(image: HTMLImageElement) {
   const ctx = layer();
   outline(ctx);
   ctx.clip();
-  ctx.drawImage(image, BOX.x, BOX.y, BOX.w, BOX.h, 0, 0, ctx.canvas.width, ctx.canvas.height);
+  drawBox(ctx, image);
   return ctx.canvas;
 }
 
@@ -51,7 +58,7 @@ function backWall(image: HTMLImageElement) {
   mask.stroke();
   const alpha = mask.getImageData(0, 0, width, height).data;
   const ctx = layer();
-  ctx.drawImage(image, BOX.x, BOX.y, BOX.w, BOX.h, 0, 0, width, height);
+  drawBox(ctx, image);
   const picture = ctx.getImageData(0, 0, width, height);
   const source = picture.data;
 
@@ -181,7 +188,8 @@ export default function HeroSuit({ locale }: { locale: 'en' | 'ar' }) {
             m.velocity *= 0.7;
           }
         }
-        if (m.visible && Math.abs(m.angle - drawn) > 0.0004) {
+        // `drawn` starts as NaN, so compare this way round: the first frame must be painted.
+        if (m.visible && !(Math.abs(m.angle - drawn) <= 0.0004)) {
           render(m.angle);
           drawn = m.angle;
         }
@@ -189,10 +197,18 @@ export default function HeroSuit({ locale }: { locale: 'en' | 'ar' }) {
       };
       frame = requestAnimationFrame(step);
     };
-    image.src = SOURCE;
+    // Wait for the still picture, then reuse its file: no second download, and the cutout
+    // work never competes with the first paint.
+    const still = canvas.parentElement?.querySelector('img');
+    const start = () => {
+      image.src = still!.currentSrc || still!.src;
+    };
+    if (still?.complete) start();
+    else still?.addEventListener('load', start, { once: true });
 
     return () => {
       image.onload = null;
+      still?.removeEventListener('load', start);
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
