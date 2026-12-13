@@ -11,6 +11,7 @@ matters, what did **not** change.
 - **Home page.** The drawn rail-of-suits backdrop is replaced by a CSS-only crossfade of three maison
   renders (stops under reduced motion). New "the house, imagined" gallery and a closing band over a render.
   Every render is labelled as an artist impression.
+- **English is now the default language.** The bare root redirects to `/en` unless the visitor chose Arabic; unmapped pages default to English; `x-default` hreflang points at English. Arabic addresses (`/المجموعات`) and the language switch are unchanged. E2E: the journey pins the Arabic cookie, and a new gate test covers the root redirect (not run here).
 - Removed `BoutiqueBackdrop` and its CSS. Catalogue, checkout, accounts, booking and admin are untouched.
 - Checks: `tsc`, `eslint` (0 errors), 53 unit tests pass, production build passes and the home page was
   screenshotted at 1440 and 390 wide against a local Postgres. The Google Fonts fetch is blocked in this

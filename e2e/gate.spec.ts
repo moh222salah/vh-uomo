@@ -35,3 +35,11 @@ test('Arabic is the default, /en is the English page, and the switch lands on th
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page).not.toHaveURL(/\/en\//);
 });
+
+test('the bare root defaults to English at /en', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'commit' });
+  await page.waitForSelector('h1');
+  await expect(page).toHaveURL(/\/en\/?$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+});

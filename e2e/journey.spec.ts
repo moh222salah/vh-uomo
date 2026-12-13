@@ -31,8 +31,9 @@ async function signIn(page: Page, email: string, password: string): Promise<void
 
 test.describe.configure({ mode: 'serial' });
 
-test('a client orders a piece and the owner confirms it', async ({ page, context }) => {
+test('a client orders a piece and the owner confirms it', async ({ page, context, baseURL }) => {
   // 1. The storefront answers in Arabic, right to left.
+  await context.addCookies([{ name: 'vh_locale', value: 'ar', url: baseURL ?? 'http://127.0.0.1:3010' }]);
   await page.goto('/', { waitUntil: 'commit' });
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');

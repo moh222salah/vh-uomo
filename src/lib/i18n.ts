@@ -5,11 +5,11 @@ import type { Locale } from './types';
 export * from './strings';
 
 /**
- * Arabic is the default language of the store: its public URLs are Arabic, its audience is
- * Egyptian and its copy was written in Arabic first. English is served when the visitor asks
- * for it, through the language switch or the ?lang=en address of the page.
+ * English is the default language of the store (the bare root redirects to /en). Arabic keeps
+ * its own public URLs and is served when the address is Arabic or the visitor chose it with the
+ * language switch.
  */
 export async function getLocale(): Promise<Locale> {
   const store = await cookies();
-  return store.get(LOCALE_COOKIE)?.value === 'en' ? 'en' : 'ar';
+  return store.get(LOCALE_COOKIE)?.value === 'ar' ? 'ar' : 'en';
 }

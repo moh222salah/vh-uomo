@@ -28,7 +28,7 @@ export function absoluteEncoded(path: string): string {
 /**
  * The canonical for the current locale plus the alternates for both.
  *
- * `x-default` is the Arabic page: Arabic is the maison's public address, so a
+ * `x-default` is the English page: English is the default language of the site, so a
  * visitor whose language we do not know lands there.
  */
 export function pageAlternates(internal: string, locale: Locale): Metadata['alternates'] {
@@ -36,7 +36,7 @@ export function pageAlternates(internal: string, locale: Locale): Metadata['alte
   const en = absoluteEncoded(publicPath(internal, 'en'));
   return {
     canonical: locale === 'ar' ? ar : en,
-    languages: { ar, en, 'x-default': ar },
+    languages: { ar, en, 'x-default': en },
   };
 }
 

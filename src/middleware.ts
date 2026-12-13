@@ -90,15 +90,14 @@ export function middleware(request: NextRequest): NextResponse {
     return serve(request, internal, 'ar');
   }
 
-  // The root is the Arabic home page; an English visitor keeps their own address for it.
+  // English is the default language of the bare root: a visitor with no stored choice, or an
+  // English one, is sent to /en. Someone who chose Arabic keeps the Arabic home page here.
   if (pathname === '/' || pathname === '') {
-    if (choice === 'en') {
-      const url = request.nextUrl.clone();
-      url.pathname = EN_PREFIX;
-      url.search = search;
-      return NextResponse.redirect(url, 307);
-    }
-    return serve(request, '/', 'ar');
+    if (choice === 'ar') return serve(request, '/', 'ar');
+    const url = request.nextUrl.clone();
+    url.pathname = EN_PREFIX;
+    url.search = search;
+    return NextResponse.redirect(url, 307);
   }
 
   // An internal English route reached directly (an old link, a test, a bookmark).
@@ -113,13 +112,13 @@ export function middleware(request: NextRequest): NextResponse {
   }
 
   // Anything else is a page of this site that the table does not name: the console, the
-  // admin area, or an address that does not exist at all. Arabic is the house's default
-  // address space, so a first-time visitor gets Arabic there too rather than a page that
+  // admin area, or an address that does not exist at all. English is the site's default
+  // language, so a first-time visitor gets English there too rather than a page that
   // changes language once they click something.
   if (choice === undefined) {
-    request.cookies.set(LOCALE_COOKIE, 'ar');
+    request.cookies.set(LOCALE_COOKIE, 'en');
     const response = NextResponse.next({ request: { headers: request.headers } });
-    response.cookies.set(LOCALE_COOKIE, 'ar', LOCALE_COOKIE_OPTIONS);
+    response.cookies.set(LOCALE_COOKIE, 'en', LOCALE_COOKIE_OPTIONS);
     return response;
   }
 
