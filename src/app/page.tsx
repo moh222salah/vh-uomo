@@ -101,8 +101,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <MaisonShowcase locale={locale} />
-
       <section className="shell py-20">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <Reveal>
@@ -141,28 +139,10 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="relative border-y border-stone bg-mist/30">
-        <div className="shell py-16 md:py-20">
-          <Reveal>
-            <p className="eyebrow">02 — {t(locale, 'stages.eyebrow')}</p>
-            <h2 className="mt-4 max-w-[24ch] text-3xl md:text-[2.6rem]">{t(locale, 'stages.title')}</h2>
-            <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
-              <p className="max-w-md text-sm leading-relaxed text-ink/60">{t(locale, 'stages.body')}</p>
-              <Link href="/الأتيليه" className="btn btn-ghost">{t(locale, 'stages.cta')}</Link>
-            </div>
-          </Reveal>
-          <StagesMaking
-            stages={STAGES.map((n) => ({ n, name: t(locale, `stage.${n}.name`), body: t(locale, `stage.${n}.body`) }))}
-            alt={locale === 'ar' ? 'تصوّر فنّي لسموكن مخمل أسود على مانيكان في الاستوديو' : 'Illustration of a black velvet tuxedo on a form in the studio'}
-            caption={t(locale, 'stages.eyebrow')}
-          />
-        </div>
-      </section>
-
       <section className="shell py-20">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <Reveal>
-            <p className="eyebrow">03 — {t(locale, 'home.edit.title')}</p>
+            <p className="eyebrow">02 — {t(locale, 'home.edit.title')}</p>
             <h2 className="mt-4 text-3xl md:text-[2.6rem]">{t(locale, 'home.edit.title')}</h2>
           </Reveal>
           <Link href="/المجموعات" className="navlink text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
@@ -205,6 +185,55 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <MaisonShowcase locale={locale} />
+
+      <section className="relative border-y border-stone bg-mist/30">
+        <div className="shell py-16 md:py-20">
+          <Reveal>
+            <p className="eyebrow">03 — {t(locale, 'stages.eyebrow')}</p>
+            <h2 className="mt-4 max-w-[24ch] text-3xl md:text-[2.6rem]">{t(locale, 'stages.title')}</h2>
+            <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
+              <p className="max-w-md text-sm leading-relaxed text-ink/60">{t(locale, 'stages.body')}</p>
+              <Link href="/الأتيليه" className="btn btn-ghost">{t(locale, 'stages.cta')}</Link>
+            </div>
+          </Reveal>
+          <StagesMaking
+            stages={STAGES.map((n) => ({ n, name: t(locale, `stage.${n}.name`), body: t(locale, `stage.${n}.body`) }))}
+            alt={locale === 'ar' ? 'تصوّر فنّي لسموكن مخمل أسود على مانيكان في الاستوديو' : 'Illustration of a black velvet tuxedo on a form in the studio'}
+            caption={t(locale, 'stages.eyebrow')}
+          />
+        </div>
+      </section>
+
+      <section className="border-t border-stone">
+        <div className="shell grid gap-px py-0 md:grid-cols-2">
+          <Reveal className="py-16 md:pe-12">
+            <p className="eyebrow">04 — {t(locale, 'nav.atelier')}</p>
+            <h2 className="mt-4 text-3xl">{t(locale, 'atelier.title')}</h2>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/60">{t(locale, 'home.atelier.body')}</p>
+            <Link href="/الأتيليه" className="mt-7 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
+              {t(locale, 'home.hero.secondary')} →
+            </Link>
+          </Reveal>
+          <Reveal delay={90} className="border-t border-stone py-16 md:border-s md:border-t-0 md:ps-12">
+            <p className="eyebrow">05 — {t(locale, 'nav.prive')}</p>
+            <h2 className="mt-4 text-3xl">{t(locale, 'prive.title')}</h2>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/60">{t(locale, 'home.prive.body')}</p>
+            <div className="mt-8">
+              <MemberCard3D front={t(locale, 'prive.title')} back="VH Prive" hint={locale === 'ar' ? 'اضغط لتقليب البطاقة' : 'Tap to turn the card'} />
+            </div>
+            <ul className="mt-8 space-y-2 text-xs uppercase tracking-[0.16em] text-ink/55">
+              <li>— {t(locale, 'prive.tier.silver')}</li>
+              <li>— {t(locale, 'prive.tier.gold')}</li>
+              <li>— {t(locale, 'prive.tier.noir')}</li>
+            </ul>
+            <Link href="/بريفيه" className="mt-7 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
+              {t(locale, 'home.prive.cta')} →
+            </Link>
+          </Reveal>
+        </div>
+      </section>
+
       <section className="border-y border-stone bg-mist/30">
         <div className="shell py-16 md:py-20">
           <Reveal>
@@ -238,35 +267,6 @@ export default async function HomePage() {
               );
             })}
           </div>
-        </div>
-      </section>
-
-      <section className="border-t border-stone">
-        <div className="shell grid gap-px py-0 md:grid-cols-2">
-          <Reveal className="py-16 md:pe-12">
-            <p className="eyebrow">04 — {t(locale, 'nav.atelier')}</p>
-            <h2 className="mt-4 text-3xl">{t(locale, 'atelier.title')}</h2>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/60">{t(locale, 'home.atelier.body')}</p>
-            <Link href="/الأتيليه" className="mt-7 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
-              {t(locale, 'home.hero.secondary')} →
-            </Link>
-          </Reveal>
-          <Reveal delay={90} className="border-t border-stone py-16 md:border-s md:border-t-0 md:ps-12">
-            <p className="eyebrow">05 — {t(locale, 'nav.prive')}</p>
-            <h2 className="mt-4 text-3xl">{t(locale, 'prive.title')}</h2>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/60">{t(locale, 'home.prive.body')}</p>
-            <div className="mt-8">
-              <MemberCard3D front={t(locale, 'prive.title')} back="VH Prive" hint={locale === 'ar' ? 'اضغط لتقليب البطاقة' : 'Tap to turn the card'} />
-            </div>
-            <ul className="mt-8 space-y-2 text-xs uppercase tracking-[0.16em] text-ink/55">
-              <li>— {t(locale, 'prive.tier.silver')}</li>
-              <li>— {t(locale, 'prive.tier.gold')}</li>
-              <li>— {t(locale, 'prive.tier.noir')}</li>
-            </ul>
-            <Link href="/بريفيه" className="mt-7 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
-              {t(locale, 'home.prive.cta')} →
-            </Link>
-          </Reveal>
         </div>
       </section>
 
