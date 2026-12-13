@@ -1281,3 +1281,9 @@ html:has(.mobile-menu[open]) {
     animation: none;
   }
 }
+
+/* the phone menu sits last in the markup so the desktop links come first; show it first on a phone */
+.site-header-end .mobile-menu { order: -1; }
+@media (min-width: 1024px) {
+  .site-header-end .mobile-menu { display: none; }
+}

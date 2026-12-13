@@ -36,22 +36,6 @@ export default async function Header({ locale }: { locale: Locale }) {
       <HeaderEffects />
       <div className="shell site-header-bar">
         <div className="site-header-start">
-          <details className="mobile-menu">
-            <summary className="menu-toggle" aria-label={t(locale, 'nav.menu')}>
-              <span aria-hidden className="menu-toggle-lines" />
-            </summary>
-            <div className="mobile-menu-panel">
-              <nav aria-label={t(locale, 'nav.menu')}>
-                {everything.map((item, index) => (
-                  <Link key={item.href} href={item.href} className="mobile-link" style={{ ['--i' as string]: index }}>
-                    <span className="mobile-link-index" aria-hidden>{String(index + 1).padStart(2, '0')}</span>
-                    <span className="mobile-link-label">{item.label}</span>
-                  </Link>
-                ))}
-              </nav>
-              <div className="mobile-menu-foot">{languageForm('lang-switch')}</div>
-            </div>
-          </details>
           <nav className="site-nav" aria-label="Primary">
             {primary.map((item) => (
               <Link key={item.href} href={item.href} className="navlink">{item.label}</Link>
@@ -71,6 +55,22 @@ export default async function Header({ locale }: { locale: Locale }) {
             {staff && <Link href="/الإدارة" className="navlink text-brass">{t(locale, 'nav.admin')}</Link>}
           </nav>
           <div className="site-lang">{languageForm('lang-switch')}</div>
+          <details className="mobile-menu">
+            <summary className="menu-toggle" aria-label={t(locale, 'nav.menu')}>
+              <span aria-hidden className="menu-toggle-lines" />
+            </summary>
+            <div className="mobile-menu-panel">
+              <nav aria-label={t(locale, 'nav.menu')}>
+                {everything.map((item, index) => (
+                  <Link key={item.href} href={item.href} className="mobile-link" style={{ ['--i' as string]: index }}>
+                    <span className="mobile-link-index" aria-hidden>{String(index + 1).padStart(2, '0')}</span>
+                    <span className="mobile-link-label">{item.label}</span>
+                  </Link>
+                ))}
+              </nav>
+              <div className="mobile-menu-foot">{languageForm('lang-switch')}</div>
+            </div>
+          </details>
           <Link href="/السلة" className="cart-pill" aria-label={`${t(locale, 'nav.cart')} ${count}`}>
             <svg aria-hidden viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 8h14l-1 12H6L5 8Z" />
