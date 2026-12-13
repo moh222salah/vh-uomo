@@ -20,8 +20,6 @@ import { seoCopy } from '@/lib/seo-copy';
 
 const STAGES = [1, 2, 3, 4, 5] as const;
 
-const scrollHints = { en: 'Scroll to turn', ar: 'مرر للتدوير' };
-
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const copy = seoCopy('/', locale);
@@ -51,7 +49,7 @@ export default async function HomePage() {
   return (
     <div>
       <section className="relative overflow-hidden border-b border-stone">
-        <HeroBackdrop locale={locale} />
+        <HeroBackdrop />
         <div className="hero-aurora" aria-hidden />
         <div className="shell pointer-events-none relative grid items-end gap-10 pb-14 pt-[25rem] md:grid-cols-[1.15fr_0.85fr] md:pb-24 md:pt-24">
           <div className="pointer-events-auto">
@@ -155,11 +153,7 @@ export default async function HomePage() {
           </Reveal>
           <StagesMaking
             stages={STAGES.map((n) => ({ n, name: t(locale, `stage.${n}.name`), body: t(locale, `stage.${n}.body`) }))}
-            posterSrc={photoSrc(hero)}
-            posterSrcSet={photoSrcSet(hero)}
-            alt={hero.alt[locale]}
-            label={t(locale, 'hero.3d.label')}
-            hint={scrollHints[locale]}
+            alt={locale === 'ar' ? 'تصوّر فنّي لسموكن مخمل أسود على مانيكان في الاستوديو' : 'Illustration of a black velvet tuxedo on a form in the studio'}
             caption={t(locale, 'stages.eyebrow')}
           />
         </div>

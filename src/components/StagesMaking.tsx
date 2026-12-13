@@ -1,25 +1,29 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Garment3D from '@/components/Garment3D';
 
 type Stage = { n: number; name: string; body: string };
 
 type Props = {
   stages: Stage[];
-  posterSrc: string;
-  posterSrcSet?: string;
   alt: string;
-  label: string;
-  hint: string;
   caption: string;
 };
 
+/** Where the camera sits on the photograph at each stage: zoom, then the point it closes in on. */
+const VIEWS = [
+  { scale: 1, origin: '50% 30%' }, // measurement: the whole figure
+  { scale: 2.1, origin: '14% 55%' }, // cloth: the weave of the sleeve
+  { scale: 1.7, origin: '50% 30%' }, // cutting: collar and lapels
+  { scale: 1.9, origin: '24% 24%' }, // fitting: the shoulder
+  { scale: 2, origin: '46% 64%' }, // finishing: buttons and buttonholes
+];
+
 /**
- * The five stages of the making, with the cut held beside them. Scrolling the
- * list drives the garment: measurement, cloth, cutting, fitting, finishing.
+ * The five stages of the making, with the suit held beside them. Scrolling the
+ * list moves the camera: measurement, cloth, cutting, fitting, finishing.
  */
-export default function StagesMaking({ stages, posterSrc, posterSrcSet, alt, label, hint, caption }: Props) {
+export default function StagesMaking({ stages, alt, caption }: Props) {
   const [active, setActive] = useState(0);
   const items = useRef<(HTMLLIElement | null)[]>([]);
 
@@ -42,15 +46,14 @@ export default function StagesMaking({ stages, posterSrc, posterSrcSet, alt, lab
     <div className="mt-10 grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:items-start md:gap-12">
       <div className="sticky top-16 z-10 md:top-24">
         <div className="relative aspect-[5/4] overflow-hidden border border-stone bg-ivory md:aspect-[4/5]">
-          <Garment3D
-            posterSrc={posterSrc}
-            posterSrcSet={posterSrcSet}
+          <img
+            src="/studio/velvet.webp"
+            width={864}
+            height={1152}
+            loading="lazy"
             alt={alt}
-            stage={active}
-            className="absolute inset-0 h-full w-full"
-            label={label}
-            hint={hint}
-            showOverlay={false}
+            className="absolute inset-0 h-full w-full object-cover object-[50%_20%] transition-[transform,transform-origin] duration-1000 ease-out motion-reduce:transition-none"
+            style={{ transform: `scale(${VIEWS[active]?.scale ?? 1})`, transformOrigin: VIEWS[active]?.origin }}
           />
           <div className="pointer-events-none absolute inset-x-0 top-0 flex items-baseline justify-between p-3">
             <span dir="ltr" className="numeral bg-ivory/70 px-2 py-1 text-[11px] text-brass backdrop-blur-sm">
