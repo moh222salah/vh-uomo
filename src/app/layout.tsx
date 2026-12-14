@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { cookies } from 'next/headers';
 import { Alexandria, Amiri, Bodoni_Moda, Jost } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
@@ -60,8 +61,9 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
+  const theme = (await cookies()).get('vh_theme')?.value === 'light' ? 'light' : 'dark';
   return (
-    <html lang={locale} dir={dir(locale)} className={`${display.variable} ${sans.variable} ${arabic.variable} ${arabicDisplay.variable}`}>
+    <html lang={locale} dir={dir(locale)} data-theme={theme} className={`${display.variable} ${sans.variable} ${arabic.variable} ${arabicDisplay.variable}`}>
       <body className="min-h-screen bg-ivory text-ink antialiased">
         {/* The house and the site itself. No address, no telephone, no opening hours:
             the maison has not supplied them, and an invented one in structured data is

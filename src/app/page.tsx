@@ -48,7 +48,7 @@ export default async function HomePage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-stone">
+      <section className="keep-dark relative overflow-hidden border-b border-stone">
         <HeroBackdrop />
         <div className="hero-aurora" aria-hidden />
         <div className="shell pointer-events-none relative grid items-end gap-10 pb-14 pt-[25rem] md:grid-cols-[1.15fr_0.85fr] md:pb-24 md:pt-24">

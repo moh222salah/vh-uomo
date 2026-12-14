@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import BrandLogo from '@/components/BrandLogo';
 import HeaderEffects from '@/components/HeaderEffects';
+import ThemeToggle from '@/components/ThemeToggle';
 import { setLocale } from '@/app/actions';
 import { getCurrentUser } from '@/lib/auth';
 import { cartCount, readCartToken } from '@/lib/cart';
@@ -76,6 +77,7 @@ export default async function Header({ locale }: { locale: Locale }) {
             </nav>
           )}
           <div className="site-lang">{languageForm('header-icon', true)}</div>
+          <ThemeToggle label={locale === 'ar' ? 'الوضع النهاري' : 'Light mode'} />
           <details className="mobile-menu">
             <summary className="menu-toggle" aria-label={t(locale, 'nav.menu')}>
               <span aria-hidden className="menu-toggle-lines" />
