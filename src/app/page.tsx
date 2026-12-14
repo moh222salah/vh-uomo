@@ -201,6 +201,7 @@ export default async function HomePage() {
             stages={STAGES.map((n) => ({ n, name: t(locale, `stage.${n}.name`), body: t(locale, `stage.${n}.body`) }))}
             alt={locale === 'ar' ? 'تصوّر فنّي لسموكن مخمل أسود على مانيكان في الاستوديو' : 'Illustration of a black velvet tuxedo on a form in the studio'}
             caption={t(locale, 'stages.eyebrow')}
+            pauseLabel={locale === 'ar' ? 'إيقاف العرض التلقائي' : 'Pause tour'}
           />
         </div>
       </section>
