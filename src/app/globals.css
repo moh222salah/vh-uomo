@@ -1672,3 +1672,20 @@ html[data-theme='light'] :is(.keep-dark, footer, .maison-band, .maison-hero) { b
 html[data-theme='light'] :is(.card, .service, .tier-card) { background: rgba(255, 255, 255, 0.72); }
 html[data-theme='light'] :is(.btn:not(.btn-ghost), .store-chip[aria-current], .quick-add-button) { color: var(--color-ivory); }
 html[data-theme='light'] :is(.store-sort, .product-card-summary) { color: var(--color-ink); }
+
+.making-figure { position: relative; overflow: hidden; width: min(100%, 34rem); aspect-ratio: 3 / 4; margin-inline: auto; border: 1px solid rgba(217, 185, 122, 0.75); border-radius: 1.25rem; background: #0b0a09; box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.8); touch-action: pan-y; cursor: crosshair; }
+.making-camera { position: absolute; inset: 0; transition: transform 1200ms cubic-bezier(0.2, 0.8, 0.2, 1), transform-origin 1200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.making-camera > img, .making-camera > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.making-camera path { fill: none; stroke: #f6ecd4; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 4px rgba(217, 185, 122, 0.9)); animation: making-draw 1100ms 700ms ease forwards; }
+.making-lens { position: absolute; top: 0; left: 0; border: 2px solid var(--color-brass); border-radius: 50%; background-image: url('/studio/velvet.webp'); background-repeat: no-repeat; box-shadow: 0 18px 40px -12px #000; pointer-events: none; transition: opacity 200ms ease; }
+.making-step { display: flex; width: 100%; min-height: 44px; align-items: center; gap: 1.25rem; padding-block: 1.1rem 0.4rem; text-align: start; cursor: pointer; }
+.making-step:hover, .making-step[aria-current] { color: var(--color-brass); }
+.making-progress { position: absolute; bottom: -1px; inset-inline: 0; height: 2px; background: var(--color-brass); transform-origin: left; animation: making-fill 6s linear forwards; }
+[dir='rtl'] .making-progress { transform-origin: right; }
+@keyframes making-draw { to { stroke-dashoffset: 0; } }
+@keyframes making-fill { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .making-camera { transition: none; }
+  .making-camera path { animation: none; stroke-dashoffset: 0; }
+  .making-progress { animation: none; }
+}
