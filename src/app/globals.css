@@ -1752,3 +1752,9 @@ body:has(.admin-shell) footer { display: none; }
 .chart-row { display: grid; grid-template-columns: minmax(6rem, 9rem) 1fr auto; align-items: center; gap: 0.75rem; font-size: 0.8125rem; }
 .chart-row i { display: block; height: 0.6rem; }
 .chart-row b { display: block; height: 100%; border-start-end-radius: 4px; border-end-end-radius: 4px; background: var(--color-brass); }
+
+.page-loading { display: grid; gap: 1rem; padding-block: 4rem; min-height: 60vh; align-content: start; }
+.page-loading i { height: 6rem; border-radius: 1.25rem; background: var(--color-mist); animation: page-pulse 1.2s ease-in-out infinite alternate; }
+.page-loading i:first-child { height: 3rem; width: min(22rem, 60%); }
+@keyframes page-pulse { to { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .page-loading i { animation: none; } }
