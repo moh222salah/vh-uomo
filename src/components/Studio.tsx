@@ -66,7 +66,7 @@ export default function Studio({ locale }: { locale: Locale }) {
         {SUITS.map(([id], i) => (
           <li key={id}>
             <button type="button" onClick={() => open(id)}>
-              <img src={`/studio/${id}-432.webp`} width={432} height={576} loading="lazy" alt="" />
+              <img src={`/studio/${id}-432.webp`} width={432} height={576} loading="lazy" alt="" aria-hidden="true" />
               <span>{label(i)}</span>
             </button>
           </li>
