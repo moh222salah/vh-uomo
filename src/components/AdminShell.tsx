@@ -12,7 +12,7 @@ const GROUPS: { ar: string; en: string; items: Item[] }[] = [
   { ar: 'العملاء', en: 'Clients', items: [{ need: 'customers', href: '/admin/customers', ar: 'العملاء', en: 'Clients' }, { need: 'customers', href: '/admin/prive', ar: 'عضوية بريفيه', en: 'VH Privé' }] },
   { ar: 'الكتالوج', en: 'Catalog', items: [{ need: 'catalog', href: '/الإدارة/المنتجات', ar: 'المنتجات', en: 'Products' }, { need: 'catalog', href: '/الإدارة/الخامات', ar: 'الخامات', en: 'Fabrics' }, { need: 'catalog', href: '/الإدارة/المخزون', ar: 'المخزون', en: 'Stock' }] },
   { ar: 'الموقع', en: 'Website', items: [{ need: 'content', href: '/admin/content', ar: 'محتوى الموقع', en: 'Site content' }] },
-  { ar: 'النظام', en: 'System', items: [{ need: 'team', href: '/admin/team', ar: 'الفريق والصلاحيات', en: 'Team & access' }, { need: 'audit', href: '/admin/audit', ar: 'سجل العمليات', en: 'Audit log' }, { href: '/admin/password', ar: 'كلمة المرور', en: 'Password' }] },
+  { ar: 'النظام', en: 'System', items: [{ need: 'team', href: '/admin/team', ar: 'الفريق والصلاحيات', en: 'Team & access' }, { need: 'audit', href: '/admin/audit', ar: 'سجل العمليات', en: 'Audit log' }, { href: '/admin/reports', ar: 'التقارير والتصدير', en: 'Reports & exports' }, { href: '/admin/password', ar: 'كلمة المرور', en: 'Password' }] },
 ];
 
 function decode(path: string): string {
@@ -26,6 +26,9 @@ export default function AdminShell({ locale, name, role, openReturns = 0, can, c
       <aside className="admin-side">
         <p className="eyebrow">VH Command</p>
         <p className="mt-1 text-sm text-ink/60">{name} · {role}</p>
+        <form action="/admin/search" role="search" className="mt-4">
+          <input name="q" className="field" type="search" minLength={2} placeholder={locale === 'ar' ? 'بحث شامل…' : 'Search everything…'} aria-label={locale === 'ar' ? 'بحث شامل' : 'Search the admin'} />
+        </form>
         <nav aria-label={locale === 'ar' ? 'أقسام الإدارة' : 'Admin sections'}>
           {GROUPS.map((group) => ({ ...group, items: group.items.filter((item) => !item.need || can.includes(item.need)) })).filter((group) => group.items.length > 0).map((group) => (
             <div key={group.en} className="admin-group">

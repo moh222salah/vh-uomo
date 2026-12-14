@@ -176,3 +176,9 @@ matters, what did **not** change.
 - Local seed owner passwords must be supplied by the operator and are not stored in source control. Staff/client demo accounts remain optional.
 - Production deployments must not set the local Compose override.
 
+
+## 2026-12-14 — Admin search, reports and CSV exports
+- Added `/admin/search`: one search across orders, clients, products and returns, limited to what the staff role may see; a search box now sits in the admin sidebar.
+- Added `/admin/reports` with row counts from the database and permission-gated CSV exports for orders, clients, returns, appointments and stock (`/admin/export/[kind]`); each export is written to the audit log and formula-like cells are neutralised.
+- Added tests that run every report query against the real schema.
+- No data, pricing or schema was changed.
