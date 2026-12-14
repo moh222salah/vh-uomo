@@ -55,12 +55,12 @@ export default async function HomePage() {
         <div className="hero-aurora" aria-hidden />
         <div className="shell pointer-events-none relative grid items-end gap-10 pb-14 pt-[25rem] md:grid-cols-[1.15fr_0.85fr] md:pb-24 md:pt-24">
           <div className="pointer-events-auto">
-            <Reveal>
+            <div className="hero-rise">
               <div className="flex items-center gap-4">
                 <span className="h-px w-12 bg-brass" aria-hidden />
                 <p className="eyebrow">{tx('home.hero.eyebrow')}</p>
               </div>
-            </Reveal>
+            </div>
             <h1 className={`mt-7 max-w-[22ch] text-[11.5vw] font-light md:text-[5.4rem] ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[0.95] max-md:min-h-[4lh]'}`}>
               {heroTitle
                 .split(' ')
@@ -74,16 +74,16 @@ export default async function HomePage() {
                   </Fragment>
                 ))}
             </h1>
-            <Reveal delay={180}>
+            <div className="hero-rise">
               <p className="mt-7 max-w-md text-[0.95rem] leading-relaxed text-ink/65">{tx('home.hero.body')}</p>
-            </Reveal>
-            <Reveal delay={260}>
+            </div>
+            <div className="hero-rise">
               <div className="mt-10 flex flex-wrap items-center gap-4">
                 <Link href="/المجموعات" className="btn">{tx('home.hero.cta')}</Link>
                 <Link href="/الأتيليه" className="btn btn-ghost">{tx('home.hero.secondary')}</Link>
               </div>
-            </Reveal>
-            <Reveal delay={340}>
+            </div>
+            <div className="hero-rise">
               <dl className="mt-12 grid grid-cols-3 gap-4 border-t border-stone pt-6 text-[10px] uppercase tracking-[0.2em] text-ink/50">
                 <div>
                   <dt className="text-ink/40">{t(locale, 'home.fact.cairo')}</dt>
@@ -98,7 +98,7 @@ export default async function HomePage() {
                   <dd className="mt-1.5 text-brass">{t(locale, 'home.fact.appointment')}</dd>
                 </div>
               </dl>
-            </Reveal>
+            </div>
           </div>
         </div>
       </section>

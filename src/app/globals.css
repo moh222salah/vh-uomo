@@ -8,6 +8,12 @@
  */
 
 @theme {
+  /* Line-height floors: 1.35 for large headings, 1.55 for running text (both languages). */
+  --text-xs--line-height: 1.6;
+  --text-lg--line-height: 1.6;
+  --text-xl--line-height: 1.55;
+  --text-2xl--line-height: 1.55;
+  --text-3xl--line-height: 1.35;
   --color-ivory: #0b0a09;
   --color-mist: #14120f;
   --color-ink: #efe9df;
@@ -26,6 +32,7 @@
   }
   body {
     font-family: var(--font-sans);
+    line-height: 1.6;
     text-rendering: optimizeLegibility;
     background-image:
       radial-gradient(120% 70% at 78% -10%, rgba(217, 185, 122, 0.13), transparent 60%),
@@ -133,6 +140,7 @@
     border-color: var(--color-brass);
   }
   .field {
+    min-height: 2.75rem;
     width: 100%;
     border: 1px solid var(--color-stone);
     background: #100f0d;
@@ -265,6 +273,10 @@ body::after {
   from { transform: translate3d(-3%, 0, 0) scale(1); }
   to { transform: translate3d(4%, 4%, 0) scale(1.12); }
 }
+/* Above-the-fold copy rises without waiting for JavaScript and is painted from the first frame. */
+.hero-rise { animation: vh-page 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .hero-rise { animation: none; } }
+
 .word-mask {
   display: inline-block;
   overflow: hidden;
@@ -443,8 +455,8 @@ header.sticky {
   animation: vh-page 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 @keyframes vh-page {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateY(14px); }
+  to { transform: none; }
 }
 
 /* cards: glass with a lit edge */

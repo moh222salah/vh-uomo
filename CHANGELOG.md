@@ -10,6 +10,13 @@ matters, what did **not** change.
 - Unedited keys keep their built-in text. Adds table `content_revisions` (additive). Not included: media uploads, scheduled publishing and e-mail notices (no storage, worker or mail provider is connected).
 - Checks: `tsc` clean, 59 unit tests pass (10 new for the workflow and permissions), eslint 0 errors. `next build` could not run in this sandbox (Google Fonts blocked); CI runs it. Playwright not run.
 
+## 2026-12-14 — CI green again
+
+- Home page line heights meet the 1.35 / 1.55 floors (set as theme tokens).
+- Above-the-fold copy no longer waits for JavaScript to appear, and the page transition no longer fades from transparent (both delayed LCP).
+- Form fields are at least 44px tall.
+- Checks: full Playwright suite 62/62 against a local Postgres 16 (local build used fallback fonts).
+
 ## 2026-12-14 — Command centre
 
 - Staff roles with server-side permissions on every admin page and action; owner-only team page (create, change role, disable).
