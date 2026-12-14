@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { adminSetReturnStatusAction } from '@/app/returns/actions';
-import { requireStaff } from '@/lib/auth';
+import { requireCan } from '@/lib/auth';
 import { getLocale } from '@/lib/i18n';
 import { RETURNS_COPY } from '@/lib/returns-copy';
 import { formatStamp, listReturnRequests, nextReturnStatuses, openReturnCount } from '@/lib/returns';
@@ -43,7 +43,7 @@ const COPY: Record<Locale, {
 };
 
 export default async function AdminReturnsPage() {
-  await requireStaff('/admin/returns');
+  await requireCan('returns', '/admin/returns');
   const locale = await getLocale();
   const copy = COPY[locale];
   const returnsCopy = RETURNS_COPY[locale];

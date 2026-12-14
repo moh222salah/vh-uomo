@@ -1,10 +1,10 @@
-import { requireStaff } from '@/lib/auth';
+import { requireCan } from '@/lib/auth';
 import { ordersCsv } from '@/lib/orders';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(): Promise<Response> {
-  await requireStaff();
+  await requireCan('orders');
   const csv = await ordersCsv();
   return new Response(csv, {
     headers: {

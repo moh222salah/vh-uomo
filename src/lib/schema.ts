@@ -180,6 +180,8 @@ CREATE TABLE IF NOT EXISTS return_requests (
 
 -- Additive: only the browser that placed an order (or its account) may open the confirmation page.
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS access_hash TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS staff_role TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS disabled_at TIMESTAMPTZ;
 
 CREATE INDEX IF NOT EXISTS idx_variants_product ON variants(product_id);
 CREATE INDEX IF NOT EXISTS return_requests_order_idx ON return_requests (order_number);

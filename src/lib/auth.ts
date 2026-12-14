@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { query, queryOne, run } from './db';
 import type { User } from './types';
+import { permissionsOf, type Permission } from './permissions';
 
 export const SESSION_COOKIE = 'vh_session';
 const SESSION_DAYS = 30;
@@ -51,9 +52,9 @@ export async function getCurrentUser(): Promise<User | null> {
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const row = await queryOne<User>(
-    `SELECT u.id, u.email, u.name, u.phone, u.role, u.membership_tier, u.membership_since
+    `SELECT u.id, u.email, u.name, u.phone, u.role, u.membership_tier, u.membership_since, u.staff_role
        FROM sessions s JOIN users u ON u.id = s.user_id
-      WHERE s.token_hash = ? AND s.expires_at > datetime('now')`,
+      WHERE s.token_hash = ? AND s.expires_at > datetime('now') AND u.disabled_at IS NULL`,
     [hashToken(token)],
   );
   return row;
@@ -72,6 +73,13 @@ export async function requireStaff(next = '/admin'): Promise<User> {
   return user;
 }
 
+/** Server-side permission gate for pages and actions; hiding a menu entry is not protection. */
+export async function requireCan(permission: Permission, next = '/admin'): Promise<User> {
+  const user = await requireStaff(next);
+  if (!permissionsOf(user).includes(permission)) redirect('/admin?denied=1');
+  return user;
+}
+
 export async function destroySessionToken(token: string): Promise<void> {
   await run('DELETE FROM sessions WHERE token_hash = ?', [hashToken(token)]);
 }
@@ -83,7 +91,7 @@ export async function purgeExpiredSessions(): Promise<void> {
 export async function findUserByEmail(email: string): Promise<(User & { password_hash: string }) | null> {
   return await queryOne<User & { password_hash: string }>(
     `SELECT id, email, name, phone, role, membership_tier, membership_since, password_hash
-       FROM users WHERE email = ?`,
+       FROM users WHERE email = ? AND disabled_at IS NULL`,
     [email.toLowerCase()],
   );
 }

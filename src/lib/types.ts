@@ -12,6 +12,7 @@ export interface User {
   role: UserRole;
   membership_tier: MembershipTier;
   membership_since: string | null;
+  staff_role?: string | null;
 }
 
 export interface Collection {

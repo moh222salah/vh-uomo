@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { requireStaff } from '@/lib/auth';
+import { requireCan } from '@/lib/auth';
 import { getLocale } from '@/lib/i18n';
 import type { FormState } from '@/lib/forms';
 import { RETURNS_COPY } from '@/lib/returns-copy';
@@ -94,7 +94,7 @@ export async function lookupReturnRequestAction(_prev: FormState, formData: Form
 
 /** Staff only: move a request to its next status. The flow refuses jumps it does not allow. */
 export async function adminSetReturnStatusAction(formData: FormData): Promise<void> {
-  const staff = await requireStaff('/admin/returns');
+  const staff = await requireCan('returns', '/admin/returns');
   const id = Number(formData.get('id'));
   const status = String(formData.get('status') ?? '') as ReturnStatus;
   const allowed = (RETURN_STATUSES as readonly string[]).includes(status);

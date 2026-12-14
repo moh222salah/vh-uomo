@@ -1,3 +1,4 @@
+import { requireCan } from '@/lib/auth';
 import Link from 'next/link';
 import { listOrders } from '@/lib/orders';
 import { query } from '@/lib/db';
@@ -22,6 +23,7 @@ export default async function OrdersPage({
 }: {
   searchParams: Promise<{ status?: string; saved?: string; error?: string }>;
 }) {
+  await requireCan('orders');
   const params = await searchParams;
   const status = FILTERS.some((filter) => filter.key === params.status) ? params.status ?? '' : '';
   const orders = await listOrders(200);

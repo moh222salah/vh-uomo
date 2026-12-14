@@ -1,3 +1,4 @@
+import { requireCan } from '@/lib/auth';
 import { adminToggleProductAction, adminUpdateStockAction } from '@/app/actions';
 import { listAllProductsForAdmin, lowStock } from '@/lib/catalog';
 import { query } from '@/lib/db';
@@ -5,6 +6,7 @@ import { formatMoney } from '@/lib/money';
 import { getLocale, t } from '@/lib/i18n';
 
 export default async function AdminProductsPage() {
+  await requireCan('catalog');
   const locale = await getLocale();
   const products = await listAllProductsForAdmin();
   const stock = await lowStock(2);

@@ -3,6 +3,12 @@
 All notable changes to this project. Newest first. Each entry says what changed and, where it
 matters, what did **not** change.
 
+## 2026-12-14 — Command centre
+
+- Staff roles with server-side permissions on every admin page and action; owner-only team page (create, change role, disable).
+- New: clients list and client file (set Privé tier), Privé request review, dashboard with period filter, revenue chart, status breakdown, best sellers and work queues.
+- Existing staff keep their access (all areas except team). Adds nullable `users.staff_role` and `users.disabled_at`.
+
 ## 2026-12-14 — Client portal
 
 - /account now has overview, orders with a real status timeline, appointments, returns, membership, activity and profile/security (edit details, change password, sign out other devices).

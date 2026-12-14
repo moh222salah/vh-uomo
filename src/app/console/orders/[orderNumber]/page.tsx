@@ -1,3 +1,4 @@
+import { requireCan } from '@/lib/auth';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { query, queryOne } from '@/lib/db';
@@ -35,6 +36,7 @@ export default async function OrderPage({
   params: Promise<{ orderNumber: string }>;
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
+  await requireCan('orders');
   const { orderNumber } = await params;
   const notices = await searchParams;
 

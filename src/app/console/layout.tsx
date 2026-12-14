@@ -1,3 +1,4 @@
+import { permissionsOf } from '@/lib/permissions';
 import type { Metadata } from 'next';
 import AdminShell from '@/components/AdminShell';
 import { requireStaff } from '@/lib/auth';
@@ -17,7 +18,7 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
   const staff = await requireStaff('/الإدارة');
 
   return (
-    <AdminShell locale="ar" name={staff.name} role={ROLE[staff.role] ?? staff.role}>
+    <AdminShell can={permissionsOf(staff)} locale="ar" name={staff.name} role={ROLE[staff.role] ?? staff.role}>
       {children}
     </AdminShell>
   );

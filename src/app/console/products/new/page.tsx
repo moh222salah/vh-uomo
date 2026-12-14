@@ -1,3 +1,4 @@
+import { requireCan } from '@/lib/auth';
 import Link from 'next/link';
 import { query } from '@/lib/db';
 import type { Collection, Fabric } from '@/lib/types';
@@ -13,6 +14,7 @@ export default async function NewProductPage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
+  await requireCan('catalog');
   const [collections, fabrics, notices] = await Promise.all([
     query<Collection>('SELECT * FROM collections ORDER BY position'),
     query<Fabric>('SELECT * FROM fabrics ORDER BY name_en'),

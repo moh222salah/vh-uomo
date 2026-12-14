@@ -1,3 +1,4 @@
+import { requireCan } from '@/lib/auth';
 import Link from 'next/link';
 import { query } from '@/lib/db';
 import { formatMoney } from '@/lib/money';
@@ -25,6 +26,7 @@ export default async function ProductsPage({
 }: {
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
+  await requireCan('catalog');
   const notices = await searchParams;
   const products = await query<Row>(
     `SELECT p.id, p.slug, p.name_ar, p.name_en, p.price_cents, p.active, p.featured, p.made_to_measure,

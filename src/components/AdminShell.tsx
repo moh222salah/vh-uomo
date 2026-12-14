@@ -2,21 +2,23 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import type { Permission } from '@/lib/permissions';
 
-type Item = { href: string; ar: string; en: string; badge?: number };
+type Item = { href: string; ar: string; en: string; badge?: number; need?: Permission };
 
 const GROUPS: { ar: string; en: string; items: Item[] }[] = [
-  { ar: 'القيادة', en: 'Overview', items: [{ href: '/admin', ar: 'لوحة القيادة', en: 'Dashboard' }, { href: '/الإدارة', ar: 'التشغيل', en: 'Operations' }] },
-  { ar: 'المبيعات', en: 'Sales', items: [{ href: '/admin/orders', ar: 'الطلبات', en: 'Orders' }, { href: '/admin/returns', ar: 'المرتجعات', en: 'Returns' }, { href: '/admin/appointments', ar: 'المواعيد', en: 'Appointments' }] },
-  { ar: 'الكتالوج', en: 'Catalog', items: [{ href: '/الإدارة/المنتجات', ar: 'المنتجات', en: 'Products' }, { href: '/الإدارة/الخامات', ar: 'الخامات', en: 'Fabrics' }, { href: '/الإدارة/المخزون', ar: 'المخزون', en: 'Stock' }] },
-  { ar: 'النظام', en: 'System', items: [{ href: '/admin/audit', ar: 'سجل العمليات', en: 'Audit log' }, { href: '/admin/password', ar: 'كلمة المرور', en: 'Password' }] },
+  { ar: 'القيادة', en: 'Overview', items: [{ href: '/admin', ar: 'لوحة القيادة', en: 'Dashboard' }, { need: 'orders', href: '/الإدارة', ar: 'التشغيل', en: 'Operations' }] },
+  { ar: 'المبيعات', en: 'Sales', items: [{ need: 'orders', href: '/الإدارة/الطلبات', ar: 'الطلبات', en: 'Orders' }, { need: 'returns', href: '/admin/returns', ar: 'المرتجعات', en: 'Returns' }, { need: 'appointments', href: '/admin/appointments', ar: 'المواعيد', en: 'Appointments' }] },
+  { ar: 'العملاء', en: 'Clients', items: [{ need: 'customers', href: '/admin/customers', ar: 'العملاء', en: 'Clients' }, { need: 'customers', href: '/admin/prive', ar: 'عضوية بريفيه', en: 'VH Privé' }] },
+  { ar: 'الكتالوج', en: 'Catalog', items: [{ need: 'catalog', href: '/الإدارة/المنتجات', ar: 'المنتجات', en: 'Products' }, { need: 'catalog', href: '/الإدارة/الخامات', ar: 'الخامات', en: 'Fabrics' }, { need: 'catalog', href: '/الإدارة/المخزون', ar: 'المخزون', en: 'Stock' }] },
+  { ar: 'النظام', en: 'System', items: [{ need: 'team', href: '/admin/team', ar: 'الفريق والصلاحيات', en: 'Team & access' }, { need: 'audit', href: '/admin/audit', ar: 'سجل العمليات', en: 'Audit log' }, { href: '/admin/password', ar: 'كلمة المرور', en: 'Password' }] },
 ];
 
 function decode(path: string): string {
   try { return decodeURIComponent(path); } catch { return path; }
 }
 
-export default function AdminShell({ locale, name, role, openReturns = 0, children }: { locale: 'ar' | 'en'; name: string; role: string; openReturns?: number; children: React.ReactNode }) {
+export default function AdminShell({ locale, name, role, openReturns = 0, can, children }: { locale: 'ar' | 'en'; name: string; role: string; openReturns?: number; can: Permission[]; children: React.ReactNode }) {
   const path = decode(usePathname()).replace(/^\/console/, '/الإدارة');
   return (
     <div dir={locale === 'ar' ? 'rtl' : 'ltr'} lang={locale} className="admin-shell">
@@ -24,7 +26,7 @@ export default function AdminShell({ locale, name, role, openReturns = 0, childr
         <p className="eyebrow">VH Command</p>
         <p className="mt-1 text-sm text-ink/60">{name} · {role}</p>
         <nav aria-label={locale === 'ar' ? 'أقسام الإدارة' : 'Admin sections'}>
-          {GROUPS.map((group) => (
+          {GROUPS.map((group) => ({ ...group, items: group.items.filter((item) => !item.need || can.includes(item.need)) })).filter((group) => group.items.length > 0).map((group) => (
             <div key={group.en} className="admin-group">
               <p className="admin-group-title">{group[locale]}</p>
               {group.items.map((item) => (

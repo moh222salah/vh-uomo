@@ -1,3 +1,4 @@
+import { requireCan } from '@/lib/auth';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { query, queryOne } from '@/lib/db';
@@ -23,6 +24,7 @@ export default async function EditProductPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
+  await requireCan('catalog');
   const { id } = await params;
   const notices = await searchParams;
   const productId = Number(id);

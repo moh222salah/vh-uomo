@@ -1,3 +1,4 @@
+import { requireCan } from '@/lib/auth';
 import { query } from '@/lib/db';
 import type { Fabric } from '@/lib/types';
 import { createFabricAction } from '../actions';
@@ -10,6 +11,7 @@ export default async function FabricsPage({
 }: {
   searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
+  await requireCan('catalog');
   const [fabrics, notices] = await Promise.all([
     query<Fabric>('SELECT * FROM fabrics ORDER BY name_en'),
     searchParams,

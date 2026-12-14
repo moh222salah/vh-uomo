@@ -1,3 +1,4 @@
+import { permissionsOf } from '@/lib/permissions';
 import type { Metadata } from 'next';
 import AdminShell from '@/components/AdminShell';
 import { requireStaff } from '@/lib/auth';
@@ -13,7 +14,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const openReturns = await openReturnCount().catch(() => 0);
 
   return (
-    <AdminShell locale={locale} name={staff.name} role={staff.role} openReturns={openReturns}>
+    <AdminShell can={permissionsOf(staff)} locale={locale} name={staff.name} role={staff.role} openReturns={openReturns}>
       {children}
     </AdminShell>
   );

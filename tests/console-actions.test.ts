@@ -8,7 +8,7 @@ const audit = vi.fn();
 const transaction = vi.fn(async (callback: () => Promise<unknown>) => callback());
 const redirect = vi.fn((url: string): never => { throw new Error(`REDIRECT:${url}`); });
 
-vi.mock('@/lib/auth', () => ({ requireStaff }));
+vi.mock('@/lib/auth', () => ({ requireStaff, requireCan: (_permission: string, next?: string) => requireStaff(next) }));
 vi.mock('@/lib/db', () => ({ audit, query, queryOne, run, transaction }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('next/navigation', () => ({ redirect }));

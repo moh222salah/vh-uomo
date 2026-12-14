@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { requireStaff } from '@/lib/auth';
+import { requireCan } from '@/lib/auth';
 import { audit, query, queryOne, run, transaction } from '@/lib/db';
 import { nextStatuses, updateOrderStatus } from '@/lib/orders';
 import type { OrderStatus } from '@/lib/types';
@@ -45,7 +45,7 @@ function returnPath(formData: FormData, fallback: string): string {
 
 /** Confirms an order, or moves it to the next state the store allows. Writes the real orders row. */
 export async function changeOrderStatusAction(formData: FormData): Promise<void> {
-  const staff = await requireStaff(ORDERS);
+  const staff = await requireCan('orders', ORDERS);
   const orderNumber = String(formData.get('orderNumber') ?? '').trim();
   const status = String(formData.get('status') ?? '') as OrderStatus;
   const detail = `${ORDERS}/${orderNumber}`;
@@ -72,7 +72,7 @@ export async function changeOrderStatusAction(formData: FormData): Promise<void>
 
 /** Saves a sheet of stock counts. Only rows whose number changed are written, each with an audit line. */
 export async function saveStockSheetAction(formData: FormData): Promise<void> {
-  const staff = await requireStaff(STOCK);
+  const staff = await requireCan('catalog', STOCK);
   const back_ = returnPath(formData, STOCK);
   const updates = new Map<number, number>();
 
@@ -114,7 +114,7 @@ export async function saveStockSheetAction(formData: FormData): Promise<void> {
 
 /** Adds a bilingual fabric record for product authoring and provenance. */
 export async function createFabricAction(formData: FormData): Promise<void> {
-  const staff = await requireStaff(FABRICS);
+  const staff = await requireCan('catalog', FABRICS);
   const slug = String(formData.get('slug') ?? '').trim().toLowerCase();
   const nameAr = String(formData.get('nameAr') ?? '').trim();
   const nameEn = String(formData.get('nameEn') ?? '').trim();
@@ -155,7 +155,7 @@ export async function createFabricAction(formData: FormData): Promise<void> {
 
 /** Creates a bilingual product and its first size variants in one transaction. New products stay unpublished until staff review. */
 export async function createProductAction(formData: FormData): Promise<void> {
-  const staff = await requireStaff(PRODUCTS);
+  const staff = await requireCan('catalog', PRODUCTS);
   const slug = String(formData.get('slug') ?? '').trim().toLowerCase();
   const collectionSlug = String(formData.get('collectionSlug') ?? '').trim();
   const fabricSlug = String(formData.get('fabricSlug') ?? '').trim() || null;
@@ -228,7 +228,7 @@ export async function createProductAction(formData: FormData): Promise<void> {
 
 /** Edits the product itself: both names, both summaries, price, featured and published state. */
 export async function updateProductAction(formData: FormData): Promise<void> {
-  const staff = await requireStaff(PRODUCTS);
+  const staff = await requireCan('catalog', PRODUCTS);
   const id = Number(formData.get('id'));
   const detail = `${PRODUCTS}/${id}`;
   const product = await queryOne<{ id: number; slug: string; price_cents: number; active: number; featured: number }>(
@@ -278,7 +278,7 @@ export async function updateProductAction(formData: FormData): Promise<void> {
 
 /** Publishes or archives a product without touching anything else. */
 export async function toggleProductAction(formData: FormData): Promise<void> {
-  const staff = await requireStaff(PRODUCTS);
+  const staff = await requireCan('catalog', PRODUCTS);
   const id = Number(formData.get('id'));
   const product = await queryOne<{ id: number; slug: string; active: number }>(
     'SELECT id, slug, active FROM products WHERE id = ?',

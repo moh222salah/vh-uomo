@@ -1,3 +1,4 @@
+import { requireCan } from '@/lib/auth';
 import { adminUpdateOrderStatusAction } from '@/app/actions';
 import { listOrdersWithItems, nextStatuses } from '@/lib/orders';
 import { shopConfirmationText, shopWhatsAppNumber, toDialableNumber, whatsAppHref } from '@/lib/whatsapp';
@@ -6,6 +7,7 @@ import { formatMoney } from '@/lib/money';
 import { getLocale, t } from '@/lib/i18n';
 
 export default async function AdminOrdersPage() {
+  await requireCan('orders');
   const locale = await getLocale();
   const rows = await listOrdersWithItems(200);
   const orders = rows.map((row) => row.order);

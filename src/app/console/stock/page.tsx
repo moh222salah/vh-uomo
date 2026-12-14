@@ -1,3 +1,4 @@
+import { requireCan } from '@/lib/auth';
 import Link from 'next/link';
 import { query } from '@/lib/db';
 import { saveStockSheetAction } from '../actions';
@@ -21,6 +22,7 @@ export default async function StockPage({
 }: {
   searchParams: Promise<{ low?: string; saved?: string; error?: string }>;
 }) {
+  await requireCan('catalog');
   const params = await searchParams;
   const lowOnly = params.low === '1';
 

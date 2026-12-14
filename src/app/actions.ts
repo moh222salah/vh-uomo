@@ -10,7 +10,7 @@ import {
 } from '@/lib/appointments';
 import {
   createSession, destroySessionToken, findUserByEmail, getCurrentUser, hashPassword, purgeExpiredSessions,
-  requireStaff, SESSION_COOKIE, sessionCookieOptions, verifyPassword,
+  requireCan, SESSION_COOKIE, sessionCookieOptions, verifyPassword,
 } from '@/lib/auth';
 import { LOCALE_COOKIE } from '@/lib/i18n';
 import { normalizePhone, passwordProblem, validateCheckout, validateRegistration } from '@/lib/validation';
@@ -261,7 +261,7 @@ export async function requestPriveAction(_prev: FormState, formData: FormData): 
 }
 
 export async function adminUpdateOrderStatusAction(formData: FormData): Promise<void> {
-  const staff = await requireStaff();
+  const staff = await requireCan('orders');
   const orderNumber = String(formData.get('orderNumber') ?? '');
   const status = String(formData.get('status') ?? '') as OrderStatus;
   const order = await queryOne<{ status: OrderStatus }>('SELECT status FROM orders WHERE order_number = ?', [orderNumber]);
@@ -274,7 +274,7 @@ export async function adminUpdateOrderStatusAction(formData: FormData): Promise<
 }
 
 export async function adminUpdateAppointmentAction(formData: FormData): Promise<void> {
-  const staff = await requireStaff();
+  const staff = await requireCan('appointments');
   const id = Number(formData.get('id'));
   const status = String(formData.get('status') ?? '');
   if (Number.isInteger(id) && ['confirmed', 'completed', 'cancelled'].includes(status)) {
@@ -285,7 +285,7 @@ export async function adminUpdateAppointmentAction(formData: FormData): Promise<
 }
 
 export async function adminToggleProductAction(formData: FormData): Promise<void> {
-  const staff = await requireStaff();
+  const staff = await requireCan('catalog');
   const slug = String(formData.get('slug') ?? '');
   const product = await queryOne<{ id: number; active: number }>('SELECT id, active FROM products WHERE slug = ?', [slug]);
   if (product) {
@@ -298,7 +298,7 @@ export async function adminToggleProductAction(formData: FormData): Promise<void
 }
 
 export async function adminUpdateStockAction(formData: FormData): Promise<void> {
-  const staff = await requireStaff();
+  const staff = await requireCan('catalog');
   const variantId = Number(formData.get('variantId'));
   const stock = Number(formData.get('stock'));
   if (Number.isInteger(variantId) && Number.isFinite(stock) && stock >= 0) {

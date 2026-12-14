@@ -1,8 +1,10 @@
+import { requireCan } from '@/lib/auth';
 import { adminUpdateAppointmentAction } from '@/app/actions';
 import { listAppointments } from '@/lib/appointments';
 import { getLocale, t } from '@/lib/i18n';
 
 export default async function AdminAppointmentsPage() {
+  await requireCan('appointments');
   const locale = await getLocale();
   const appointments = await listAppointments(200);
 
