@@ -3,6 +3,13 @@
 All notable changes to this project. Newest first. Each entry says what changed and, where it
 matters, what did **not** change.
 
+## 2026-12-14 — Customer data protection
+
+- The order confirmation page now opens only for the browser that placed the order, the owning account or staff.
+- The account page lists orders and appointments by account ownership, not by an unverified e-mail address. Guest orders are added with order number + phone.
+- Sign-in no longer follows off-site `next` addresses; the orders CSV neutralises spreadsheet formulas.
+- Adds one nullable column (`orders.access_hash`). No existing row is modified.
+
 ## 2026-12-13 — House logo and maison imagery
 
 - **Logo.** The supplied logo is traced to SVG (`public/brand/`) and used in the header, the footer, the

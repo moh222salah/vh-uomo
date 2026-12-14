@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOrder } from '@/lib/orders';
+import { canViewOrder } from '@/lib/order-access';
 import { formatMoney } from '@/lib/money';
 import { getLocale, t } from '@/lib/i18n';
 import OrderPhoneForm from '@/components/OrderPhoneForm';
@@ -15,7 +16,7 @@ export const metadata: Metadata = { title: 'Order confirmed', robots: { index: f
 export default async function OrderSuccessPage({ params }: { params: Promise<{ orderNumber: string }> }) {
   const { orderNumber } = await params;
   const record = await getOrder(orderNumber);
-  if (!record) notFound();
+  if (!record || !(await canViewOrder(orderNumber))) notFound();
   const locale = await getLocale();
   const { order, items } = record;
   const lines = items.map((item) => ({

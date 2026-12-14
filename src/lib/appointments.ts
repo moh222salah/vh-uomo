@@ -121,8 +121,8 @@ export async function listAppointments(limit = 100): Promise<AppointmentRow[]> {
   return await query<AppointmentRow>(`SELECT * FROM appointments ORDER BY slot ASC LIMIT ${Math.max(1, Math.min(500, limit))}`);
 }
 
-export async function listAppointmentsForEmail(email: string): Promise<AppointmentRow[]> {
-  return await query<AppointmentRow>('SELECT * FROM appointments WHERE email = ? ORDER BY slot DESC', [email.toLowerCase()]);
+export async function listAppointmentsForUser(userId: number): Promise<AppointmentRow[]> {
+  return await query<AppointmentRow>('SELECT * FROM appointments WHERE user_id = ? ORDER BY slot DESC', [userId]);
 }
 
 const APPOINTMENT_TRANSITIONS: Record<string, string[]> = {

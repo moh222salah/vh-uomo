@@ -17,6 +17,7 @@ import { normalizePhone, passwordProblem, validateCheckout, validateRegistration
 import { rateLimit } from '@/lib/ratelimit';
 import { internalFromEnglish, publicPath, toInternal } from '@/lib/routes';
 import { queryOne, run, audit } from '@/lib/db';
+import { canViewOrder, grantOrderAccess } from '@/lib/order-access';
 import type { OrderStatus } from '@/lib/types';
 import type { FormState } from '@/lib/forms';
 
@@ -100,6 +101,7 @@ export async function checkoutAction(_prev: FormState, formData: FormData): Prom
   try {
     const placed = await placeOrder(token, parsed.value, user);
     orderNumber = placed.orderNumber;
+    await grantOrderAccess(orderNumber);
   } catch (error) {
     if (error instanceof OrderError) return { errors: {}, message: error.message };
     throw error;
@@ -317,9 +319,30 @@ export async function saveOrderPhoneAction(_prev: FormState, form: FormData): Pr
     return { errors: { phone: 'Enter a number with the country code, for example +20 100 000 0000.' }, message: 'Not saved.' };
   }
   const order = await queryOne<{ id: number }>('SELECT id FROM orders WHERE order_number = ?', [orderNumber]);
-  if (!order) return { errors: {}, message: 'That order was not found.' };
+  if (!order || !(await canViewOrder(orderNumber))) return { errors: {}, message: 'That order was not found.' };
   await run('UPDATE orders SET phone = ? WHERE id = ?', [phone, order.id]);
   await audit('customer', 'order.phone', 'orders', order.id, 'WhatsApp number added on the confirmation page');
   revalidatePath(`/checkout/success/${orderNumber}`);
   return { ok: true, errors: {}, message: 'Number saved. The WhatsApp button is ready.' };
+}
+
+/** Attaches a guest order to the signed-in account: the order number plus the phone written on it. */
+export async function claimOrderAction(formData: FormData): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user) redirect('/account/login');
+  const orderNumber = String(formData.get('orderNumber') ?? '').trim().toUpperCase();
+  const phone = normalizePhone(String(formData.get('phone') ?? ''));
+  let outcome = 'failed';
+  if (phone && rateLimit(`claim:${user.id}`, 5, 60 * 60 * 1000).allowed) {
+    const order = await queryOne<{ id: number; phone: string; user_id: number | null }>(
+      'SELECT id, phone, user_id FROM orders WHERE order_number = ?', [orderNumber],
+    );
+    if (order && order.user_id === null && normalizePhone(order.phone) === phone) {
+      await run('UPDATE orders SET user_id = ? WHERE id = ? AND user_id IS NULL', [user.id, order.id]);
+      await audit(user.email, 'order.claimed', 'order', orderNumber);
+      outcome = 'ok';
+    }
+  }
+  revalidatePath('/account');
+  redirect(`/account?claim=${outcome}`);
 }

@@ -113,8 +113,9 @@ export async function getOrder(orderNumber: string): Promise<{ order: Order; ite
   return { order, items };
 }
 
-export async function listOrdersForUser(userId: number, email: string): Promise<Order[]> {
-  return await query<Order>('SELECT * FROM orders WHERE user_id = ? OR email = ? ORDER BY id DESC', [userId, email.toLowerCase()]);
+/** By ownership only: e-mail addresses are not verified, so they never grant access. */
+export async function listOrdersForUser(userId: number): Promise<Order[]> {
+  return await query<Order>('SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC', [userId]);
 }
 
 export async function listOrders(limit = 100): Promise<Order[]> {
@@ -187,7 +188,7 @@ export async function ordersCsv(): Promise<string> {
     (order.subtotal_cents / 100).toFixed(2), (order.discount_cents / 100).toFixed(2),
     (order.shipping_cents / 100).toFixed(2), (order.total_cents / 100).toFixed(2),
   ]);
-  return [header, ...lines].map((line) => line.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+  return [header, ...lines].map((line) => line.map((cell) => `"${String(cell).replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g, '""')}"`).join(',')).join('\n');
 }
 
 /** Orders with their line items in one round trip, for the console and the WhatsApp links. */
