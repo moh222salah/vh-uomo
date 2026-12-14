@@ -1689,3 +1689,16 @@ html[data-theme='light'] :is(.store-sort, .product-card-summary) { color: var(--
   .making-camera path { animation: none; stroke-dashoffset: 0; }
   .making-progress { animation: none; }
 }
+
+.admin-shell { display: grid; gap: 1.5rem; padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 3rem; }
+.admin-side { border: 1px solid var(--color-stone); border-radius: 1.25rem; background: var(--color-mist); padding: 1.25rem; }
+.admin-group { margin-top: 1.25rem; }
+.admin-group-title { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.45; margin-bottom: 0.35rem; }
+.admin-link { display: flex; min-height: 44px; align-items: center; justify-content: space-between; border-radius: 0.75rem; padding-inline: 0.85rem; font-size: 0.875rem; }
+.admin-link:hover { color: var(--color-brass); }
+.admin-link[aria-current] { background: var(--color-brass); color: var(--color-ivory); }
+.admin-main { min-width: 0; overflow-x: auto; }
+@media (min-width: 1024px) {
+  .admin-shell { grid-template-columns: 16rem minmax(0, 1fr); align-items: start; }
+  .admin-side { position: sticky; top: calc(var(--header-h) + 1rem); max-height: calc(100vh - var(--header-h) - 2rem); overflow-y: auto; }
+}
