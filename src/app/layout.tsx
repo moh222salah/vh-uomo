@@ -15,8 +15,8 @@ import { organisationLd, websiteLd } from '@/lib/seo';
 
 const display = Bodoni_Moda({ subsets: ['latin'], weight: ['400', '500'], style: ['normal'], variable: '--font-bodoni', display: 'swap' });
 const sans = Jost({ subsets: ['latin'], variable: '--font-jost', display: 'swap' });
-const arabic = Alexandria({ subsets: ['arabic', 'latin'], variable: '--font-alexandria', display: 'swap' });
-const arabicDisplay = Amiri({ subsets: ['arabic'], weight: ['400', '700'], variable: '--font-amiri', display: 'swap' });
+const arabic = Alexandria({ subsets: ['arabic', 'latin'], variable: '--font-alexandria', display: 'swap', preload: false });
+const arabicDisplay = Amiri({ subsets: ['arabic'], weight: ['400', '700'], variable: '--font-amiri', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),

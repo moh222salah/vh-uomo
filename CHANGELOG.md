@@ -15,6 +15,7 @@ matters, what did **not** change.
 - Home page line heights meet the 1.35 / 1.55 floors (set as theme tokens).
 - Above-the-fold copy no longer waits for JavaScript to appear, and the page transition no longer fades from transparent (both delayed LCP).
 - Form fields are at least 44px tall.
+- Below-the-fold studio image is lazy (it was preloaded), Arabic fonts are not preloaded, and the mobile hero image is re-compressed.
 - Checks: full Playwright suite 62/62 against a local Postgres 16 (local build used fallback fonts).
 
 ## 2026-12-14 — Command centre

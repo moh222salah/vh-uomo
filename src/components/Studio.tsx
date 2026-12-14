@@ -89,7 +89,9 @@ export default function Studio({ locale }: { locale: Locale }) {
         }}
       >
         <figure>
-          <img src={`/studio/${suit[0]}.webp`} width={864} height={1152} alt={label(index)} draggable={false} />
+          <img src={`/studio/${suit[0]}.webp`} width={864} height={1152} alt={label(index)} loading="lazy"
+            decoding="async"
+            draggable={false} />
           <figcaption aria-live="polite">{label(index)}</figcaption>
         </figure>
         <div className="studio-controls">
