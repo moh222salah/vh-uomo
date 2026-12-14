@@ -14,6 +14,7 @@ import {
 } from '@/lib/auth';
 import { LOCALE_COOKIE } from '@/lib/i18n';
 import { normalizePhone, passwordProblem, validateCheckout, validateRegistration } from '@/lib/validation';
+import { throttle } from '@/lib/throttle';
 import { rateLimit } from '@/lib/ratelimit';
 import { internalFromEnglish, publicPath, toInternal } from '@/lib/routes';
 import { queryOne, run, audit } from '@/lib/db';
@@ -119,7 +120,10 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
   const next = String(formData.get('next') ?? '/account');
   if (!email || !password) return { errors: { email: 'Enter your email and password.' } };
 
-  const limit = rateLimit(`login:${email}`);
+  // Per address-and-connection, so a stranger cannot lock the owner out; per connection, against spraying.
+  const origin = await clientKey('login');
+  const perAccount = await throttle(`${origin}:${email}`);
+  const limit = perAccount.allowed ? await throttle(origin, 30) : perAccount;
   if (!limit.allowed) {
     return { errors: {}, message: `Too many attempts. Try again in ${Math.ceil(limit.retryAfterSeconds / 60)} minutes.` };
   }
@@ -158,6 +162,8 @@ export async function changePasswordAction(_prev: FormState, formData: FormData)
   const next = String(formData.get('new_password') ?? '');
   const confirm = String(formData.get('confirm_password') ?? '');
 
+  if (!(await throttle(`password:${user.id}`)).allowed) return { errors: {}, message: 'Too many attempts. Try again later.' };
+
   const record = await findUserByEmail(user.email);
   if (!record || !await verifyPassword(current, record.password_hash)) {
     return { errors: { current_password: 'That is not the current password.' }, message: 'Password not changed.' };
@@ -178,7 +184,7 @@ export async function changePasswordAction(_prev: FormState, formData: FormData)
 }
 
 export async function registerAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const limit = rateLimit(await clientKey('register'), 5, 60 * 60 * 1000);
+  const limit = await throttle(await clientKey('register'), 5, 60 * 60 * 1000);
   if (!limit.allowed) {
     return { errors: {}, message: 'Too many accounts created from this connection. Try again later.' };
   }
@@ -343,7 +349,7 @@ export async function claimOrderAction(formData: FormData): Promise<void> {
   const orderNumber = String(formData.get('orderNumber') ?? '').trim().toUpperCase();
   const phone = normalizePhone(String(formData.get('phone') ?? ''));
   let outcome = 'failed';
-  if (phone && rateLimit(`claim:${user.id}`, 5, 60 * 60 * 1000).allowed) {
+  if (phone && (await throttle(`claim:${user.id}`, 5, 60 * 60 * 1000)).allowed) {
     const order = await queryOne<{ id: number; phone: string; user_id: number | null }>(
       'SELECT id, phone, user_id FROM orders WHERE order_number = ?', [orderNumber],
     );

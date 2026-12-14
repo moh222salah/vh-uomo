@@ -194,6 +194,7 @@ CREATE TABLE IF NOT EXISTS mfa_challenges (
   attempts INTEGER NOT NULL DEFAULT 0,
   expires_at TIMESTAMPTZ NOT NULL
 );
+CREATE TABLE IF NOT EXISTS rate_limits (bucket TEXT PRIMARY KEY, hits INTEGER NOT NULL, reset_at BIGINT NOT NULL);
 
 -- Site copy managed from the admin: one open revision per key (draft, review or approved) and
 -- at most one published revision. Nothing here touches catalogue, orders or pricing.
