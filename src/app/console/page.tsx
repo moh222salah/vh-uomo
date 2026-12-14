@@ -2,12 +2,17 @@ import Link from 'next/link';
 import { catalogueStats, lowStock } from '@/lib/catalog';
 import { listOrders, ordersSummary } from '@/lib/orders';
 import { query, queryOne } from '@/lib/db';
+import { requireCan } from '@/lib/auth';
+import { permissionsOf } from '@/lib/permissions';
 import { formatMoney } from '@/lib/money';
 import { AUDIT_LABELS, Kpi, PageHead, StatusBadge, count, when } from './_ui';
 
 export const dynamic = 'force-dynamic';
 
 export default async function ConsoleHome() {
+  // Revenue and client names are order data; the layout only proves the visitor is staff.
+  const staff = await requireCan('orders');
+  const canAudit = permissionsOf(staff).includes('audit');
   const [catalogue, orders, recent, stock, soldOut, auditTail] = await Promise.all([
     catalogueStats(),
     ordersSummary(),
@@ -85,6 +90,7 @@ export default async function ConsoleHome() {
           )}
         </section>
 
+        {canAudit ? (
         <section>
           <div className="flex items-center justify-between border-b border-stone pb-2">
             <h2 className="text-lg">آخر الحركات</h2>
@@ -107,6 +113,7 @@ export default async function ConsoleHome() {
             </ul>
           )}
         </section>
+        ) : null}
       </div>
 
       <section className="mt-12 grid gap-px border border-stone bg-stone md:grid-cols-2">
@@ -125,7 +132,7 @@ export default async function ConsoleHome() {
             <li>لا تحذف طلبات ولا تعدّل بنود طلب بعد إرساله: الطلب مستند مالي كما وصل.</li>
             <li>لا تعالج مدفوعات ولا استردادًا؛ الدفع عند الاستلام وتحصيل الأتيليه خارج اللوحة.</li>
             <li>لا ترسل رسائل واتساب للعميل؛ التبويب يفتح محادثة فقط.</li>
-            <li>لا تنشئ منتجات جديدة ولا تحذفها، ولا تغيّر بنية قاعدة البيانات.</li>
+            <li>لا تحذف المنتجات، ولا تغيّر بنية قاعدة البيانات.</li>
           </ul>
         </div>
       </section>
