@@ -1596,3 +1596,49 @@ html:has(.studio-view[open]) { overflow: hidden; }
     transition: none;
   }
 }
+
+/* ---- home cards: a gold frame outside, a lit white line round the picture ---- */
+.framed-card,
+.rail-grid .product-card {
+  border: 1px solid rgba(217, 185, 122, 0.75);
+  border-radius: 1.25rem;
+  transition: transform 400ms ease, border-color 300ms ease, box-shadow 400ms ease;
+}
+.framed-card {
+  display: block;
+  height: 100%;
+  padding: 0.5rem 0.5rem 1rem;
+  background: linear-gradient(180deg, rgba(239, 233, 223, 0.06), rgba(239, 233, 223, 0.015));
+}
+.framed-card > :not(:first-child) {
+  margin-inline: 0.5rem;
+}
+.framed-card:hover,
+.framed-card:focus-visible,
+.rail-grid .product-card:hover,
+.rail-grid .product-card:focus-within {
+  border-color: #f0d9a2;
+  box-shadow: 0 30px 50px -30px rgba(217, 185, 122, 0.6);
+}
+.framed-card .framed-media,
+.rail-grid .product-card-frame {
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 0.95rem;
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.45);
+  transition: box-shadow 400ms ease;
+}
+/* The inner glow is painted over the picture, so the photograph cannot cover it. */
+.framed-card .framed-media::after,
+.rail-grid .product-card-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.4);
+  pointer-events: none;
+}
+.framed-card:hover .framed-media,
+.rail-grid .product-card:hover .product-card-frame {
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.7);
+}

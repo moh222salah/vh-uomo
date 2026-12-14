@@ -117,9 +117,9 @@ export default async function HomePage() {
             const photo = collectionPhoto(collection.slug);
             return (
               <Reveal key={collection.slug} delay={index * 80}>
-                <Link href={`/المجموعات/${collection.slug}`} className="group block">
+                <Link href={`/المجموعات/${collection.slug}`} className="framed-card group">
                   <Tilt max={5}>
-                    <div className="zoom-frame relative aspect-[4/3] overflow-hidden border border-stone">
+                    <div className="framed-media zoom-frame relative aspect-[4/3] overflow-hidden">
                       <Photo photo={photo} alt={photo.alt[locale]} sizes="(min-width: 640px) 44vw, 92vw" />
                     </div>
                   </Tilt>
