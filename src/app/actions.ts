@@ -130,12 +130,17 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
   const token = await createSession(user.id);
   const store = await cookies();
   store.set(SESSION_COOKIE, token, await sessionCookieOptions());
-  redirect(next.startsWith('/') ? encodeURI(next) : '/account');
+  // Same-site paths only. `next` may arrive already percent-encoded, so decode before encoding once.
+  let target = next;
+  try { target = decodeURI(next); } catch { target = '/account'; }
+  if (!target.startsWith('/') || target.startsWith('//') || target.includes('\\')) target = '/account';
+  if (target === '/account' && (user.role === 'owner' || user.role === 'staff')) target = '/admin';
+  redirect(encodeURI(target));
 }
 
 export async function changePasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const user = await getCurrentUser();
-  if (!user) redirect('/login?next=%2Fadmin%2Fpassword');
+  if (!user) redirect('/account/login?next=%2Fadmin%2Fpassword');
 
   const current = String(formData.get('current_password') ?? '');
   const next = String(formData.get('new_password') ?? '');

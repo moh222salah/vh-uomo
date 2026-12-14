@@ -11,7 +11,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { next } = await searchParams;
   const locale = await getLocale();
   const user = await getCurrentUser();
-  if (user) redirect('/account');
+  if (user) redirect(user.role === 'owner' || user.role === 'staff' ? '/admin' : '/account');
 
   return (
     <div className="page-hero shell max-w-md py-16">
