@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import JsonLd from '@/components/JsonLd';
-import ProductCard from '@/components/ProductCard';
-import { getCollection, listProducts } from '@/lib/catalog';
+import StoreGrid from '@/components/StoreGrid';
+import { getCollection, listCollections, listProducts } from '@/lib/catalog';
 import { getLocale, pick, t } from '@/lib/i18n';
 import Photo from '@/components/Photo';
 import { collectionPhoto } from '@/lib/imagery';
@@ -27,12 +27,20 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
-export default async function CollectionPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function CollectionPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ sort?: string }>;
+}) {
   const { slug } = await params;
+  const { sort } = await searchParams;
   const collection = await getCollection(slug);
   if (!collection) notFound();
   const locale = await getLocale();
-  const products = await listProducts({ collection: slug, limit: 40 });
+  const collections = await listCollections();
+  const products = await listProducts({ limit: 60 });
 
   return (
     <div className="page-hero shell py-14">
@@ -63,15 +71,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
         </div>
       </div>
 
-      {products.length === 0 ? (
-        <p className="mt-12 text-sm text-ink/60">{t(locale, 'collections.empty')}</p>
-      ) : (
-        <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} locale={locale} />
-          ))}
-        </div>
-      )}
+      <StoreGrid collections={collections} products={products} active={collection.slug} sort={sort} locale={locale} />
     </div>
   );
 }
