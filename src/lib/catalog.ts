@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { query, queryOne } from './db';
 import { ensureSeed } from './seed';
 import type { Collection, Fabric, Product, Variant } from './types';
@@ -37,6 +38,12 @@ export async function listProducts(options: ProductListOptions = {}): Promise<Pr
     params,
   );
 }
+
+/** Every variant that can be bought now, read once per request for the product cards. */
+export const listStockedVariants = cache(async (): Promise<Variant[]> => {
+  await ensureSeed();
+  return await query<Variant>('SELECT * FROM variants WHERE stock > 0 ORDER BY product_id, color_en, id');
+});
 
 export interface ProductDetail {
   product: Product;
