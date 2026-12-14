@@ -1,0 +1,137 @@
+import { query, queryOne, run, transaction, audit } from './db';
+import { t } from './strings';
+import type { Locale } from './types';
+
+/**
+ * Site copy the owner can change without a deploy. Only keys listed here can be edited, so a
+ * request can never write arbitrary keys; every key falls back to the built-in text in strings.ts
+ * until a revision is published.
+ */
+export const EDITABLE_KEYS = [
+  { key: 'home.hero.eyebrow', group: 'Homepage', max: 80 },
+  { key: 'home.hero.title', group: 'Homepage', max: 160 },
+  { key: 'home.hero.body', group: 'Homepage', max: 400 },
+  { key: 'home.hero.cta', group: 'Homepage', max: 40 },
+  { key: 'home.hero.secondary', group: 'Homepage', max: 40 },
+  { key: 'home.collections.title', group: 'Homepage', max: 80 },
+  { key: 'home.atelier.body', group: 'Atelier', max: 400 },
+  { key: 'home.prive.body', group: 'VH Prive', max: 400 },
+] as const;
+
+export type ContentKey = (typeof EDITABLE_KEYS)[number]['key'];
+export type RevisionStatus = 'draft' | 'review' | 'approved' | 'published' | 'superseded';
+
+export type Revision = {
+  id: number; key: string; value_en: string; value_ar: string; status: RevisionStatus;
+  author_email: string; reviewer_email: string | null; created_at: string; updated_at: string;
+};
+
+export function editableKey(key: string): (typeof EDITABLE_KEYS)[number] | undefined {
+  return EDITABLE_KEYS.find((entry) => entry.key === key);
+}
+
+/** Trim, drop control characters, collapse nothing else: React escapes the text on render. */
+export function cleanCopy(value: unknown, max: number): string {
+  return String(value ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim().slice(0, max);
+}
+
+/** Published copy per key. A read failure returns nothing, so the storefront falls back to built-in text. */
+export async function publishedContent(): Promise<Record<string, { en: string; ar: string }>> {
+  try {
+    const rows = await query<Revision>("SELECT key, value_en, value_ar FROM content_revisions WHERE status = 'published'");
+    return Object.fromEntries(rows.map((row) => [row.key, { en: row.value_en, ar: row.value_ar }]));
+  } catch {
+    return {};
+  }
+}
+
+/** Translator that prefers published copy and falls back to the built-in string. */
+export async function contentText(locale: Locale): Promise<(key: string) => string> {
+  const published = await publishedContent();
+  return (key) => published[key]?.[locale] || t(locale, key);
+}
+
+export async function revisionsFor(key: string): Promise<Revision[]> {
+  return await query<Revision>('SELECT * FROM content_revisions WHERE key = ? ORDER BY id DESC LIMIT 30', [key]);
+}
+
+export async function openRevision(key: string): Promise<Revision | null> {
+  return await queryOne<Revision>("SELECT * FROM content_revisions WHERE key = ? AND status IN ('draft','review','approved')", [key]);
+}
+
+export async function statusByKey(): Promise<Record<string, { open?: RevisionStatus; published: boolean }>> {
+  const rows = await query<{ key: string; status: RevisionStatus }>(
+    "SELECT key, status FROM content_revisions WHERE status IN ('draft','review','approved','published')");
+  const out: Record<string, { open?: RevisionStatus; published: boolean }> = {};
+  for (const row of rows) {
+    const entry = (out[row.key] ??= { published: false });
+    if (row.status === 'published') entry.published = true; else entry.open = row.status;
+  }
+  return out;
+}
+
+export type Outcome = 'ok' | 'invalid' | 'conflict';
+
+/** Save the working copy. An open revision is edited in place and goes back to draft. */
+export async function saveDraft(actor: string, key: string, en: string, ar: string): Promise<Outcome> {
+  const entry = editableKey(key);
+  if (!entry) return 'invalid';
+  const valueEn = cleanCopy(en, entry.max);
+  const valueAr = cleanCopy(ar, entry.max);
+  if (!valueEn || !valueAr) return 'invalid';
+  return await transaction(async () => {
+    const open = await openRevision(key);
+    if (open) {
+      await run("UPDATE content_revisions SET value_en = ?, value_ar = ?, status = 'draft', reviewer_email = NULL, updated_at = now() WHERE id = ?", [valueEn, valueAr, open.id]);
+    } else {
+      await run("INSERT INTO content_revisions (key, value_en, value_ar, status, author_email) VALUES (?, ?, ?, 'draft', ?)", [key, valueEn, valueAr, actor]);
+    }
+    await audit(actor, 'content.draft', 'content', key);
+    return 'ok' as const;
+  });
+}
+
+const STEP: Record<'submit' | 'approve' | 'publish', { from: RevisionStatus; to: RevisionStatus }> = {
+  submit: { from: 'draft', to: 'review' },
+  approve: { from: 'review', to: 'approved' },
+  publish: { from: 'approved', to: 'published' },
+};
+
+/** Moves the open revision one step along draft, review, approved, published. Guarded by its current status. */
+export async function advance(actor: string, key: string, step: keyof typeof STEP): Promise<Outcome> {
+  if (!editableKey(key)) return 'invalid';
+  const { from, to } = STEP[step];
+  return await transaction(async () => {
+    if (to === 'published') await run("UPDATE content_revisions SET status = 'superseded' WHERE key = ? AND status = 'published'", [key]);
+    const moved = await queryOne(
+      'UPDATE content_revisions SET status = ?, reviewer_email = CASE WHEN ? = 1 THEN ? ELSE reviewer_email END, updated_at = now() WHERE key = ? AND status = ? RETURNING id',
+      [to, step === 'submit' ? 0 : 1, actor, key, from]);
+    if (!moved) throw new ConflictError();
+    await audit(actor, `content.${step}`, 'content', key);
+    return 'ok' as const;
+  }).catch((error) => {
+    if (error instanceof ConflictError) return 'conflict' as const;
+    throw error;
+  });
+}
+
+class ConflictError extends Error {}
+
+/** Send a review or approved revision back to draft. */
+export async function reject(actor: string, key: string): Promise<Outcome> {
+  if (!editableKey(key)) return 'invalid';
+  const moved = await queryOne("UPDATE content_revisions SET status = 'draft', reviewer_email = NULL, updated_at = now() WHERE key = ? AND status IN ('review','approved') RETURNING id", [key]);
+  if (!moved) return 'conflict';
+  await audit(actor, 'content.reject', 'content', key);
+  return 'ok';
+}
+
+/** Copy an earlier revision into the working draft. The live copy does not change until it is published. */
+export async function restore(actor: string, key: string, revisionId: number): Promise<Outcome> {
+  if (!editableKey(key)) return 'invalid';
+  const old = await queryOne<Revision>('SELECT * FROM content_revisions WHERE id = ? AND key = ?', [revisionId, key]);
+  if (!old) return 'invalid';
+  const outcome = await saveDraft(actor, key, old.value_en, old.value_ar);
+  if (outcome === 'ok') await audit(actor, 'content.restore', 'content', `${key}#${revisionId}`);
+  return outcome;
+}

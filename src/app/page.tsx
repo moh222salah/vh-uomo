@@ -15,6 +15,7 @@ import StagesMaking from '@/components/StagesMaking';
 import { collectionPhoto, photoSrc, photoSrcSet, photos } from '@/lib/imagery';
 import { listCollections, listProducts } from '@/lib/catalog';
 import { getLocale, pick, t } from '@/lib/i18n';
+import { contentText } from '@/lib/content';
 import { pageMetadata } from '@/lib/seo';
 import { seoCopy } from '@/lib/seo-copy';
 
@@ -37,12 +38,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const locale = await getLocale();
+  const tx = await contentText(locale);
   const collections = await listCollections();
   const featured = await listProducts({ featured: true, limit: 4 });
   const hero = photos['hero-fitting'];
   // The accent starts at the second sentence of the headline, so changing the copy
   // moves the colour with it instead of leaving it pinned to a word count.
-  const heroTitle = t(locale, 'home.hero.title');
+  const heroTitle = tx('home.hero.title');
   const sentenceBreak = heroTitle.indexOf('. ');
   const accentFrom = sentenceBreak === -1 ? Number.POSITIVE_INFINITY : heroTitle.slice(0, sentenceBreak + 1).split(' ').length;
 
@@ -56,7 +58,7 @@ export default async function HomePage() {
             <Reveal>
               <div className="flex items-center gap-4">
                 <span className="h-px w-12 bg-brass" aria-hidden />
-                <p className="eyebrow">{t(locale, 'home.hero.eyebrow')}</p>
+                <p className="eyebrow">{tx('home.hero.eyebrow')}</p>
               </div>
             </Reveal>
             <h1 className={`mt-7 max-w-[22ch] text-[11.5vw] font-light md:text-[5.4rem] ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[0.95] max-md:min-h-[4lh]'}`}>
@@ -73,12 +75,12 @@ export default async function HomePage() {
                 ))}
             </h1>
             <Reveal delay={180}>
-              <p className="mt-7 max-w-md text-[0.95rem] leading-relaxed text-ink/65">{t(locale, 'home.hero.body')}</p>
+              <p className="mt-7 max-w-md text-[0.95rem] leading-relaxed text-ink/65">{tx('home.hero.body')}</p>
             </Reveal>
             <Reveal delay={260}>
               <div className="mt-10 flex flex-wrap items-center gap-4">
-                <Link href="/المجموعات" className="btn">{t(locale, 'home.hero.cta')}</Link>
-                <Link href="/الأتيليه" className="btn btn-ghost">{t(locale, 'home.hero.secondary')}</Link>
+                <Link href="/المجموعات" className="btn">{tx('home.hero.cta')}</Link>
+                <Link href="/الأتيليه" className="btn btn-ghost">{tx('home.hero.secondary')}</Link>
               </div>
             </Reveal>
             <Reveal delay={340}>
@@ -105,7 +107,7 @@ export default async function HomePage() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <Reveal>
             <p className="eyebrow">01 — {t(locale, 'nav.collections')}</p>
-            <h2 className="mt-4 text-3xl md:text-[2.6rem]">{t(locale, 'home.collections.title')}</h2>
+            <h2 className="mt-4 text-3xl md:text-[2.6rem]">{tx('home.collections.title')}</h2>
           </Reveal>
           <Link href="/المجموعات" className="navlink text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
             {t(locale, 'collections.title')} →
@@ -211,15 +213,15 @@ export default async function HomePage() {
           <Reveal className="py-16 md:pe-12">
             <p className="eyebrow">04 — {t(locale, 'nav.atelier')}</p>
             <h2 className="mt-4 text-3xl">{t(locale, 'atelier.title')}</h2>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/60">{t(locale, 'home.atelier.body')}</p>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/60">{tx('home.atelier.body')}</p>
             <Link href="/الأتيليه" className="mt-7 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
-              {t(locale, 'home.hero.secondary')} →
+              {tx('home.hero.secondary')} →
             </Link>
           </Reveal>
           <Reveal delay={90} className="border-t border-stone py-16 md:border-s md:border-t-0 md:ps-12">
             <p className="eyebrow">05 — {t(locale, 'nav.prive')}</p>
             <h2 className="mt-4 text-3xl">{t(locale, 'prive.title')}</h2>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/60">{t(locale, 'home.prive.body')}</p>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/60">{tx('home.prive.body')}</p>
             <div className="mt-8">
               <MemberCard3D front={t(locale, 'prive.title')} back="VH Prive" hint={locale === 'ar' ? 'اضغط لتقليب البطاقة' : 'Tap to turn the card'} />
             </div>

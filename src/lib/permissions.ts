@@ -1,12 +1,13 @@
-export const PERMISSIONS = ['orders', 'returns', 'appointments', 'catalog', 'customers', 'content', 'audit', 'team'] as const;
+export const PERMISSIONS = ['orders', 'returns', 'appointments', 'catalog', 'customers', 'content', 'publish', 'audit', 'team'] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
 export const STAFF_ROLES: Record<string, { en: string; ar: string; can: Permission[] }> = {
-  manager: { en: 'Store manager', ar: 'مدير المتجر', can: ['orders', 'returns', 'appointments', 'catalog', 'customers', 'content', 'audit'] },
+  manager: { en: 'Store manager', ar: 'مدير المتجر', can: ['orders', 'returns', 'appointments', 'catalog', 'customers', 'content', 'publish', 'audit'] },
   sales: { en: 'Sales & service', ar: 'المبيعات وخدمة العملاء', can: ['orders', 'returns', 'customers'] },
   inventory: { en: 'Catalogue & stock', ar: 'المنتجات والمخزون', can: ['catalog'] },
   atelier: { en: 'Atelier', ar: 'الأتيليه', can: ['appointments', 'customers'] },
   content: { en: 'Content editor', ar: 'محرر المحتوى', can: ['content'] },
+  reviewer: { en: 'Content reviewer', ar: 'مراجع المحتوى', can: ['content', 'publish'] },
   auditor: { en: 'Auditor', ar: 'مراجع', can: ['audit'] },
 };
 

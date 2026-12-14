@@ -11,6 +11,7 @@ const GROUPS: { ar: string; en: string; items: Item[] }[] = [
   { ar: 'المبيعات', en: 'Sales', items: [{ need: 'orders', href: '/الإدارة/الطلبات', ar: 'الطلبات', en: 'Orders' }, { need: 'returns', href: '/admin/returns', ar: 'المرتجعات', en: 'Returns' }, { need: 'appointments', href: '/admin/appointments', ar: 'المواعيد', en: 'Appointments' }] },
   { ar: 'العملاء', en: 'Clients', items: [{ need: 'customers', href: '/admin/customers', ar: 'العملاء', en: 'Clients' }, { need: 'customers', href: '/admin/prive', ar: 'عضوية بريفيه', en: 'VH Privé' }] },
   { ar: 'الكتالوج', en: 'Catalog', items: [{ need: 'catalog', href: '/الإدارة/المنتجات', ar: 'المنتجات', en: 'Products' }, { need: 'catalog', href: '/الإدارة/الخامات', ar: 'الخامات', en: 'Fabrics' }, { need: 'catalog', href: '/الإدارة/المخزون', ar: 'المخزون', en: 'Stock' }] },
+  { ar: 'الموقع', en: 'Website', items: [{ need: 'content', href: '/admin/content', ar: 'محتوى الموقع', en: 'Site content' }] },
   { ar: 'النظام', en: 'System', items: [{ need: 'team', href: '/admin/team', ar: 'الفريق والصلاحيات', en: 'Team & access' }, { need: 'audit', href: '/admin/audit', ar: 'سجل العمليات', en: 'Audit log' }, { href: '/admin/password', ar: 'كلمة المرور', en: 'Password' }] },
 ];
 

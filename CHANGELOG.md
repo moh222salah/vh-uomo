@@ -3,6 +3,13 @@
 All notable changes to this project. Newest first. Each entry says what changed and, where it
 matters, what did **not** change.
 
+## 2026-12-14 — Site content management
+
+- New `/admin/content`: edit homepage hero, collections heading, atelier and Privé copy in Arabic and English. Workflow is draft, review, approved, published; the storefront only changes on publish, every step is audit-logged, and any earlier revision can be restored as a new draft.
+- New `publish` permission (manager, owner and the new Content reviewer role). Content editors can draft and send for review but cannot approve or publish; checked on the server for every step.
+- Unedited keys keep their built-in text. Adds table `content_revisions` (additive). Not included: media uploads, scheduled publishing and e-mail notices (no storage, worker or mail provider is connected).
+- Checks: `tsc` clean, 59 unit tests pass (10 new for the workflow and permissions), eslint 0 errors. `next build` could not run in this sandbox (Google Fonts blocked); CI runs it. Playwright not run.
+
 ## 2026-12-14 — Command centre
 
 - Staff roles with server-side permissions on every admin page and action; owner-only team page (create, change role, disable).

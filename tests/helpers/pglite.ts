@@ -27,7 +27,7 @@ export async function createTestDb(): Promise<TestDb> {
     },
     reset: async () => {
       await client.exec(
-        'TRUNCATE audit_log, prive_requests, appointments, order_items, orders, cart_items, variants, products, fabrics, collections, sessions, users RESTART IDENTITY CASCADE',
+        'TRUNCATE content_revisions, audit_log, prive_requests, appointments, order_items, orders, cart_items, variants, products, fabrics, collections, sessions, users RESTART IDENTITY CASCADE',
       );
     },
   };
