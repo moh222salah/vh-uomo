@@ -3,6 +3,10 @@
 All notable changes to this project. Newest first. Each entry says what changed and, where it
 matters, what did **not** change.
 
+## 2026-12-14 — Client portal
+
+- /account now has overview, orders with a real status timeline, appointments, returns, membership, activity and profile/security (edit details, change password, sign out other devices).
+
 ## 2026-12-14 — Customer data protection
 
 - The order confirmation page now opens only for the browser that placed the order, the owning account or staff.

@@ -17,6 +17,7 @@ import { normalizePhone, passwordProblem, validateCheckout, validateRegistration
 import { rateLimit } from '@/lib/ratelimit';
 import { internalFromEnglish, publicPath, toInternal } from '@/lib/routes';
 import { queryOne, run, audit } from '@/lib/db';
+import { updateProfile } from '@/lib/portal';
 import { canViewOrder, grantOrderAccess } from '@/lib/order-access';
 import type { OrderStatus } from '@/lib/types';
 import type { FormState } from '@/lib/forms';
@@ -345,4 +346,30 @@ export async function claimOrderAction(formData: FormData): Promise<void> {
   }
   revalidatePath('/account');
   redirect(`/account?claim=${outcome}`);
+}
+
+export async function updateProfileAction(formData: FormData): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user) redirect('/account/login');
+  const name = String(formData.get('name') ?? '').trim().slice(0, 120);
+  const raw = String(formData.get('phone') ?? '').trim();
+  const phone = raw ? normalizePhone(raw) : null;
+  const ok = name.length >= 3 && (!raw || phone !== null);
+  if (ok) {
+    await updateProfile(user.id, name, phone);
+    await audit(user.email, 'user.profile', 'user', user.id);
+  }
+  revalidatePath('/account');
+  redirect(`/account?tab=security&saved=${ok ? '1' : '0'}`);
+}
+
+/** Ends every session on this account except the one in this browser. */
+export async function signOutOthersAction(): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user) redirect('/account/login');
+  await run('DELETE FROM sessions WHERE user_id = ?', [user.id]);
+  const store = await cookies();
+  store.set(SESSION_COOKIE, await createSession(user.id), await sessionCookieOptions());
+  await audit(user.email, 'user.sessions', 'user', user.id, 'signed out other devices');
+  redirect('/account?tab=security&saved=1');
 }
