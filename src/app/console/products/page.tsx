@@ -18,6 +18,7 @@ interface Row {
   featured: number;
   made_to_measure: number;
   collection_ar: string | null;
+  collection_en: string | null;
   units: number;
   variants: number;
 }
@@ -33,13 +34,13 @@ export default async function ProductsPage({
   const notices = await searchParams;
   const products = await query<Row>(
     `SELECT p.id, p.slug, p.name_ar, p.name_en, p.price_cents, p.active, p.featured, p.made_to_measure,
-            c.name_ar AS collection_ar,
+            c.name_ar AS collection_ar, c.name_en AS collection_en,
             COALESCE(SUM(v.stock), 0) AS units,
             COUNT(v.id) AS variants
        FROM products p
        LEFT JOIN collections c ON c.slug = p.collection_slug
        LEFT JOIN variants v ON v.product_id = p.id
-      GROUP BY p.id, c.name_ar
+      GROUP BY p.id, c.name_ar, c.name_en
       ORDER BY p.active DESC, p.id ASC`,
   );
 
@@ -71,7 +72,7 @@ export default async function ProductsPage({
                 </p>
                 <p className={`text-[10px] text-ink/35 ${locale === 'ar' ? 'uppercase tracking-[0.14em]' : ''}`} dir={locale === 'ar' ? 'ltr' : 'rtl'}>{locale === 'ar' ? product.name_en : product.name_ar}</p>
                 <p className="mt-1 text-[11px] text-ink/50">
-                  {product.collection_ar ?? say('No collection', 'بدون مجموعة')}
+                  {(locale === 'ar' ? product.collection_ar : product.collection_en) ?? say('No collection', 'بدون مجموعة')}
                   {product.made_to_measure ? (
                     <span className="ms-2 border border-stone px-1 text-[9px] text-ink/50">{say('Made to measure', 'على المقاس')}</span>
                   ) : null}

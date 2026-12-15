@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { OrderStatus } from '@/lib/types';
+import { getLocale } from '@/lib/i18n';
 
 /** Arabic label + English gloss for every order status the store can hold. */
 export const STATUS: Record<OrderStatus, { ar: string; en: string; tone: string }> = {
@@ -106,8 +107,9 @@ export function PageHead({
   );
 }
 
-export function Notice({ saved, error }: { saved?: string; error?: string }) {
+export async function Notice({ saved, error }: { saved?: string; error?: string }) {
   if (!error && !saved) return null;
+  const ar = (await getLocale()) === 'ar';
   if (error) {
     return (
       <p className="mt-4 border border-clay/50 bg-clay/10 px-3 py-2 text-sm text-clay" role="alert">
@@ -117,10 +119,10 @@ export function Notice({ saved, error }: { saved?: string; error?: string }) {
   }
   const text =
     saved === '0'
-      ? 'لم يتغيّر شيء: الأرقام كما هي، ولم يُكتب أي صف.'
+      ? (ar ? 'لم يتغيّر شيء: الأرقام كما هي، ولم يُكتب أي صف.' : 'Nothing changed: the numbers are as they were and no row was written.')
       : saved === '1'
-        ? 'تم الحفظ. التغيير مسجّل في سجل التدقيق باسمك.'
-        : `تم الحفظ. عدد الصفوف التي تغيّرت: ${saved}.`;
+        ? (ar ? 'تم الحفظ. التغيير مسجّل في سجل التدقيق باسمك.' : 'Saved. The change is recorded in the audit log under your name.')
+        : ar ? `تم الحفظ. عدد الصفوف التي تغيّرت: ${saved}.` : `Saved. Rows changed: ${saved}.`;
   return (
     <p className="mt-4 border border-jade/40 bg-jade/10 px-3 py-2 text-sm text-jade" role="status">
       {text}

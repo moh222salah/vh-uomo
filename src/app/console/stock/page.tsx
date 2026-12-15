@@ -12,6 +12,7 @@ interface Row {
   sku: string;
   size: string;
   color_ar: string;
+  color_en: string;
   stock: number;
   product_id: number;
   name_ar: string;
@@ -31,7 +32,7 @@ export default async function StockPage({
   const lowOnly = params.low === '1';
 
   const rows = await query<Row>(
-    `SELECT v.id, v.sku, v.size, v.color_ar, v.stock, p.id AS product_id, p.name_ar, p.name_en, p.made_to_measure
+    `SELECT v.id, v.sku, v.size, v.color_ar, v.color_en, v.stock, p.id AS product_id, p.name_ar, p.name_en, p.made_to_measure
        FROM variants v JOIN products p ON p.id = v.product_id
       ${lowOnly ? 'WHERE v.stock <= 2' : ''}
       ORDER BY v.stock ASC, p.name_ar ASC, v.size ASC
@@ -74,7 +75,7 @@ export default async function StockPage({
                 <p className="mt-0.5 text-[11px] text-ink/50">
                   {row.size}
                   <span className="mx-1.5 text-ink/25">·</span>
-                  {row.color_ar}
+                  {locale === 'ar' ? row.color_ar : row.color_en}
                 </p>
                 <p className="font-mono text-[10px] text-ink/30" dir="ltr">{row.sku}</p>
               </div>
@@ -85,7 +86,7 @@ export default async function StockPage({
                 step={1}
                 defaultValue={row.stock}
                 className={`field w-[74px] shrink-0 text-center ${row.stock <= 2 ? 'border-clay/60' : ''}`}
-                aria-label={say(`Quantity for size ${row.size}, colour ${row.color_ar}, of ${row.name_en}`, `الكمية لمقاس ${row.size} لون ${row.color_ar} من ${row.name_ar}`)}
+                aria-label={say(`Quantity for size ${row.size}, colour ${row.color_en}, of ${row.name_en}`, `الكمية لمقاس ${row.size} لون ${row.color_ar} من ${row.name_ar}`)}
               />
             </li>
           ))}
