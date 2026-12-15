@@ -96,7 +96,7 @@ export async function setAdminLocaleAction(form: FormData): Promise<void> {
   let back = '/admin';
   try {
     const url = new URL((await headers()).get('referer') ?? '');
-    if (url.pathname.startsWith('/admin')) back = url.pathname + url.search;
+    if (/^\/(?:[a-z]{2}\/)?(?:admin|console)(?:\/|$)/.test(url.pathname)) back = url.pathname + url.search;
   } catch { /* no referer: land on the dashboard */ }
   redirect(back);
 }

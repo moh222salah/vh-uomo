@@ -31,6 +31,20 @@ export const AUDIT_LABELS: Record<string, string> = {
   'return.status': 'تغيير حالة إرجاع',
 };
 
+export const AUDIT_LABELS_EN: Record<string, string> = {
+  'order.created': 'New order',
+  'order.status': 'Order status changed',
+  'order.phone': 'WhatsApp number added to order',
+  'stock.updated': 'Stock updated',
+  'product.updated': 'Product updated',
+  'product.toggle': 'Product published or archived',
+  'user.password': 'Password changed',
+  'user.registered': 'Account registered',
+  'prive.requested': 'Membership requested',
+  'return.requested': 'New return requested',
+  'return.status': 'Return status changed',
+};
+
 const NUMBERS = new Intl.NumberFormat('ar-EG');
 const NUMBERS_EN = new Intl.NumberFormat('en-US');
 
