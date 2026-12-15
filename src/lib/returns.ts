@@ -12,7 +12,7 @@
  * contract within 14 days of receipt).
  */
 import { audit, query, queryOne, run } from './db';
-import { rateLimit } from './ratelimit';
+import { throttle } from './throttle';
 import { normalizePhone } from './validation';
 import type { Locale } from './types';
 
@@ -158,7 +158,7 @@ export async function requestReturn(input: ReturnInput): Promise<ReturnOutcome> 
   if (!RETURN_KINDS.includes(kind)) return { ok: false, code: 'invalid_kind' };
   if (!RETURN_REASONS.includes(reason)) return { ok: false, code: 'invalid_reason' };
 
-  const limit = rateLimit(`return:${phone}`, 5, 60 * 60 * 1000);
+  const limit = await throttle(`return:${phone}`, 5, 60 * 60 * 1000);
   if (!limit.allowed) return { ok: false, code: 'rate_limited' };
 
   await ensureReturnTable();

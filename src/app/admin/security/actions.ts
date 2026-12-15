@@ -1,12 +1,12 @@
 'use server';
 
+import { throttle } from '@/lib/throttle';
 import { createHash } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { findUserByEmail, requireStaff, SESSION_COOKIE, verifyPassword } from '@/lib/auth';
 import { audit, queryOne, run } from '@/lib/db';
 import { hashRecovery, newRecoveryCodes, newSecret, verifyCode } from '@/lib/totp';
-import { rateLimit } from '@/lib/ratelimit';
 import type { FormState } from '@/lib/forms';
 
 export async function beginMfaAction(): Promise<void> {
@@ -19,7 +19,7 @@ export async function beginMfaAction(): Promise<void> {
 
 export async function enableMfaAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const staff = await requireStaff('/admin/security');
-  if (!rateLimit(`mfa-enable:${staff.id}`).allowed) return { errors: {}, message: 'Too many attempts. Try again later.' };
+  if (!(await throttle(`mfa-enable:${staff.id}`)).allowed) return { errors: {}, message: 'Too many attempts. Try again later.' };
   const row = await queryOne<{ totp_pending: string | null }>('SELECT totp_pending FROM users WHERE id = ?', [staff.id]);
   if (!row?.totp_pending) return { errors: {}, message: 'Start again: there is no pending setup.' };
   const step = verifyCode(row.totp_pending, String(formData.get('code') ?? ''));
@@ -33,7 +33,7 @@ export async function enableMfaAction(_prev: FormState, formData: FormData): Pro
 
 export async function disableMfaAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const staff = await requireStaff('/admin/security');
-  if (!rateLimit(`mfa-disable:${staff.id}`).allowed) return { errors: {}, message: 'Too many attempts. Try again later.' };
+  if (!(await throttle(`mfa-disable:${staff.id}`)).allowed) return { errors: {}, message: 'Too many attempts. Try again later.' };
   const record = await findUserByEmail(staff.email);
   const row = await queryOne<{ totp_secret: string | null; totp_last_step: number }>('SELECT totp_secret, totp_last_step FROM users WHERE id = ?', [staff.id]);
   if (!record || !row?.totp_secret) return { errors: {}, message: 'Two-step verification is not on.' };

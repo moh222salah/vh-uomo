@@ -15,7 +15,6 @@ import {
 import { LOCALE_COOKIE } from '@/lib/i18n';
 import { normalizePhone, passwordProblem, validateCheckout, validateRegistration } from '@/lib/validation';
 import { throttle } from '@/lib/throttle';
-import { rateLimit } from '@/lib/ratelimit';
 import { internalFromEnglish, publicPath, toInternal } from '@/lib/routes';
 import { queryOne, run, audit } from '@/lib/db';
 import { updateProfile } from '@/lib/portal';
@@ -92,7 +91,7 @@ export async function checkoutAction(_prev: FormState, formData: FormData): Prom
 
   // The limiter runs after validation: a submission the server already refused for its fields
   // must be answered with those fields, not with a limiter message that hides them.
-  const limit = rateLimit(await clientKey('checkout'), 10, 60 * 60 * 1000);
+  const limit = await throttle(await clientKey('checkout'), 10, 60 * 60 * 1000);
   if (!limit.allowed) {
     return { errors: {}, message: 'Too many orders from this connection. Try again later, or message us on WhatsApp.' };
   }
@@ -232,7 +231,7 @@ export async function bookAppointmentAction(_prev: FormState, formData: FormData
   if (!slot) errors.slot = 'Choose a time.';
   if (Object.keys(errors).length > 0) return { errors };
 
-  const limit = rateLimit(`booking:${email}`, 5, 60 * 60 * 1000);
+  const limit = await throttle(`booking:${email}`, 5, 60 * 60 * 1000);
   if (!limit.allowed) return { errors: {}, message: 'You have requested several appointments. The atelier will call you.' };
 
   const user = await getCurrentUser();
@@ -261,7 +260,7 @@ export async function requestPriveAction(_prev: FormState, formData: FormData): 
   if (city.length < 2) errors.city = 'Enter your city.';
   if (Object.keys(errors).length > 0) return { errors };
 
-  const limit = rateLimit(await clientKey('prive'), 5, 60 * 60 * 1000);
+  const limit = await throttle(await clientKey('prive'), 5, 60 * 60 * 1000);
   if (!limit.allowed) return { errors: {}, message: 'You have already asked for membership. The maison will be in touch.' };
 
   const user = await getCurrentUser();
@@ -326,7 +325,7 @@ export async function adminUpdateStockAction(formData: FormData): Promise<void> 
 
 /** Stores the WhatsApp number a customer adds on the confirmation page. */
 export async function saveOrderPhoneAction(_prev: FormState, form: FormData): Promise<FormState> {
-  const limit = rateLimit(await clientKey('order-phone'), 10, 15 * 60 * 1000);
+  const limit = await throttle(await clientKey('order-phone'), 10, 15 * 60 * 1000);
   if (!limit.allowed) return { errors: {}, message: 'Too many attempts. Try again in a few minutes.' };
 
   const orderNumber = String(form.get('order_number') ?? '').trim();
