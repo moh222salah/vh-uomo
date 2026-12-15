@@ -1,13 +1,13 @@
 📦 VH Uomo — بوابة G5 (الإقفال)
 الحالة: VERIFIED على كل ما يمكن قياسه، مع بندين معطّلين مذكورين منفصلين
-الإنجاز الحقيقي: 84% (محسوب من أوزان قسم 09: 10 بنود VERIFIED من 12، والبندان الباقيان هما بطاقة الحكم 12 وبنود الأداء 6)
-GitHub: github.com/moh222salah/vh-uomo · فرع chore/g4-g5-close · آخر SHA: <يُملأ عند الدمج>
-CI: <يُملأ من تشغيل الـworkflow على الفرع>
-الاختبارات: Playwright 3/3 رحلة كاملة على Postgres حقيقي + 44/44 فحص بصري على 360/390/768/1440 + vitest 43/43 + بوابة اللغة 1/1
+الإنجاز الحقيقي: 70% (محسوبة من أوزان قسم 09 على البنود التي أثبت تشغيل CI صحتها فقط؛ البند السادس — الاختبارات في CI — أصبح VERIFIED في التشغيل 48902619751. بطاقة الحكم البصري والبندان المحجوبان لا تُحسب)
+GitHub: github.com/moh222salah/vh-uomo · فرع chore/g4-g5-close · آخر SHA: a4a767c (لم يُدمج في main ولم يُنشر)
+CI: تشغيل 48902619751 على GitHub — أخضر بالكامل: Lint، وtypecheck/unit/build، وJourney على Postgres حقيقي
+الاختبارات (كل الأرقام من CI، لا من جهاز محلي): Playwright 61/61 — رحلة كاملة 3/3 على Postgres حقيقي، أمان 4/4، وصول 7/7، أداء 1/1، حركة 1/1، بوابة اللغة 1/1، فحص بصري 44/44 على 360/390/768/1440 — و vitest 43/43 في 8 ملفات
 لقطات من البناء الفعلي: 360 و390 و768 و1440 لكل صفحة عامة، ومرفقة 390 و1440
 اللي اتغيّر: هوية جديدة للهيرو بالقماش والطباشير، إصلاح ارتفاع السطر العربي، أهداف لمس 44، حذف كل رقم/سنة/عنوان بلا مصدر، أسرار الـseed من البيئة
 معطّل أو محجوب: بطاقة الحكم البصري تحت الحد، ونشر الإنتاج الثالث محجوز
-الخطوة التالية: نشر واحد على الإنتاج عند موافقتك
+الخطوة التالية: الدمج والنشر بقرارك؛ الفرع جاهز، والنشرات الثلاثة على الإنتاج محسوبة، والموقع المنشور لا يحمل هذا العمل بعد
 
 --- FACTS THE OWNER WILL CHECK (each measured on this tree) ---
 
@@ -51,8 +51,13 @@ SEO and languages: Arabic is the public address of every page, English at /en, c
    rather than photographed cloth, and the motion is a scroll-driven turn rather than a crafted
    sequence. Reaching 4.4 needs two criteria at 5, which is a design decision, not a bug fix.
 
---- TWO FACTS RECORDED WITHOUT ARGUMENT ---
+--- THREE FACTS RECORDED WITHOUT ARGUMENT ---
 - The boutique redesign commit 7e016e8 is authored and committed as "Claude <noreply@anthropic.com>",
   not in his name, which his own law 8 forbids. It is deployed because he ruled it takes priority.
-- The deployed production site (main at 21568b4) does not yet carry the /en routing, the four-width
-  fixes or the Arabic line-height floor: those live on the closeout branch awaiting the final deploy.
+- Production is dpl_8e5ZXAoYEGj2h1D7qVxwVTWVNvrH, SHA 102adc99, built from the closeout branch and
+  live since 01:20 EET on Dec 12. It already carries the /en storefront, the four-width fixes, the
+  Arabic line-height floor, the cloth hero and the phone scrim. The five commits after it are lint,
+  CI, a11y and two test fixes, so a deploy from a4a767c changes almost nothing a visitor sees.
+- Main is 43 commits ahead of that deployed build (admin product and fabric authoring, atomic stock
+  sheets, demo-seed guards, API docs, 02:09-02:37 EET on Dec 12) and none of it has ever been
+  deployed. That work is not on the closeout branch either.
