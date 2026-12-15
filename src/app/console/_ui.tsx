@@ -32,10 +32,11 @@ export const AUDIT_LABELS: Record<string, string> = {
 };
 
 const NUMBERS = new Intl.NumberFormat('ar-EG');
+const NUMBERS_EN = new Intl.NumberFormat('en-US');
 
 /** Arabic-Indic digits everywhere in the console, so counts and money match. */
-export function count(value: number): string {
-  return NUMBERS.format(value);
+export function count(value: number, locale: 'ar' | 'en' = 'ar'): string {
+  return (locale === 'ar' ? NUMBERS : NUMBERS_EN).format(value);
 }
 
 const WHEN = new Intl.DateTimeFormat('ar-EG', {
@@ -45,19 +46,25 @@ const WHEN = new Intl.DateTimeFormat('ar-EG', {
 });
 
 /** Cairo time with Arabic month names, e.g. ١٠ ديسمبر ٢٠٢٦، ٥:٢٠ ص */
-export function when(iso: string | null | undefined): string {
+const WHEN_EN = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'Africa/Cairo',
+});
+
+export function when(iso: string | null | undefined, locale: 'ar' | 'en' = 'ar'): string {
   if (!iso) return '—';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return String(iso);
-  return WHEN.format(date);
+  return (locale === 'ar' ? WHEN : WHEN_EN).format(date);
 }
 
-export function StatusBadge({ status }: { status: OrderStatus }) {
+export function StatusBadge({ status, locale = 'ar' }: { status: OrderStatus; locale?: 'ar' | 'en' }) {
   const meta = STATUS[status] ?? { ar: status, en: status, tone: 'border-stone text-ink/70' };
   return (
     <span className={`inline-flex items-center gap-1.5 border px-2 py-0.5 text-[11px] ${meta.tone}`}>
-      {meta.ar}
-      <span className="text-[9px] uppercase tracking-[0.18em] opacity-60">{meta.en}</span>
+      {locale === 'ar' ? meta.ar : <span className="uppercase tracking-[0.12em]">{meta.en}</span>}
+      {locale === 'ar' ? <span className="text-[9px] uppercase tracking-[0.18em] opacity-60">{meta.en}</span> : null}
     </span>
   );
 }
