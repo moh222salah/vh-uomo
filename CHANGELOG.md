@@ -182,3 +182,7 @@ matters, what did **not** change.
 - Added `/admin/reports` with row counts from the database and permission-gated CSV exports for orders, clients, returns, appointments and stock (`/admin/export/[kind]`); each export is written to the audit log and formula-like cells are neutralised.
 - Added tests that run every report query against the real schema.
 - No data, pricing or schema was changed.
+
+## 2026-12-15 — More homepage copy editable from the admin
+- The occasions and house-service sections (titles, names, descriptions) and the rail caption can now be edited in `/admin/content` with the existing draft, review, publish and restore workflow.
+- Built-in text remains the fallback until a revision is published; no data or schema change.

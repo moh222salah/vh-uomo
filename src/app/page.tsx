@@ -151,7 +151,7 @@ export default async function HomePage() {
             {t(locale, 'collections.title')} →
           </Link>
         </div>
-        <p className="mt-6 text-[10px] uppercase tracking-[0.34em] text-ink/40">{t(locale, 'home.rail.caption')}</p>
+        <p className="mt-6 text-[10px] uppercase tracking-[0.34em] text-ink/40">{tx('home.rail.caption')}</p>
         <div className="rail-grid mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {featured.map((product, index) => (
             <Reveal key={product.id} delay={index * 70}>
@@ -163,8 +163,8 @@ export default async function HomePage() {
 
       <section className="shell py-20">
         <Reveal>
-          <p className="eyebrow">{t(locale, 'home.occasions.eyebrow')}</p>
-          <h2 className="mt-4 max-w-[26ch] text-3xl md:text-[2.6rem]">{t(locale, 'home.occasions.title')}</h2>
+          <p className="eyebrow">{tx('home.occasions.eyebrow')}</p>
+          <h2 className="mt-4 max-w-[26ch] text-3xl md:text-[2.6rem]">{tx('home.occasions.title')}</h2>
         </Reveal>
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {(
@@ -178,8 +178,8 @@ export default async function HomePage() {
             <Reveal key={key} delay={index * 70}>
               <Link href="/collections" className="occasion group">
                 <Icon name={icon} className="h-11 w-11 text-brass" />
-                <h3 className="mt-10 text-xl">{t(locale, `occ.${key}.name`)}</h3>
-                <p className="mt-2 text-xs leading-relaxed text-ink/55">{t(locale, `occ.${key}.body`)}</p>
+                <h3 className="mt-10 text-xl">{tx(`occ.${key}.name`)}</h3>
+                <p className="mt-2 text-xs leading-relaxed text-ink/55">{tx(`occ.${key}.body`)}</p>
                 <span className="occasion-arrow numeral text-brass">→</span>
               </Link>
             </Reveal>
@@ -240,8 +240,8 @@ export default async function HomePage() {
       <section className="border-y border-stone bg-mist/30">
         <div className="shell py-16 md:py-20">
           <Reveal>
-            <p className="eyebrow">{t(locale, 'home.services.eyebrow')}</p>
-            <h2 className="mt-4 text-3xl md:text-[2.6rem]">{t(locale, 'home.services.title')}</h2>
+            <p className="eyebrow">{tx('home.services.eyebrow')}</p>
+            <h2 className="mt-4 text-3xl md:text-[2.6rem]">{tx('home.services.title')}</h2>
           </Reveal>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {(
@@ -255,8 +255,8 @@ export default async function HomePage() {
               const inner = (
                 <>
                   <span className="service-icon"><Icon name={icon} className="h-7 w-7" /></span>
-                  <h3 className="mt-5 text-lg">{t(locale, `svc.${key}.name`)}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-ink/55">{t(locale, `svc.${key}.body`)}</p>
+                  <h3 className="mt-5 text-lg">{tx(`svc.${key}.name`)}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-ink/55">{tx(`svc.${key}.body`)}</p>
                 </>
               );
               return (
