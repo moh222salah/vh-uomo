@@ -182,6 +182,18 @@ CREATE TABLE IF NOT EXISTS return_requests (
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS access_hash TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS staff_role TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS disabled_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS totp_secret TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS totp_pending TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS totp_last_step BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS recovery_codes TEXT;
+
+-- A password that passed but still owes its second factor. Short lived and capped attempts.
+CREATE TABLE IF NOT EXISTS mfa_challenges (
+  token_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  expires_at TIMESTAMPTZ NOT NULL
+);
 
 -- Site copy managed from the admin: one open revision per key (draft, review or approved) and
 -- at most one published revision. Nothing here touches catalogue, orders or pricing.

@@ -9,8 +9,8 @@ import {
   AppointmentError, bookAppointment, updateAppointmentStatus,
 } from '@/lib/appointments';
 import {
-  createSession, destroySessionToken, findUserByEmail, getCurrentUser, hashPassword, purgeExpiredSessions,
-  requireCan, SESSION_COOKIE, sessionCookieOptions, verifyPassword,
+  completeChallenge, createSession, destroySessionToken, findUserByEmail, getCurrentUser, hasMfa, hashPassword, purgeExpiredSessions,
+  requireCan, safeTarget, signIn, startChallenge, SESSION_COOKIE, sessionCookieOptions, verifyPassword,
 } from '@/lib/auth';
 import { LOCALE_COOKIE } from '@/lib/i18n';
 import { normalizePhone, passwordProblem, validateCheckout, validateRegistration } from '@/lib/validation';
@@ -129,16 +129,25 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
     return { errors: {}, message: 'Email or password is incorrect.' };
   }
 
-  await purgeExpiredSessions();
-  const token = await createSession(user.id);
-  const store = await cookies();
-  store.set(SESSION_COOKIE, token, await sessionCookieOptions());
-  // Same-site paths only. `next` may arrive already percent-encoded, so decode before encoding once.
-  let target = next;
-  try { target = decodeURI(next); } catch { target = '/account'; }
-  if (!target.startsWith('/') || target.startsWith('//') || target.includes('\\')) target = '/account';
-  if (target === '/account' && (user.role === 'owner' || user.role === 'staff')) target = '/admin';
-  redirect(encodeURI(target));
+  // Staff with a second factor owe a code before any session exists.
+  if ((user.role === 'owner' || user.role === 'staff') && await hasMfa(user.id)) {
+    await startChallenge(user.id);
+    return { errors: {}, mfa: true };
+  }
+  await signIn(user.id);
+  redirect(safeTarget(next, user.role));
+}
+
+export async function mfaLoginAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  const next = String(formData.get('next') ?? '/account');
+  const result = await completeChallenge(String(formData.get('code') ?? ''));
+  if (!result.ok) {
+    if (result.reason === 'wrong') return { errors: {}, mfa: true, message: 'That code is not right.' };
+    return { errors: {}, message: result.reason === 'locked' ? 'Too many wrong codes. Sign in again.' : 'The sign-in expired. Enter your password again.' };
+  }
+  await signIn(result.user.id);
+  await audit(result.user.email, 'user.mfa', 'user', result.user.id, 'second factor passed');
+  redirect(safeTarget(next, result.user.role));
 }
 
 export async function changePasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {

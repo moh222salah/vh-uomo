@@ -186,3 +186,12 @@ matters, what did **not** change.
 ## 2026-12-15 — More homepage copy editable from the admin
 - The occasions and house-service sections (titles, names, descriptions) and the rail caption can now be edited in `/admin/content` with the existing draft, review, publish and restore workflow.
 - Built-in text remains the fallback until a revision is published; no data or schema change.
+
+## 2026-12-15 — Two-step verification and session control for staff
+- Staff and owner accounts can turn on TOTP two-step verification at `/admin/security` with any authenticator app; no external service is needed.
+- With it on, a correct password only opens a five-minute challenge (five attempts); no session exists until a valid code or one-time recovery code is given. Codes cannot be replayed within their step, and eight recovery codes are shown once at setup.
+- Turning it off requires the password and a current code; enabling and disabling are audit-logged.
+- Added "end other sessions" for the signed-in account.
+- Additive schema only (`users` TOTP columns, `mfa_challenges`). Accounts without it sign in exactly as before.
+- The TOTP secret is stored in the database unencrypted; protect database access accordingly.
+- Tests cover the RFC 6238 vector, drift, replay, recovery codes, lockout and redirect safety.

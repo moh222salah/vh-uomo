@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
-import { loginAction, registerAction } from '@/app/actions';
+import { loginAction, mfaLoginAction, registerAction } from '@/app/actions';
 import { SubmitButton } from './SubmitButton';
 import { emptyFormState } from '@/lib/forms';
 import { t } from '@/lib/strings';
@@ -9,6 +9,7 @@ import type { Locale } from '@/lib/types';
 
 export function LoginForm({ locale, next }: { locale: Locale; next: string }) {
   const [state, formAction] = useActionState(loginAction, emptyFormState);
+  if (state.mfa) return <MfaStep locale={locale} next={next} />;
   return (
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="next" value={next} />
@@ -24,6 +25,23 @@ export function LoginForm({ locale, next }: { locale: Locale; next: string }) {
         {state.errors.password ? <p className="error">{state.errors.password}</p> : null}
       </div>
       <SubmitButton pendingLabel="…">{t(locale, 'account.login')}</SubmitButton>
+    </form>
+  );
+}
+
+function MfaStep({ locale, next }: { locale: Locale; next: string }) {
+  const [state, formAction] = useActionState(mfaLoginAction, { errors: {}, mfa: true });
+  const ar = locale === 'ar';
+  return (
+    <form action={formAction} className="space-y-4">
+      <input type="hidden" name="next" value={next} />
+      {state.message ? <p role="status" aria-live="polite" className="border border-clay/30 bg-clay/5 p-3 text-sm text-clay">{state.message}</p> : null}
+      <p className="text-sm text-ink/60">{ar ? 'أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة، أو أحد رموز الاسترداد.' : 'Enter the 6-digit code from your authenticator app, or a recovery code.'}</p>
+      <div>
+        <label className="label" htmlFor="code">{ar ? 'رمز التحقق' : 'Verification code'}</label>
+        <input id="code" name="code" className="field" dir="ltr" inputMode="numeric" autoComplete="one-time-code" autoFocus required />
+      </div>
+      <SubmitButton pendingLabel="…">{ar ? 'تأكيد' : 'Confirm'}</SubmitButton>
     </form>
   );
 }
