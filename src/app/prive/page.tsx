@@ -6,11 +6,11 @@ import { formatMoney } from '@/lib/money';
 import { getLocale, t } from '@/lib/i18n';
 import type { MembershipTier } from '@/lib/types';
 import { pageMetadata, sectionPhoto } from '@/lib/seo';
-import { seoCopy } from '@/lib/seo-copy';
+import { pageSeoCopy } from '@/lib/content';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  const copy = seoCopy('/prive', locale);
+  const copy = await pageSeoCopy('/prive', locale);
   const photo = sectionPhoto('accessories-watch');
   return pageMetadata({
     internal: '/prive',

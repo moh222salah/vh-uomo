@@ -13,6 +13,9 @@ export interface PageCopy {
   description: string;
 }
 
+/** The pages whose search and social copy the owner can edit, with the key stem each one uses. */
+export const SEO_PAGES: [string, string][] = [['/', 'home'], ['/collections', 'collections'], ['/atelier', 'atelier'], ['/prive', 'prive']];
+
 export const SEO_COPY: Record<string, Record<Locale, PageCopy>> = {
   '/': {
     ar: {

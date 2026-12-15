@@ -16,6 +16,14 @@ export const EDITABLE_KEYS = [
   { key: 'home.collections.title', group: 'Homepage', max: 80 },
   { key: 'home.atelier.body', group: 'Atelier', max: 400 },
   { key: 'home.prive.body', group: 'VH Prive', max: 400 },
+  { key: 'seo.home.title', group: 'SEO', max: 70 },
+  { key: 'seo.home.description', group: 'SEO', max: 200 },
+  { key: 'seo.collections.title', group: 'SEO', max: 70 },
+  { key: 'seo.collections.description', group: 'SEO', max: 200 },
+  { key: 'seo.atelier.title', group: 'SEO', max: 70 },
+  { key: 'seo.atelier.description', group: 'SEO', max: 200 },
+  { key: 'seo.prive.title', group: 'SEO', max: 70 },
+  { key: 'seo.prive.description', group: 'SEO', max: 200 },
   { key: 'home.atelier.title', group: 'Atelier', max: 80 },
   { key: 'home.prive.title', group: 'VH Prive', max: 80 },
   { key: 'home.rail.caption', group: 'Homepage', max: 120 },
@@ -157,4 +165,17 @@ export async function restore(actor: string, key: string, revisionId: number): P
   const outcome = await saveDraft(actor, key, old.value_en, old.value_ar);
   if (outcome === 'ok') await audit(actor, 'content.restore', 'content', `${key}#${revisionId}`);
   return outcome;
+}
+
+/** Search and social copy for a page: the published revision when there is one, otherwise the built-in text. */
+export async function pageSeoCopy(internal: string, locale: Locale): Promise<{ title: string; description: string }> {
+  const { seoCopy, SEO_PAGES } = await import('./seo-copy');
+  const base = seoCopy(internal, locale);
+  const name = SEO_PAGES.find(([path]) => path === internal)?.[1];
+  if (!name) return base;
+  const published = await publishedContent();
+  return {
+    title: published[`seo.${name}.title`]?.[locale] || base.title,
+    description: published[`seo.${name}.description`]?.[locale] || base.description,
+  };
 }

@@ -6,11 +6,11 @@ import { getLocale, t } from '@/lib/i18n';
 import Photo from '@/components/Photo';
 import { studioPhotos } from '@/lib/imagery';
 import { pageMetadata, sectionPhoto } from '@/lib/seo';
-import { seoCopy } from '@/lib/seo-copy';
+import { pageSeoCopy } from '@/lib/content';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  const copy = seoCopy('/atelier', locale);
+  const copy = await pageSeoCopy('/atelier', locale);
   const photo = sectionPhoto('atelier-workshop');
   return pageMetadata({
     internal: '/atelier',

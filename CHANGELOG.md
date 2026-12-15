@@ -195,3 +195,7 @@ matters, what did **not** change.
 - Additive schema only (`users` TOTP columns, `mfa_challenges`). Accounts without it sign in exactly as before.
 - The TOTP secret is stored in the database unencrypted; protect database access accordingly.
 - Tests cover the RFC 6238 vector, drift, replay, recovery codes, lockout and redirect safety.
+
+## 2026-12-15 — Page SEO editable from the admin
+- Title and description (Arabic and English) for the homepage, collections, atelier and VH Prive pages can be edited in `/admin/content` under "SEO", with the existing draft, review, publish and restore workflow. Built-in copy is used until a revision is published.
+- Fixed three `console-actions` tests that failed because the action now reads the locale cookie; they mock the locale.

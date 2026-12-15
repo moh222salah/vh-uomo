@@ -4,11 +4,11 @@ import StoreGrid from '@/components/StoreGrid';
 import { getLocale, pick, t } from '@/lib/i18n';
 import { listCollections, listProducts } from '@/lib/catalog';
 import { breadcrumbLd, pageMetadata, sectionPhoto } from '@/lib/seo';
-import { seoCopy } from '@/lib/seo-copy';
+import { pageSeoCopy } from '@/lib/content';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  const copy = seoCopy('/collections', locale);
+  const copy = await pageSeoCopy('/collections', locale);
   const photo = sectionPhoto('suit-blue');
   return pageMetadata({
     internal: '/collections',

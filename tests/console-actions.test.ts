@@ -12,6 +12,7 @@ vi.mock('@/lib/auth', () => ({ requireStaff, requireCan: (_permission: string, n
 vi.mock('@/lib/db', () => ({ audit, query, queryOne, run, transaction }));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('next/navigation', () => ({ redirect }));
+vi.mock('@/lib/i18n', async (original) => ({ ...(await original<typeof import('@/lib/i18n')>()), getLocale: async () => 'en' }));
 
 describe('console product authoring', () => {
   beforeEach(() => {

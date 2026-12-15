@@ -15,15 +15,14 @@ import StagesMaking from '@/components/StagesMaking';
 import { collectionPhoto, photoSrc, photoSrcSet, photos } from '@/lib/imagery';
 import { listCollections, listProducts } from '@/lib/catalog';
 import { getLocale, pick, t } from '@/lib/i18n';
-import { contentText } from '@/lib/content';
+import { contentText, pageSeoCopy } from '@/lib/content';
 import { pageMetadata } from '@/lib/seo';
-import { seoCopy } from '@/lib/seo-copy';
 
 const STAGES = [1, 2, 3, 4, 5] as const;
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
-  const copy = seoCopy('/', locale);
+  const copy = await pageSeoCopy('/', locale);
   const photo = photos['hero-fitting'];
   return pageMetadata({
     internal: '/',

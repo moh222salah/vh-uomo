@@ -1,3 +1,4 @@
+import { SEO_COPY, SEO_PAGES } from './seo-copy';
 import type { Locale } from './types';
 
 export const LOCALE_COOKIE = 'vh_locale';
@@ -238,6 +239,14 @@ const STRINGS: Record<string, Entry> = {
   'footer.newsletter': { en: 'La Lettre', ar: 'الرسالة' },
   'footer.newsletter.body': { en: 'One letter a month: fabrics, fittings and new arrivals.', ar: 'رسالة واحدة شهريًا: أقمشة وقياسات ووصلات جديدة.' },
 };
+
+// Search and social copy for the main pages, so the admin shows today's text as the starting point.
+for (const [path, name] of SEO_PAGES) {
+  const copy = SEO_COPY[path];
+  if (!copy) continue;
+  STRINGS[`seo.${name}.title`] = { en: copy.en.title, ar: copy.ar.title };
+  STRINGS[`seo.${name}.description`] = { en: copy.en.description, ar: copy.ar.description };
+}
 
 export function t(locale: Locale, key: string): string {
   const entry = STRINGS[key];
