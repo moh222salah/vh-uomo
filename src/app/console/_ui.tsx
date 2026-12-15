@@ -122,7 +122,9 @@ export async function Notice({ saved, error }: { saved?: string; error?: string 
       ? (ar ? 'لم يتغيّر شيء: الأرقام كما هي، ولم يُكتب أي صف.' : 'Nothing changed: the numbers are as they were and no row was written.')
       : saved === '1'
         ? (ar ? 'تم الحفظ. التغيير مسجّل في سجل التدقيق باسمك.' : 'Saved. The change is recorded in the audit log under your name.')
-        : ar ? `تم الحفظ. عدد الصفوف التي تغيّرت: ${saved}.` : `Saved. Rows changed: ${saved}.`;
+        : saved === 'created'
+          ? (ar ? 'تم إنشاء المنتج غير منشور. راجعه ثم انشره.' : 'Product created, unpublished. Review it, then publish.')
+          : ar ? `تم الحفظ. عدد الصفوف التي تغيّرت: ${saved}.` : `Saved. Rows changed: ${saved}.`;
   return (
     <p className="mt-4 border border-jade/40 bg-jade/10 px-3 py-2 text-sm text-jade" role="status">
       {text}
