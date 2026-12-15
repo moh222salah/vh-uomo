@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { requireCan } from '@/lib/auth';
 import { adminUpdateOrderStatusAction } from '@/app/actions';
 import { listOrdersWithItems, nextStatuses } from '@/lib/orders';
@@ -22,7 +23,7 @@ export default async function AdminOrdersPage() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl">{t(locale, 'admin.orders')}</h1>
-        <a href="/admin/export/orders" className="btn btn-ghost">{t(locale, 'admin.export')}</a>
+        <Link href="/admin/export/orders" className="btn btn-ghost">{t(locale, 'admin.export')}</Link>
       </div>
 
       {orders.length === 0 ? (
