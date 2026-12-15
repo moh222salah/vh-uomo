@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { Permission } from '@/lib/permissions';
+import { setAdminLocaleAction } from '@/app/admin/actions';
 
 type Item = { href: string; ar: string; en: string; badge?: number; need?: Permission };
 
@@ -42,6 +43,10 @@ export default function AdminShell({ locale, name, role, openReturns = 0, can, c
             </div>
           ))}
           <Link href="/" className="admin-link">{locale === 'ar' ? 'المتجر' : 'Storefront'}</Link>
+          <form action={setAdminLocaleAction}>
+            <input type="hidden" name="locale" value={locale === 'ar' ? 'en' : 'ar'} />
+            <button type="submit" className="admin-link w-full" aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}>{locale === 'ar' ? 'English' : 'العربية'}</button>
+          </form>
         </nav>
       </aside>
       <div className="admin-main">{children}</div>

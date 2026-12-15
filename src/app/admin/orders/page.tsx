@@ -10,6 +10,7 @@ import { getLocale, t } from '@/lib/i18n';
 export default async function AdminOrdersPage() {
   await requireCan('orders');
   const locale = await getLocale();
+  const say = (en: string, ar: string) => (locale === 'ar' ? ar : en);
   const rows = await listOrdersWithItems(200);
   const orders = rows.map((row) => row.order);
   const itemsFor = new Map(rows.map((row) => [row.order.id, row.items]));
@@ -27,17 +28,17 @@ export default async function AdminOrdersPage() {
       </div>
 
       {orders.length === 0 ? (
-        <p className="mt-6 text-sm text-ink/60">No orders yet.</p>
+        <p className="mt-6 text-sm text-ink/60">{say('No orders yet.', 'لا توجد طلبات بعد.')}</p>
       ) : (
         <table className="mt-6 w-full border-collapse text-sm">
           <thead>
-            <tr className="border-b border-stone text-left text-[11px] uppercase tracking-[0.16em] text-ink/50">
-              <th className="py-2">Order</th>
-              <th className="py-2">Client</th>
-              <th className="py-2">Delivery</th>
-              <th className="py-2">Total</th>
-              <th className="py-2">Status</th>
-              <th className="py-2">Move to</th>
+            <tr className="border-b border-stone text-start text-[11px] uppercase tracking-[0.16em] text-ink/50">
+              <th className="py-2">{say('Order', 'الطلب')}</th>
+              <th className="py-2">{say('Client', 'العميل')}</th>
+              <th className="py-2">{say('Delivery', 'التوصيل')}</th>
+              <th className="py-2">{say('Total', 'الإجمالي')}</th>
+              <th className="py-2">{say('Status', 'الحالة')}</th>
+              <th className="py-2">{say('Move to', 'نقل إلى')}</th>
             </tr>
           </thead>
           <tbody>
@@ -70,7 +71,7 @@ export default async function AdminOrdersPage() {
                       rel="noopener noreferrer"
                       className="mt-1 inline-block text-[11px] uppercase tracking-[0.16em] text-brass underline"
                     >
-                      WhatsApp
+                      {say('WhatsApp', 'واتساب')}
                     </a>
                   ) : null}
                 </td>
@@ -79,7 +80,7 @@ export default async function AdminOrdersPage() {
                   <span className="block text-[11px]">{order.payment_method}</span>
                 </td>
                 <td className="py-3">{formatMoney(order.total_cents, locale)}</td>
-                <td className="py-3 text-brass">{order.status}</td>
+                <td className="py-3 text-brass">{t(locale, `status.${order.status}`)}</td>
                 <td className="py-3">
                   <div className="flex flex-wrap gap-2">
                     {(statusOptions[order.id] ?? []).map((status) => (
@@ -87,7 +88,7 @@ export default async function AdminOrdersPage() {
                         <input type="hidden" name="orderNumber" value={order.order_number} />
                         <input type="hidden" name="status" value={status} />
                         <button type="submit" className="border border-stone px-2 py-1 text-[10px] uppercase tracking-[0.14em] hover:border-ink">
-                          {status}
+                          {t(locale, `status.${status}`)}
                         </button>
                       </form>
                     ))}

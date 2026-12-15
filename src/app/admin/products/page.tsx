@@ -8,6 +8,7 @@ import { getLocale, t } from '@/lib/i18n';
 export default async function AdminProductsPage() {
   await requireCan('catalog');
   const locale = await getLocale();
+  const say = (en: string, ar: string) => (locale === 'ar' ? ar : en);
   const products = await listAllProductsForAdmin();
   const stock = await lowStock(2);
   const variants = await query<{ id: number; sku: string; size: string; color_en: string; stock: number; product: string }>(
@@ -21,17 +22,17 @@ export default async function AdminProductsPage() {
     <div>
       <h1 className="text-2xl">{t(locale, 'admin.products')}</h1>
       <p className="mt-2 text-sm text-ink/60">
-        Publishing toggles the storefront listing. Stock edits write an audit entry.
+        {say('Publishing toggles the storefront listing. Stock edits write an audit entry.', 'النشر يتحكم في ظهور المنتج بالمتجر، وكل تعديل للمخزون يُسجَّل في سجل العمليات.')}
       </p>
 
       <table className="mt-6 w-full border-collapse text-sm">
         <thead>
-          <tr className="border-b border-stone text-left text-[11px] uppercase tracking-[0.16em] text-ink/50">
-            <th className="py-2">Product</th>
-            <th className="py-2">Collection</th>
-            <th className="py-2">Price</th>
-            <th className="py-2">Units</th>
-            <th className="py-2">State</th>
+          <tr className="border-b border-stone text-start text-[11px] uppercase tracking-[0.16em] text-ink/50">
+            <th className="py-2">{say('Product', 'المنتج')}</th>
+            <th className="py-2">{say('Collection', 'المجموعة')}</th>
+            <th className="py-2">{say('Price', 'السعر')}</th>
+            <th className="py-2">{say('Units', 'الوحدات')}</th>
+            <th className="py-2">{say('State', 'الحالة')}</th>
             <th className="py-2" />
           </tr>
         </thead>
@@ -42,12 +43,12 @@ export default async function AdminProductsPage() {
               <td className="py-3 text-ink/60">{product.collection_slug}</td>
               <td className="py-3">{formatMoney(product.price_cents, locale)}</td>
               <td className="py-3">{product.stock}</td>
-              <td className="py-3">{product.active ? 'Live' : 'Archived'}</td>
+              <td className="py-3">{product.active ? say('Live', 'منشور') : say('Archived', 'مؤرشف')}</td>
               <td className="py-3 text-end">
                 <form action={adminToggleProductAction}>
                   <input type="hidden" name="slug" value={product.slug} />
                   <button type="submit" className="text-[10px] uppercase tracking-[0.16em] text-brass hover:text-ink">
-                    {product.active ? 'Archive' : 'Publish'}
+                    {product.active ? say('Archive', 'أرشفة') : say('Publish', 'نشر')}
                   </button>
                 </form>
               </td>
@@ -56,17 +57,17 @@ export default async function AdminProductsPage() {
         </tbody>
       </table>
 
-      <h2 className="mt-12 text-lg">Stock at or below 2 units</h2>
+      <h2 className="mt-12 text-lg">{say('Stock at or below 2 units', 'مخزون ٢ وحدة أو أقل')}</h2>
       {stock.length === 0 ? (
-        <p className="mt-3 text-sm text-ink/60">Every variant is above the low-stock threshold.</p>
+        <p className="mt-3 text-sm text-ink/60">{say('Every variant is above the low-stock threshold.', 'كل المتغيرات فوق حد المخزون المنخفض.')}</p>
       ) : (
         <table className="mt-4 w-full border-collapse text-sm">
           <thead>
-            <tr className="border-b border-stone text-left text-[11px] uppercase tracking-[0.16em] text-ink/50">
+            <tr className="border-b border-stone text-start text-[11px] uppercase tracking-[0.16em] text-ink/50">
               <th className="py-2">SKU</th>
-              <th className="py-2">Product</th>
-              <th className="py-2">Variant</th>
-              <th className="py-2">Stock</th>
+              <th className="py-2">{say('Product', 'المنتج')}</th>
+              <th className="py-2">{say('Variant', 'المتغير')}</th>
+              <th className="py-2">{say('Stock', 'المخزون')}</th>
               <th className="py-2" />
             </tr>
           </thead>

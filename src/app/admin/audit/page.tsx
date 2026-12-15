@@ -5,6 +5,7 @@ import { getLocale, t } from '@/lib/i18n';
 export default async function AdminAuditPage() {
   await requireCan('audit');
   const locale = await getLocale();
+  const say = (en: string, ar: string) => (locale === 'ar' ? ar : en);
   const rows = await query<{ created_at: string; actor_email: string; action: string; entity: string; entity_id: string; detail: string | null }>(
     'SELECT created_at, actor_email, action, entity, entity_id, detail FROM audit_log ORDER BY id DESC LIMIT 200',
   );
@@ -12,18 +13,18 @@ export default async function AdminAuditPage() {
   return (
     <div>
       <h1 className="text-2xl">{t(locale, 'admin.audit')}</h1>
-      <p className="mt-2 text-sm text-ink/60">Every order, stock, appointment and catalogue change is recorded here.</p>
+      <p className="mt-2 text-sm text-ink/60">{say('Every order, stock, appointment and catalogue change is recorded here.', 'يُسجَّل هنا كل تغيير في الطلبات والمخزون والمواعيد والكتالوج.')}</p>
       {rows.length === 0 ? (
-        <p className="mt-6 text-sm text-ink/60">No entries yet.</p>
+        <p className="mt-6 text-sm text-ink/60">{say('No entries yet.', 'لا توجد سجلات بعد.')}</p>
       ) : (
         <table className="mt-6 w-full border-collapse text-xs">
           <thead>
-            <tr className="border-b border-stone text-left uppercase tracking-[0.16em] text-ink/50">
-              <th className="py-2">When</th>
-              <th className="py-2">Actor</th>
-              <th className="py-2">Action</th>
-              <th className="py-2">Entity</th>
-              <th className="py-2">Detail</th>
+            <tr className="border-b border-stone text-start uppercase tracking-[0.16em] text-ink/50">
+              <th className="py-2">{say('When', 'الوقت')}</th>
+              <th className="py-2">{say('Actor', 'المنفّذ')}</th>
+              <th className="py-2">{say('Action', 'الإجراء')}</th>
+              <th className="py-2">{say('Entity', 'العنصر')}</th>
+              <th className="py-2">{say('Detail', 'التفاصيل')}</th>
             </tr>
           </thead>
           <tbody>

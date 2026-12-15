@@ -116,6 +116,7 @@ const STRINGS: Record<string, Entry> = {
   'status.shipped': { en: 'Shipped', ar: 'تم الشحن' },
   'status.delivered': { en: 'Delivered', ar: 'تم التسليم' },
   'status.cancelled': { en: 'Cancelled', ar: 'ملغى' },
+  'status.completed': { en: 'Completed', ar: 'مكتمل' },
   'payment.cod': { en: 'Cash on delivery', ar: 'الدفع عند الاستلام' },
   'payment.bank_transfer': { en: 'Bank transfer', ar: 'تحويل بنكي' },
   'payment.atelier': { en: 'Pay at the atelier', ar: 'الدفع في الأتيليه' },

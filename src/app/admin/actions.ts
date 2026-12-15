@@ -4,7 +4,9 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { hashPassword, requireCan } from '@/lib/auth';
 import { audit, queryOne, run, transaction } from '@/lib/db';
+import { cookies, headers } from 'next/headers';
 import { STAFF_ROLES } from '@/lib/permissions';
+import { LOCALE_COOKIE } from '@/lib/strings';
 import { isEmail, passwordProblem } from '@/lib/validation';
 
 const TIERS = ['none', 'silver', 'gold', 'noir'];
@@ -85,4 +87,16 @@ export async function updateStaffAction(form: FormData): Promise<void> {
   }
   revalidatePath('/admin/team');
   redirect('/admin/team?saved=1');
+}
+
+/** Language switch for the admin workspace: set the cookie, stay on the same admin page. */
+export async function setAdminLocaleAction(form: FormData): Promise<void> {
+  const locale = form.get('locale') === 'ar' ? 'ar' : 'en';
+  (await cookies()).set(LOCALE_COOKIE, locale, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' });
+  let back = '/admin';
+  try {
+    const url = new URL((await headers()).get('referer') ?? '');
+    if (url.pathname.startsWith('/admin')) back = url.pathname + url.search;
+  } catch { /* no referer: land on the dashboard */ }
+  redirect(back);
 }
