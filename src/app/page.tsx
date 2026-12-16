@@ -12,7 +12,7 @@ import MaisonShowcase from '@/components/MaisonShowcase';
 import MaisonPicture from '@/components/MaisonPicture';
 import { maison } from '@/lib/maison';
 import StagesMaking from '@/components/StagesMaking';
-import { collectionPhoto, photoSrc, photoSrcSet, photos } from '@/lib/imagery';
+import { photoSrc, photoSrcSet, photos } from '@/lib/imagery';
 import { listCollections, listProducts } from '@/lib/catalog';
 import { getLocale, pick, t } from '@/lib/i18n';
 import { contentText, pageSeoCopy } from '@/lib/content';
@@ -39,7 +39,8 @@ export default async function HomePage() {
   const locale = await getLocale();
   const tx = await contentText(locale);
   const collections = await listCollections();
-  const featured = await listProducts({ featured: true, limit: 4 });
+  // Three rows of four on desktop; featured pieces come first.
+  const pieces = await listProducts({ limit: 12 });
   const hero = photos['hero-fitting'];
   // The accent starts at the second sentence of the headline, so changing the copy
   // moves the colour with it instead of leaving it pinned to a word count.
@@ -113,47 +114,18 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {collections.slice(0, 5).map((collection, index) => {
-            const photo = collectionPhoto(collection.slug);
-            return (
-              <Reveal key={collection.slug} delay={index * 80} className={index === 0 ? 'collection-lead sm:col-span-2 lg:row-span-2' : ''}>
-                <Link href={`/المجموعات/${collection.slug}`} className="framed-card group">
-                  <Tilt max={5}>
-                    <div className="framed-media zoom-frame relative aspect-[4/3] overflow-hidden">
-                      <Photo photo={photo} alt={photo.alt[locale]} sizes={index === 0 ? '(min-width: 1024px) 46vw, 92vw' : '(min-width: 1024px) 22vw, (min-width: 640px) 44vw, 92vw'} />
-                    </div>
-                  </Tilt>
-                  <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-stone pt-3">
-                    <h3 className="text-lg transition-colors group-hover:text-brass">
-                      {pick(collection as unknown as Record<string, unknown>, 'name', locale)}
-                    </h3>
-                    <span className="numeral text-[11px] text-brass">{String(index + 1).padStart(2, '0')}</span>
-                  </div>
-                  <p className="mt-2 max-w-sm text-xs leading-relaxed text-ink/55">
-                    {pick(collection as unknown as Record<string, unknown>, 'tagline', locale)}
-                  </p>
-                </Link>
-              </Reveal>
-            );
-          })}
-        </div>
-      </section>
+        <nav aria-label={t(locale, 'nav.collections')} className="mt-8 flex flex-wrap gap-3">
+          {collections.map((collection) => (
+            <Link key={collection.slug} href={`/المجموعات/${collection.slug}`} className="store-chip">
+              {pick(collection as unknown as Record<string, unknown>, 'name', locale)}
+            </Link>
+          ))}
+        </nav>
 
-      <section className="shell py-20">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <Reveal>
-            <p className="eyebrow">02 — {t(locale, 'home.edit.title')}</p>
-            <h2 className="mt-4 text-3xl md:text-[2.6rem]">{t(locale, 'home.edit.title')}</h2>
-          </Reveal>
-          <Link href="/المجموعات" className="navlink text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
-            {t(locale, 'collections.title')} →
-          </Link>
-        </div>
-        <p className="mt-6 text-[10px] uppercase tracking-[0.34em] text-ink/40">{tx('home.rail.caption')}</p>
-        <div className="rail-grid mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-          {featured.map((product, index) => (
-            <Reveal key={product.id} delay={index * 70}>
+        <p className="mt-8 text-[10px] uppercase tracking-[0.34em] text-ink/40">{tx('home.rail.caption')}</p>
+        <div className="rail-grid rail-rows mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+          {pieces.map((product, index) => (
+            <Reveal key={product.id} delay={(index % 4) * 70}>
               <ProductCard product={product} locale={locale} />
             </Reveal>
           ))}
@@ -191,7 +163,7 @@ export default async function HomePage() {
       <section className="relative border-y border-stone bg-mist/30">
         <div className="shell py-16 md:py-20">
           <Reveal>
-            <p className="eyebrow">03 — {t(locale, 'stages.eyebrow')}</p>
+            <p className="eyebrow">02 — {t(locale, 'stages.eyebrow')}</p>
             <h2 className="mt-4 max-w-[24ch] text-3xl md:text-[2.6rem]">{t(locale, 'stages.title')}</h2>
             <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
               <p className="max-w-md text-sm leading-relaxed text-ink/60">{t(locale, 'stages.body')}</p>
@@ -211,7 +183,7 @@ export default async function HomePage() {
         <div className="shell grid gap-6 py-16 md:grid-cols-2">
           <Reveal className="home-panel atelier-panel keep-dark">
             <div className="home-panel-body">
-              <p className="eyebrow">04 — {t(locale, 'nav.atelier')}</p>
+              <p className="eyebrow">03 — {t(locale, 'nav.atelier')}</p>
               <h2 className="mt-4 text-3xl">{t(locale, 'atelier.title')}</h2>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/70">{tx('home.atelier.body')}</p>
               <ol className="atelier-steps">
@@ -231,7 +203,7 @@ export default async function HomePage() {
           </Reveal>
           <Reveal delay={90} className="home-panel prive-panel keep-dark">
             <div className="home-panel-body">
-              <p className="eyebrow">05 — {t(locale, 'nav.prive')}</p>
+              <p className="eyebrow">04 — {t(locale, 'nav.prive')}</p>
               <h2 className="mt-4 text-3xl">{t(locale, 'prive.title')}</h2>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/70">{tx('home.prive.body')}</p>
               <div className="mt-8">

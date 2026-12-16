@@ -18,7 +18,6 @@ const STRINGS: Record<string, Entry> = {
   'nav.menu': { en: 'Menu', ar: 'القائمة' },
   'nav.returns': { en: 'Returns', ar: 'الإرجاع' },
   'admin.returns': { en: 'Returns', ar: 'الإرجاع' },
-  'product.demoChip': { en: 'Demo piece', ar: 'قطعة تجريبية' },
   'product.provenance': { en: 'What is real in this shop', ar: 'ما هو حقيقي في هذا المتجر' },
   'home.hero.eyebrow': { en: 'Maison Prive · Cairo', ar: 'ميزون بريفيه · القاهرة' },
   'home.hero.title': {
@@ -32,7 +31,6 @@ const STRINGS: Record<string, Entry> = {
   'home.hero.cta': { en: 'View the collections', ar: 'شاهد المجموعات' },
   'home.hero.secondary': { en: 'Book a fitting', ar: 'احجز قياس' },
   'home.collections.title': { en: 'The collections', ar: 'المجموعات' },
-  'home.edit.title': { en: 'The winter edit', ar: 'مختارات الشتاء' },
   'home.atelier.title': { en: 'L Atelier', ar: 'الأتيليه' },
   'home.atelier.body': {
     en: 'Two fittings, one garment. Our tailors take your measurements once, cut a paper pattern and keep it on file, so every later commission fits the first.',

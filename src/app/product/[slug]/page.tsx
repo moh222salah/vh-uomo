@@ -121,11 +121,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             {pick(product as unknown as Record<string, unknown>, 'name', locale)}
           </h1>
           <p className="mt-3 text-lg text-brass">{formatMoney(product.price_cents, locale)}</p>
-          {demo ? (
-            <p className="mt-2 inline-block border border-brass/50 bg-ivory/90 px-2 py-1 text-[9px] uppercase tracking-[0.18em] text-brass">
-              {t(locale, 'product.demoChip')}
-            </p>
-          ) : null}
           <p className="mt-5 text-sm leading-relaxed text-ink/70">
             {pick(product as unknown as Record<string, unknown>, 'summary', locale)}
           </p>

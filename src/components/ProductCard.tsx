@@ -6,7 +6,6 @@ import { listStockedVariants } from '@/lib/catalog';
 import { formatMoney } from '@/lib/money';
 import { getLocale, pick, t } from '@/lib/i18n';
 import { productPhoto } from '@/lib/imagery';
-import { catalogueStatus } from '@/lib/provenance';
 import type { Locale, Product } from '@/lib/types';
 
 export default async function ProductCard({
@@ -29,9 +28,6 @@ export default async function ProductCard({
         <Tilt max={4}>
           <div className="product-card-frame">
             <Photo photo={photo} alt={alt} sizes="(min-width: 1024px) 300px, (min-width: 640px) 30vw, 46vw" />
-            {catalogueStatus(product.slug) === 'demo' ? (
-              <span className="product-card-chip end-2 top-2">{t(locale, 'product.demoChip')}</span>
-            ) : null}
             {product.made_to_measure ? <span className="product-card-chip bottom-2 start-2">{t(locale, 'product.mtm')}</span> : null}
             <span className="product-card-view">{locale === 'ar' ? 'عرض القطعة' : 'View the piece'}</span>
           </div>
