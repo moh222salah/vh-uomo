@@ -1758,3 +1758,100 @@ body:has(.admin-shell) footer { display: none; }
 .page-loading i:first-child { height: 3rem; width: min(22rem, 60%); }
 @keyframes page-pulse { to { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .page-loading i { animation: none; } }
+
+/* ---- home: atelier + prive panels ---- */
+.home-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 34rem;
+  overflow: hidden;
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+  border: 1px solid rgba(217, 185, 122, 0.75);
+  border-radius: 1.25rem;
+  background: linear-gradient(180deg, rgba(239, 233, 223, 0.06), rgba(239, 233, 223, 0.015));
+  transition: border-color 300ms ease, box-shadow 400ms ease;
+}
+.home-panel:hover { border-color: #f0d9a2; box-shadow: 0 30px 50px -30px rgba(217, 185, 122, 0.6); }
+.home-panel-body, .home-panel-cta { position: relative; z-index: 1; }
+.home-panel-cta { align-self: flex-start; }
+
+.atelier-panel {
+  background:
+    linear-gradient(180deg, rgba(11, 10, 9, 0.55) 0%, rgba(11, 10, 9, 0.88) 100%),
+    url('/images/atelier-fitting-1200.webp') center / cover no-repeat;
+}
+@media (max-width: 640px) {
+  .atelier-panel {
+    background:
+      linear-gradient(180deg, rgba(11, 10, 9, 0.55) 0%, rgba(11, 10, 9, 0.88) 100%),
+      url('/images/atelier-fitting-600.webp') center / cover no-repeat;
+  }
+}
+.atelier-steps { margin: 2.25rem 0 0; padding: 0; list-style: none; display: grid; gap: 1.1rem; }
+.atelier-steps li {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  grid-template-areas: 'n t' 'n d';
+  column-gap: 0.9rem;
+  padding-inline-start: 0.9rem;
+  border-inline-start: 1px solid rgba(217, 185, 122, 0.55);
+}
+.atelier-steps .numeral { grid-area: n; align-self: center; color: #d9b97a; font-size: 1.4rem; }
+.atelier-steps b { grid-area: t; font-weight: 500; font-size: 0.95rem; }
+.atelier-steps small { grid-area: d; font-size: 0.75rem; opacity: 0.65; }
+
+.prive-panel { background: radial-gradient(90% 60% at 50% 30%, rgba(217, 185, 122, 0.12), transparent 70%), rgba(239, 233, 223, 0.03); }
+.prive-panel .member-scene { max-width: 26rem; margin-inline: auto; }
+.prive-panel .member-front { overflow: hidden; }
+.prive-panel .member-front::after {
+  content: '';
+  position: absolute;
+  inset: -20% auto -20% -60%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 244, 214, 0.35), transparent);
+  transform: skewX(-18deg);
+  animation: vh-sheen 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes vh-sheen { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+
+.tier-row { margin: 2rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.tier-row li {
+  padding: 0.8rem 0.4rem;
+  text-align: center;
+  font-size: 0.65rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  border: 1px solid rgba(217, 185, 122, 0.35);
+  border-radius: 0.8rem;
+  cursor: default;
+  transition: border-color 250ms ease, background 250ms ease, transform 250ms ease;
+}
+.tier-row li:hover, .tier-row li:focus-visible { border-color: #f0d9a2; background: rgba(217, 185, 122, 0.12); transform: translateY(-2px); outline: none; }
+
+.prive-panel:has([data-tier='silver']:hover) .member-face,
+.prive-panel:has([data-tier='silver']:focus-visible) .member-face {
+  border-color: rgba(214, 220, 230, 0.7);
+  background: radial-gradient(120% 90% at 0% 0%, rgba(214, 220, 230, 0.34), transparent 55%), linear-gradient(145deg, #23262b, #0d0e10);
+  box-shadow: 0 40px 80px -30px rgba(214, 220, 230, 0.35);
+}
+.prive-panel:has([data-tier='gold']:hover) .member-face,
+.prive-panel:has([data-tier='gold']:focus-visible) .member-face {
+  border-color: #f0d9a2;
+  background: radial-gradient(120% 90% at 0% 0%, rgba(240, 217, 162, 0.5), transparent 55%), linear-gradient(145deg, #2a2112, #0e0b06);
+  box-shadow: 0 40px 80px -30px rgba(240, 217, 162, 0.6);
+}
+.prive-panel:has([data-tier='noir']:hover) .member-face,
+.prive-panel:has([data-tier='noir']:focus-visible) .member-face {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.1), transparent 55%), linear-gradient(145deg, #0c0c0c, #000);
+  box-shadow: 0 40px 80px -30px rgba(255, 255, 255, 0.2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .prive-panel .member-front::after { animation: none; display: none; }
+  .tier-row li { transition: none; }
+}
+@media (max-width: 640px) { .home-panel { min-height: 0; } }

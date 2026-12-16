@@ -208,30 +208,42 @@ export default async function HomePage() {
       </section>
 
       <section className="border-t border-stone">
-        <div className="shell grid gap-px py-0 md:grid-cols-2">
-          <Reveal className="py-16 md:pe-12">
-            <p className="eyebrow">04 — {t(locale, 'nav.atelier')}</p>
-            <h2 className="mt-4 text-3xl">{t(locale, 'atelier.title')}</h2>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/60">{tx('home.atelier.body')}</p>
-            <Link href="/الأتيليه" className="mt-7 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
-              {tx('home.hero.secondary')} →
-            </Link>
-          </Reveal>
-          <Reveal delay={90} className="border-t border-stone py-16 md:border-s md:border-t-0 md:ps-12">
-            <p className="eyebrow">05 — {t(locale, 'nav.prive')}</p>
-            <h2 className="mt-4 text-3xl">{t(locale, 'prive.title')}</h2>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/60">{tx('home.prive.body')}</p>
-            <div className="mt-8">
-              <MemberCard3D front={t(locale, 'prive.title')} back="VH Prive" hint={locale === 'ar' ? 'اضغط لتقليب البطاقة' : 'Tap to turn the card'} />
+        <div className="shell grid gap-6 py-16 md:grid-cols-2">
+          <Reveal className="home-panel atelier-panel keep-dark">
+            <div className="home-panel-body">
+              <p className="eyebrow">04 — {t(locale, 'nav.atelier')}</p>
+              <h2 className="mt-4 text-3xl">{t(locale, 'atelier.title')}</h2>
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/70">{tx('home.atelier.body')}</p>
+              <ol className="atelier-steps">
+                {(locale === 'ar'
+                  ? [['القياس', 'مرة واحدة ونحتفظ بها'], ['الباترون', 'يُقصّ على جسمك'], ['بروفتان', 'تعديل قبل الغرزة الأخيرة']]
+                  : [['Measure', 'Taken once, kept on file'], ['Pattern', 'Cut on paper to your body'], ['Two fittings', 'Adjusted before the final stitch']]
+                ).map(([title, note], index) => (
+                  <li key={title}>
+                    <span className="numeral">0{index + 1}</span>
+                    <b>{title}</b>
+                    <small>{note}</small>
+                  </li>
+                ))}
+              </ol>
             </div>
-            <ul className="mt-8 space-y-2 text-xs uppercase tracking-[0.16em] text-ink/55">
-              <li>— {t(locale, 'prive.tier.silver')}</li>
-              <li>— {t(locale, 'prive.tier.gold')}</li>
-              <li>— {t(locale, 'prive.tier.noir')}</li>
-            </ul>
-            <Link href="/بريفيه" className="mt-7 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
-              {t(locale, 'home.prive.cta')} →
-            </Link>
+            <Link href="/الأتيليه" className="btn home-panel-cta">{tx('home.hero.secondary')} →</Link>
+          </Reveal>
+          <Reveal delay={90} className="home-panel prive-panel keep-dark">
+            <div className="home-panel-body">
+              <p className="eyebrow">05 — {t(locale, 'nav.prive')}</p>
+              <h2 className="mt-4 text-3xl">{t(locale, 'prive.title')}</h2>
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/70">{tx('home.prive.body')}</p>
+              <div className="mt-8">
+                <MemberCard3D front={t(locale, 'prive.title')} back="VH Prive" hint={locale === 'ar' ? 'اضغط لتقليب البطاقة' : 'Tap to turn the card'} />
+              </div>
+              <ul className="tier-row">
+                <li data-tier="silver" tabIndex={0}>{t(locale, 'prive.tier.silver')}</li>
+                <li data-tier="gold" tabIndex={0}>{t(locale, 'prive.tier.gold')}</li>
+                <li data-tier="noir" tabIndex={0}>{t(locale, 'prive.tier.noir')}</li>
+              </ul>
+            </div>
+            <Link href="/بريفيه" className="btn home-panel-cta">{t(locale, 'home.prive.cta')} →</Link>
           </Reveal>
         </div>
       </section>
