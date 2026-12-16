@@ -14,16 +14,19 @@ export interface PickerVariant {
   colorAr: string;
   colorHex: string;
   stock: number;
+  sku: string;
 }
 
 export default function AddToCartForm({
   variants,
   priceCents,
   locale,
+  sizeGuide,
 }: {
   variants: PickerVariant[];
   priceCents: number;
   locale: Locale;
+  sizeGuide?: React.ReactNode;
 }) {
   const colours = useMemo(() => {
     const map = new Map<string, { colorEn: string; colorAr: string; colorHex: string }>();
@@ -78,7 +81,10 @@ export default function AddToCartForm({
       </div>
 
       <div>
-        <div className="label">{t(locale, 'product.size')}</div>
+        <div className="flex items-center justify-between gap-4">
+          <div className="label">{t(locale, 'product.size')}</div>
+          {sizeGuide}
+        </div>
         <div className="flex flex-wrap gap-2">
           {sizes.map((variant) => (
             <button
@@ -100,6 +106,7 @@ export default function AddToCartForm({
               : selected.stock <= 2
                 ? `${t(locale, 'product.lowStock')} · ${selected.stock} ${t(locale, 'product.stock')}`
                 : `${selected.stock} ${t(locale, 'product.stock')}`}
+            <span className="ms-3 text-ink/35" dir="ltr">{selected.sku}</span>
           </p>
         ) : null}
       </div>

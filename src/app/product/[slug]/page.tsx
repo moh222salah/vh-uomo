@@ -1,16 +1,19 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Tilt from '@/components/Tilt';
-import ZoomPan from '@/components/ZoomPan';
 import { notFound } from 'next/navigation';
 import AddToCartForm from '@/components/AddToCartForm';
 import { getProduct, listProducts } from '@/lib/catalog';
-import ProductCard from '@/components/ProductCard';
 import { formatMoney } from '@/lib/money';
 import { getLocale, pick, t } from '@/lib/i18n';
-import Photo from '@/components/Photo';
 import { WhatsAppMessage } from '@/components/WhatsAppContext';
-import { productPhoto } from '@/lib/imagery';
+import { photoSrc, photoSrcSet, productPhoto } from '@/lib/imagery';
+import ProductGallery from '@/components/ProductGallery';
+import ProductCard from '@/components/ProductCard';
+import SizeGuide from '@/components/SizeGuide';
+import BuyBar from '@/components/BuyBar';
+import Reveal from '@/components/Reveal';
+import { FREE_SHIPPING_THRESHOLD_CENTS, COD_FEE_CENTS, SHIPPING_BANDS, type ShippingZone } from '@/lib/pricing';
+import { shopWhatsAppNumber, whatsAppHref } from '@/lib/whatsapp';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbLd, pageMetadata, productLd } from '@/lib/seo';
 import { publicPath } from '@/lib/routes';
@@ -35,21 +38,101 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
+const ZONE_NAMES: Record<ShippingZone, { en: string; ar: string }> = {
+  cairo: { en: 'Greater Cairo', ar: 'القاهرة الكبرى' },
+  delta: { en: 'Alexandria, Delta and Canal', ar: 'الإسكندرية والدلتا والقناة' },
+  upper: { en: 'Upper Egypt', ar: 'الصعيد' },
+  remote: { en: 'Red Sea, Sinai and Matrouh', ar: 'البحر الأحمر وسيناء ومطروح' },
+};
+
+/** General care by fibre. The label sewn into the garment always comes first. */
+function careNotes(composition: string, ar: boolean): string[] {
+  const fibre = composition.toLowerCase();
+  if (fibre.includes('silk')) {
+    return ar
+      ? ['تنظيف جاف عند متخصص', 'يُعلّق على شماعة عريضة', 'يُبعد عن العطر والماء المباشر', 'يُكوى بالبخار من بعيد']
+      : ['Specialist dry clean only', 'Hang on a broad-shouldered hanger', 'Keep scent and water off the cloth', 'Steam from a distance'];
+  }
+  if (fibre.includes('wool') || fibre.includes('cashmere')) {
+    return ar
+      ? ['فرشاة ناعمة بعد كل ارتداء', 'راحة يوم كامل بين مرتين', 'بخار بدل المكواة المباشرة', 'تنظيف جاف على فترات متباعدة']
+      : ['Brush softly after each wear', 'Rest a full day between wears', 'Steam rather than press', 'Dry clean sparingly'];
+  }
+  return ar
+    ? ['غسيل بارد حسب بطاقة القطعة', 'تجفيف في الظل', 'كيّ وهي رطبة قليلًا', 'بدون مبيضات']
+    : ['Cool wash as the label directs', 'Dry in the shade', 'Press while slightly damp', 'No bleach'];
+}
+
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const detail = await getProduct(slug);
   if (!detail) notFound();
   const locale = await getLocale();
-  const { product, variants, fabric, collection } = detail;
+  const { product, fabric, collection } = detail;
+  // The database returns sizes alphabetically (L, M, S); show them in wearing order.
+  const SIZE_ORDER = ['S', 'M', 'L', 'XL', 'XXL'];
+  const variants = [...detail.variants].sort((a, b) => SIZE_ORDER.indexOf(a.size) - SIZE_ORDER.indexOf(b.size));
   const name = pick(product as unknown as Record<string, unknown>, 'name', locale);
   const summary = pick(product as unknown as Record<string, unknown>, 'summary', locale);
   const photo = productPhoto(product.slug);
   const pieceUrl = absoluteUrl(encodeURI(publicPath(`/product/${product.slug}`, locale)));
   const demo = catalogueStatus(product.slug) === 'demo';
-  const related = collection
-    ? (await listProducts({ collection: collection.slug, limit: 5 })).filter((item) => item.id !== product.id).slice(0, 4)
-    : [];
   const inStock = variants.some((variant) => variant.stock > 0);
+  const ar = locale === 'ar';
+  const price = formatMoney(product.price_cents, locale);
+  const number = shopWhatsAppNumber();
+  const collectionName = collection ? pick(collection as unknown as Record<string, unknown>, 'name', locale) : null;
+  const sizes = [...new Set(variants.map((variant) => variant.size))];
+  const colours = [...new Map(variants.map((variant) => [variant.color_hex, ar ? variant.color_ar : variant.color_en]))];
+  const num = (value: number) => new Intl.NumberFormat(ar ? 'ar-EG' : 'en-EG').format(value);
+  const days = (value: number) => (ar ? (value === 1 ? 'يوم واحد' : value === 2 ? 'يومان' : `${num(value)} أيام`) : `${value} ${value === 1 ? 'day' : 'days'}`);
+
+  const views = [{ label: ar ? 'القطعة كاملة' : 'Full view', x: 50, y: 50, scale: 1 }];
+  if (!photo.name.startsWith('detail-')) {
+    views.push(
+      { label: ar ? 'الياقة والكرافتة' : 'Lapel and tie', x: 50, y: 16, scale: 2.2 },
+      { label: ar ? 'جيب الصدر' : 'Breast pocket', x: 68, y: 30, scale: 2.6 },
+      { label: ar ? 'الأزرار والقماش' : 'Buttoning and cloth', x: 50, y: 62, scale: 2.4 },
+    );
+  }
+
+  // EU tailoring sizes are half the chest in centimetres; the trouser runs 12 cm under it.
+  const tailored = sizes.every((size) => /^\d{2}$/.test(size) && Number(size) >= 44);
+  const tops = sizes.every((size) => ['S', 'M', 'L', 'XL', 'XXL'].includes(size));
+  const TOP_CHEST: Record<string, string> = { S: '92–96', M: '97–101', L: '102–106', XL: '107–112', XXL: '113–118' };
+  const guide = tailored
+    ? {
+        head: ar ? ['المقاس', 'محيط الصدر (سم)', 'وسط البنطلون (سم)'] : ['Size', 'Chest (cm)', 'Trouser waist (cm)'],
+        rows: sizes.map((size) => [size, String(Number(size) * 2), String(Number(size) * 2 - 12)]),
+      }
+    : tops
+      ? {
+          head: ar ? ['المقاس', 'محيط الصدر (سم)'] : ['Size', 'Chest (cm)'],
+          rows: ['S', 'M', 'L', 'XL', 'XXL'].filter((size) => sizes.includes(size)).map((size) => [size, TOP_CHEST[size]!]),
+        }
+      : null;
+
+  const others = (await listProducts({ limit: 60 })).filter((item) => item.id !== product.id);
+  const related = [
+    ...others.filter((item) => item.collection_slug === product.collection_slug),
+    ...others.filter((item) => item.collection_slug !== product.collection_slug),
+  ].slice(0, 4);
+
+  const specs: [string, string][] = [
+    ...(collectionName ? [[ar ? 'المجموعة' : 'Collection', collectionName] as [string, string]] : []),
+    [ar ? 'النوع' : 'Make', product.made_to_measure ? t(locale, 'product.mtm') : ar ? 'جاهزة' : 'Ready to wear'],
+    ...(fabric
+      ? ([
+          [t(locale, 'product.fabric'), ar ? fabric.name_ar : fabric.name_en],
+          [ar ? 'دار النسيج' : 'Mill', fabric.mill],
+          [t(locale, 'product.composition'), fabric.composition],
+          [t(locale, 'product.weight'), `${fabric.weight_gsm} g/m²`],
+          [t(locale, 'product.season'), fabric.season],
+        ] as [string, string][])
+      : []),
+    [ar ? 'الألوان' : 'Colours', colours.map(([, label]) => label).join(ar ? '، ' : ', ')],
+    [ar ? 'المقاسات' : 'Sizes', sizes.join(' · ')],
+  ];
   const waText =
     locale === 'ar'
       ? `مرحباً، أستفسر عن ${name} (${formatMoney(product.price_cents, 'ar')}) — ${pieceUrl}`
@@ -87,102 +170,183 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   return (
     <>
       <WhatsAppMessage text={waText} />
-    <div className="shell py-12">
-      <JsonLd data={structuredData} />
-      <nav className="text-[11px] uppercase tracking-[0.18em] text-ink/50">
-        <Link href="/المجموعات" className="hover:text-brass">{t(locale, 'collections.title')}</Link>
-        {collection ? (
-          <>
-            <span className="mx-2">/</span>
-            <Link href={`/المجموعات/${collection.slug}`} className="hover:text-brass">
-              {pick(collection as unknown as Record<string, unknown>, 'name', locale)}
-            </Link>
-          </>
-        ) : null}
-      </nav>
+      <div className="shell pdp">
+        <JsonLd data={structuredData} />
+        <nav className="text-[11px] uppercase tracking-[0.18em] text-ink/50">
+          <Link href="/المجموعات" className="hover:text-brass">{t(locale, 'collections.title')}</Link>
+          {collection ? (
+            <>
+              <span className="mx-2">/</span>
+              <Link href={`/المجموعات/${collection.slug}`} className="hover:text-brass">{collectionName}</Link>
+            </>
+          ) : null}
+          <span className="mx-2">/</span>
+          <span className="text-ink/80">{name}</span>
+        </nav>
 
-      <div className="mt-8 grid gap-12 md:grid-cols-[1.05fr_0.95fr]">
-        <Tilt max={5}>
-        <ZoomPan className="relative aspect-[4/5] overflow-hidden border border-stone bg-mist">
-          <Photo
-            photo={productPhoto(product.slug)}
-            alt={productPhoto(product.slug).alt[locale]}
-            sizes="(min-width: 768px) 46vw, 92vw"
-            priority
-          />
-          <span className="absolute bottom-4 left-4 bg-ivory/90 px-3 py-1 text-[10px] uppercase tracking-[0.3em] text-ink/60">
-            {fabric?.mill ?? 'Maison cloth'}
-          </span>
-        </ZoomPan>
-        </Tilt>
+        <div className="pdp-grid">
+          <div className="pdp-media">
+            <ProductGallery
+              src={photoSrc(photo)}
+              srcSet={photoSrcSet(photo)}
+              alt={photo.alt[locale]}
+              views={views}
+              labels={{
+                expand: ar ? 'تكبير الصورة' : 'View full screen',
+                close: ar ? 'إغلاق' : 'Close',
+                previous: ar ? 'السابق' : 'Previous',
+                next: ar ? 'التالي' : 'Next',
+              }}
+            />
+          </div>
 
-        <div className="md:sticky md:top-24 md:self-start">
-          <h1 className="gradient-text text-4xl leading-tight md:text-5xl">
-            {pick(product as unknown as Record<string, unknown>, 'name', locale)}
-          </h1>
-          <p className="mt-3 text-lg text-brass">{formatMoney(product.price_cents, locale)}</p>
-          <p className="mt-5 text-sm leading-relaxed text-ink/70">
-            {pick(product as unknown as Record<string, unknown>, 'summary', locale)}
-          </p>
+          <div>
+            {collectionName ? <p className="eyebrow">{collectionName}</p> : null}
+            <h1 className="gradient-text mt-4 text-4xl leading-tight md:text-5xl">{name}</h1>
+            <p className="numeral mt-4 text-2xl text-brass">{price}</p>
+            <p className="mt-1 text-[11px] text-ink/50">{ar ? 'السعر شامل ضريبة القيمة المضافة' : 'Price includes VAT'}</p>
+            <p className="mt-5 text-sm leading-relaxed text-ink/70">{summary}</p>
 
-          <AddToCartForm
-            locale={locale}
-            priceCents={product.price_cents}
-            variants={variants.map((variant) => ({
-              id: variant.id,
-              size: variant.size,
-              colorEn: variant.color_en,
-              colorAr: variant.color_ar,
-              colorHex: variant.color_hex,
-              stock: variant.stock,
-            }))}
-          />
+            <div id="pdp-buy">
+              <AddToCartForm
+                locale={locale}
+                priceCents={product.price_cents}
+                sizeGuide={
+                  guide ? (
+                    <SizeGuide
+                      title={ar ? 'دليل المقاسات' : 'Size guide'}
+                      note={ar ? 'مقاسات أوروبية استرشادية على مقاس الجسم. لو بين مقاسين احجز قياسًا في الأتيليه.' : 'Indicative European body sizes. Between two sizes? Book a fitting at the atelier.'}
+                      close={ar ? 'إغلاق' : 'Close'}
+                      head={guide.head}
+                      rows={guide.rows}
+                    />
+                  ) : null
+                }
+                variants={variants.map((variant) => ({
+                  id: variant.id,
+                  size: variant.size,
+                  colorEn: variant.color_en,
+                  colorAr: variant.color_ar,
+                  colorHex: variant.color_hex,
+                  stock: variant.stock,
+                  sku: variant.sku,
+                }))}
+              />
+            </div>
 
-          <div className="mt-10 border-t border-stone pt-6">
-            <p className="text-sm leading-relaxed text-ink/70">
-              {pick(product as unknown as Record<string, unknown>, 'story', locale)}
-            </p>
-            {fabric ? (
-              <dl className="spec-grid mt-6 grid grid-cols-2 text-xs">
+            <div className="mt-4 flex flex-wrap gap-3">
+              {number ? (
+                <a className="btn btn-ghost" href={whatsAppHref(number, waText)} target="_blank" rel="noopener noreferrer">
+                  {ar ? 'اسأل على واتساب' : 'Ask on WhatsApp'}
+                </a>
+              ) : null}
+              <Link href="/الأتيليه" className="btn btn-ghost">{t(locale, 'home.hero.secondary')}</Link>
+            </div>
+
+            <ul className="pdp-promises">
+              <li>
+                <b>{product.price_cents >= FREE_SHIPPING_THRESHOLD_CENTS ? (ar ? 'توصيل مجاني' : 'Free delivery') : ar ? 'توصيل لكل المحافظات' : 'Delivery across Egypt'}</b>
+                <span>{ar ? `خلال ${days(SHIPPING_BANDS.cairo.days)} للقاهرة الكبرى` : `${days(SHIPPING_BANDS.cairo.days)} to Greater Cairo`}{product.made_to_measure ? (ar ? ' بعد انتهاء التفصيل' : ' once made') : ''}</span>
+              </li>
+              <li>
+                <b>{product.made_to_measure ? (ar ? 'ضمان العيوب' : 'Defects put right') : ar ? 'إرجاع خلال ١٤ يومًا' : '14-day returns'}</b>
+                <span>{product.made_to_measure ? (ar ? 'يُصلح أو يُعاد تفصيله مجانًا' : 'Repaired or re-cut free') : ar ? 'بحالتها وبعلاماتها' : 'Unworn, tags on'}</span>
+              </li>
+              <li>
+                <b>{ar ? 'الدفع عند الاستلام' : 'Cash on delivery'}</b>
+                <span>{ar ? `رسوم ${formatMoney(COD_FEE_CENTS, locale)}` : `${formatMoney(COD_FEE_CENTS, locale)} fee`}</span>
+              </li>
+            </ul>
+
+            <div className="pdp-folds">
+              <details open>
+                <summary>{ar ? 'قصة القطعة' : 'The story'}</summary>
+                <p>{pick(product as unknown as Record<string, unknown>, 'story', locale)}</p>
+              </details>
+              <details open>
+                <summary>{ar ? 'المواصفات' : 'Specifications'}</summary>
+                <dl className="pdp-specs">
+                  {specs.map(([label, value]) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+              {fabric ? (
+                <details>
+                  <summary>{ar ? 'العناية' : 'Care'}</summary>
+                  <ul className="pdp-care">
+                    {careNotes(fabric.composition, ar).map((note) => <li key={note}>{note}</li>)}
+                  </ul>
+                  <p className="text-xs">{ar ? 'إرشادات عامة حسب الخامة، وبطاقة القطعة هي المرجع.' : 'General guidance by fibre; the garment label takes priority.'}</p>
+                </details>
+              ) : null}
+              <details>
+                <summary>{ar ? 'التوصيل والإرجاع' : 'Delivery and returns'}</summary>
+                <dl className="pdp-specs">
+                  {Object.entries(SHIPPING_BANDS).map(([zone, band]) => (
+                    <div key={zone}>
+                      <dt>{ZONE_NAMES[zone as ShippingZone][locale]}</dt>
+                      <dd>
+                        {days(band.days)} · {product.price_cents >= FREE_SHIPPING_THRESHOLD_CENTS ? (ar ? 'مجانًا' : 'free') : formatMoney(band.cents, locale)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <Link href="/returns" className="pdp-link mt-4 inline-block">{ar ? 'سياسة الإرجاع والاستبدال' : 'Returns and exchanges'}</Link>
+              </details>
+            </div>
+            <Link href="/المصدر" className="pdp-link mt-6 inline-block">{t(locale, 'product.provenance')} →</Link>
+          </div>
+        </div>
+
+        {fabric ? (
+          <Reveal>
+            <section className="pdp-cloth">
+              <div>
+                <p className="eyebrow">{ar ? 'القماش' : 'The cloth'}</p>
+                <h2 className="mt-4 text-3xl md:text-[2.6rem]">{ar ? fabric.name_ar : fabric.name_en}</h2>
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/65">{ar ? fabric.note_ar : fabric.note_en}</p>
+              </div>
+              <dl>
                 <div>
-                  <dt className="label">{t(locale, 'product.fabric')}</dt>
+                  <dt>{ar ? 'دار النسيج' : 'Mill'}</dt>
                   <dd>{fabric.mill}</dd>
                 </div>
                 <div>
-                  <dt className="label">{t(locale, 'product.composition')}</dt>
-                  <dd>{fabric.composition}</dd>
+                  <dt>{t(locale, 'product.composition')}</dt>
+                  <dd dir="ltr">{fabric.composition}</dd>
                 </div>
                 <div>
-                  <dt className="label">{t(locale, 'product.weight')}</dt>
-                  <dd>{fabric.weight_gsm} g/m²</dd>
-                </div>
-                <div>
-                  <dt className="label">{t(locale, 'product.season')}</dt>
-                  <dd>{fabric.season}</dd>
+                  <dt>{t(locale, 'product.weight')} · {fabric.weight_gsm} g/m²</dt>
+                  <dd>
+                    <span className="pdp-meter" aria-hidden>
+                      <i style={{ width: `${Math.min(100, Math.max(8, ((fabric.weight_gsm - 150) / 300) * 100))}%` }} />
+                    </span>
+                    <span className="pdp-meter-ends">
+                      <small>{ar ? 'خفيف' : 'Light'}</small>
+                      <small>{ar ? 'ثقيل' : 'Heavy'}</small>
+                    </span>
+                  </dd>
                 </div>
               </dl>
-            ) : null}
-            <Link href="/المصدر" className="mt-6 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
-              {t(locale, 'product.provenance')} →
-            </Link>
-            {product.made_to_measure ? (
-              <Link href="/الأتيليه" className="btn btn-ghost mt-6">{t(locale, 'home.hero.secondary')}</Link>
-            ) : null}
-          </div>
-        </div>
-      </div>
+            </section>
+          </Reveal>
+        ) : null}
 
-      {related.length > 0 ? (
-        <section className="mt-20 border-t border-stone pt-10">
-          <h2 className="text-2xl md:text-3xl">{locale === 'ar' ? 'من المجموعة نفسها' : 'From the same collection'}</h2>
-          <div className="rail-grid mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="mt-24">
+          <p className="eyebrow">{ar ? 'اخترنا لك' : 'Selected for you'}</p>
+          <h2 className="mt-4 text-3xl md:text-[2.6rem]">{ar ? 'قد يعجبك أيضًا' : 'You may also like'}</h2>
+          <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {related.map((item) => (
               <ProductCard key={item.id} product={item} locale={locale} />
             ))}
           </div>
         </section>
-      ) : null}
-    </div>
+      </div>
+      <BuyBar name={name} price={price} action={ar ? 'اختر المقاس' : 'Choose size'} targetId="pdp-buy" />
     </>
   );
 }
