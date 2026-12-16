@@ -9,12 +9,13 @@ export default function BuyBar({ name, price, action, targetId }: { name: string
 
   useEffect(() => {
     const target = document.getElementById(targetId);
-    if (!target || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(([entry]) => {
-      setShown(!entry!.isIntersecting && entry!.boundingClientRect.top < 0);
-    });
-    observer.observe(target);
-    return () => observer.disconnect();
+    if (!target) return;
+    // A scroll listener rather than an observer: a fast jump from below the screen to above it
+    // never crosses the viewport, so an observer would not report it.
+    const update = () => setShown(target.getBoundingClientRect().bottom < 0);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
   }, [targetId]);
 
   if (!shown) return null;

@@ -45,6 +45,8 @@ const ZONE_NAMES: Record<ShippingZone, { en: string; ar: string }> = {
   remote: { en: 'Red Sea, Sinai and Matrouh', ar: 'البحر الأحمر وسيناء ومطروح' },
 };
 
+const SEASONS_AR: Record<string, string> = { 'All season': 'كل المواسم', Winter: 'الشتاء', Summer: 'الصيف', Evening: 'السهرة' };
+
 /** General care by fibre. The label sewn into the garment always comes first. */
 function careNotes(composition: string, ar: boolean): string[] {
   const fibre = composition.toLowerCase();
@@ -127,7 +129,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           [ar ? 'دار النسيج' : 'Mill', fabric.mill],
           [t(locale, 'product.composition'), fabric.composition],
           [t(locale, 'product.weight'), `${fabric.weight_gsm} g/m²`],
-          [t(locale, 'product.season'), fabric.season],
+          [t(locale, 'product.season'), ar ? (SEASONS_AR[fabric.season] ?? fabric.season) : fabric.season],
         ] as [string, string][])
       : []),
     [ar ? 'الألوان' : 'Colours', colours.map(([, label]) => label).join(ar ? '، ' : ', ')],
