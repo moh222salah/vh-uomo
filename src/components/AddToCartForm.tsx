@@ -112,7 +112,7 @@ export default function AddToCartForm({
       </div>
 
       <div className="flex items-center gap-4">
-        <label className="label mb-0" htmlFor="qty">{t(locale, 'cart.title')}</label>
+        <label className="label mb-0" htmlFor="qty">{locale === 'ar' ? 'الكمية' : 'Quantity'}</label>
         <select
           id="qty"
           value={qty}
