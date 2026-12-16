@@ -1758,3 +1758,78 @@ body:has(.admin-shell) footer { display: none; }
 .page-loading i:first-child { height: 3rem; width: min(22rem, 60%); }
 @keyframes page-pulse { to { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .page-loading i { animation: none; } }
+
+/* ── Admin dashboard · analytics ─────────────────────────── */
+.dash-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.dash-sub { margin-top: 0.4rem; max-width: 40rem; font-size: 0.8rem; line-height: 1.6; opacity: 0.6; }
+.dash-card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.9rem; }
+.dash-note { margin-top: 0.35rem; font-size: 0.75rem; line-height: 1.6; opacity: 0.6; }
+.dash-queue-cta { margin-top: 0.15rem; font-size: 0.68rem; opacity: 0.55; }
+
+.dash-kpi { position: relative; display: flex; flex-direction: column; gap: 0.4rem; min-height: 9.5rem; overflow: hidden; }
+.dash-kpi[data-spark] { padding-bottom: 3.1rem; }
+.dash-kpi strong { font-size: clamp(1.55rem, 2.3vw, 2.1rem); line-height: 1.1; }
+.dash-kpi-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-height: 1.4rem; font-size: 0.72rem; }
+.dash-kpi-hint { opacity: 0.55; }
+.dash-spark { position: absolute; inset-inline: 0; bottom: 0; width: 100%; height: 2.6rem; color: var(--color-brass); pointer-events: none; }
+.dash-spark-area { fill: currentColor; fill-opacity: 0.14; }
+.dash-spark-line { fill: none; stroke: currentColor; stroke-width: 1.6; }
+.dash-spark-flat { stroke: currentColor; stroke-opacity: 0.25; stroke-width: 1.2; stroke-dasharray: 3 4; }
+
+.dash-delta { display: inline-flex; align-items: center; gap: 0.25rem; border: 1px solid currentColor; border-radius: 999px; padding: 0.05rem 0.5rem; font-size: 0.68rem; line-height: 1.5; }
+.dash-delta[data-tone='up'] { color: var(--color-jade); }
+.dash-delta[data-tone='down'] { color: var(--color-clay); }
+.dash-delta[data-tone='flat'] { opacity: 0.55; }
+
+.dash-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.dash-gridline { stroke: currentColor; stroke-opacity: 0.09; stroke-dasharray: 2 5; }
+.dash-axis { fill: currentColor; fill-opacity: 0.5; font-size: 11px; }
+.dash-line { fill: none; stroke: var(--color-brass); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.dash-bar-orders { fill: var(--color-jade); fill-opacity: 0.38; }
+.dash-peak { fill: var(--color-brass); stroke: var(--color-mist); stroke-width: 3; }
+.dash-hit { fill: transparent; }
+.dash-hit:hover { fill: currentColor; fill-opacity: 0.05; }
+.dash-legend { display: flex; flex-wrap: wrap; gap: 0.9rem; font-size: 0.7rem; opacity: 0.7; }
+.dash-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.dash-legend i { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 2px; }
+.dash-legend i[data-kind='revenue'] { background: var(--color-brass); }
+.dash-legend i[data-kind='orders'] { background: var(--color-jade); opacity: 0.55; }
+
+.dash-bars { display: grid; gap: 0.95rem; margin: 0; padding: 0; list-style: none; }
+.dash-row { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; font-size: 0.82rem; }
+.dash-hint { display: block; margin-top: 0.1rem; font-size: 0.68rem; opacity: 0.5; }
+.dash-track { margin-top: 0.35rem; height: 6px; overflow: hidden; border-radius: 99px; background: color-mix(in srgb, currentColor 10%, transparent); }
+.dash-track b { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--color-brass), color-mix(in srgb, var(--color-brass) 55%, #fff)); transform-origin: left center; animation: dash-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+[dir='rtl'] .dash-track b { transform-origin: right center; }
+@keyframes dash-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .dash-track b { animation: none; } }
+
+.dash-donut { position: relative; width: 11rem; height: 11rem; margin-inline: auto; }
+.dash-donut svg { width: 100%; height: 100%; }
+.dash-donut-track { fill: none; stroke: currentColor; stroke-opacity: 0.08; stroke-width: 16; }
+.dash-donut-arc { fill: none; stroke-width: 16; }
+.dash-donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.dash-donut-center strong { font-size: 1.9rem; line-height: 1; }
+.dash-donut-center span { margin-top: 0.3rem; font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.55; }
+.dash-key { display: grid; gap: 0.5rem; margin: 1rem 0 0; padding: 0; list-style: none; font-size: 0.78rem; }
+.dash-key li { display: flex; align-items: center; gap: 0.55rem; }
+.dash-key i { flex: none; width: 0.65rem; height: 0.65rem; border-radius: 50%; }
+.dash-key b { margin-inline-start: auto; font-weight: 500; }
+
+.dash-funnel { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.dash-funnel li { display: grid; grid-template-columns: minmax(0, 1fr) 3rem; align-items: center; gap: 0.6rem; }
+.dash-funnel-wrap { display: flex; justify-content: center; }
+.dash-funnel-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 2.3rem; padding-inline: 0.85rem; border-radius: 0.65rem; background: color-mix(in srgb, var(--color-brass) 28%, transparent); border: 1px solid color-mix(in srgb, var(--color-brass) 55%, transparent); font-size: 0.78rem; }
+.dash-funnel small { font-size: 0.7rem; opacity: 0.6; text-align: end; }
+
+.dash-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--color-stone); }
+.dash-stats strong { display: block; font-size: 1.15rem; }
+.dash-stats span { font-size: 0.65rem; opacity: 0.55; }
+
+.dash-stack { display: flex; height: 10px; overflow: hidden; border-radius: 99px; background: color-mix(in srgb, currentColor 10%, transparent); }
+.dash-stack span { display: block; height: 100%; }
+
+.dash-recent { margin: 0; padding: 0; list-style: none; }
+.dash-recent li + li { border-top: 1px solid var(--color-stone); }
+.dash-recent a { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.7rem 0; font-size: 0.8rem; }
+.dash-recent a:hover { color: var(--color-brass); }
