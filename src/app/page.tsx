@@ -113,7 +113,7 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="mt-12 grid gap-x-8 gap-y-12 sm:grid-cols-2">
+        <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {collections.slice(0, 4).map((collection, index) => {
             const photo = collectionPhoto(collection.slug);
             return (
@@ -121,7 +121,7 @@ export default async function HomePage() {
                 <Link href={`/المجموعات/${collection.slug}`} className="framed-card group">
                   <Tilt max={5}>
                     <div className="framed-media zoom-frame relative aspect-[4/3] overflow-hidden">
-                      <Photo photo={photo} alt={photo.alt[locale]} sizes="(min-width: 640px) 44vw, 92vw" />
+                      <Photo photo={photo} alt={photo.alt[locale]} sizes="(min-width: 1024px) 22vw, (min-width: 640px) 44vw, 92vw" />
                     </div>
                   </Tilt>
                   <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-stone pt-3">
