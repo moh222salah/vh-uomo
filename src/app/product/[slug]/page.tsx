@@ -4,7 +4,8 @@ import Tilt from '@/components/Tilt';
 import ZoomPan from '@/components/ZoomPan';
 import { notFound } from 'next/navigation';
 import AddToCartForm from '@/components/AddToCartForm';
-import { getProduct } from '@/lib/catalog';
+import { getProduct, listProducts } from '@/lib/catalog';
+import ProductCard from '@/components/ProductCard';
 import { formatMoney } from '@/lib/money';
 import { getLocale, pick, t } from '@/lib/i18n';
 import Photo from '@/components/Photo';
@@ -45,6 +46,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const photo = productPhoto(product.slug);
   const pieceUrl = absoluteUrl(encodeURI(publicPath(`/product/${product.slug}`, locale)));
   const demo = catalogueStatus(product.slug) === 'demo';
+  const related = collection
+    ? (await listProducts({ collection: collection.slug, limit: 5 })).filter((item) => item.id !== product.id).slice(0, 4)
+    : [];
   const inStock = variants.some((variant) => variant.stock > 0);
   const waText =
     locale === 'ar'
@@ -144,7 +148,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               {pick(product as unknown as Record<string, unknown>, 'story', locale)}
             </p>
             {fabric ? (
-              <dl className="mt-6 grid grid-cols-2 gap-3 text-xs">
+              <dl className="spec-grid mt-6 grid grid-cols-2 text-xs">
                 <div>
                   <dt className="label">{t(locale, 'product.fabric')}</dt>
                   <dd>{fabric.mill}</dd>
@@ -172,6 +176,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       </div>
+
+      {related.length > 0 ? (
+        <section className="mt-20 border-t border-stone pt-10">
+          <h2 className="text-2xl md:text-3xl">{locale === 'ar' ? 'من المجموعة نفسها' : 'From the same collection'}</h2>
+          <div className="rail-grid mt-8 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+            {related.map((item) => (
+              <ProductCard key={item.id} product={item} locale={locale} />
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
     </>
   );
