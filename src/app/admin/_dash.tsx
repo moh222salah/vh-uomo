@@ -144,13 +144,12 @@ export function Donut({ segments, centerValue, centerLabel }: { segments: Array<
   const R = 54;
   const C = 2 * Math.PI * R;
   const total = segments.reduce((sum, segment) => sum + segment.value, 0);
-  let offset = 0;
-  const arcs = segments.filter((segment) => segment.value > 0).map((segment) => {
-    const length = (segment.value / total) * C;
-    const arc = { ...segment, length, offset };
-    offset += length;
-    return arc;
-  });
+  const visible = segments.filter((segment) => segment.value > 0);
+  const arcs = visible.map((segment, index) => ({
+    ...segment,
+    length: (segment.value / total) * C,
+    offset: visible.slice(0, index).reduce((sum, previous) => sum + (previous.value / total) * C, 0),
+  }));
   return (
     <div className="dash-donut">
       <svg viewBox="0 0 140 140" role="img" aria-label={centerLabel}>
