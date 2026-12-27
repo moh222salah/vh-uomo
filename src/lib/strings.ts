@@ -121,10 +121,10 @@ const STRINGS: Record<string, Entry> = {
   'payment.atelier': { en: 'Pay at the atelier', ar: 'الدفع في الأتيليه' },
 
   'maison.eyebrow': { en: 'The house, imagined', ar: 'البيت كما نتصوّره' },
-  'maison.title': { en: 'A room worthy of the fitting.', ar: 'مساحةٌ تليق بالقياس.' },
+  'maison.title': { en: 'The suit rail.', ar: 'رفّ البدل.' },
   'maison.body': {
-    en: 'A calm hall, warm light and one garment at the centre: the atmosphere VH Uomo is built around. These are artist renders of that idea, not photographs of a premises.',
-    ar: 'قاعة هادئة، وضوء دافئ، وقطعة واحدة في المنتصف: هذه هي الأجواء التي يُبنى عليها VH Uomo. الصور هنا تصوّرات فنّية لهذه الفكرة، وليست صورًا لمقرّ قائم.',
+    en: 'Browse the colours and cuts, then open any suit to see it in full. These are artist renders, not photographs of stock.',
+    ar: 'تصفّح الألوان والقَصّات، وافتح أي بدلة لتراها كاملة. الصور تصوّرات فنّية وليست صورًا لبضاعة موجودة.',
   },
   'maison.illustrative': { en: 'Artist impression', ar: 'تصوّر فنّي' },
   'maison.band.title': { en: 'Your fitting begins in this room.', ar: 'قياسك يبدأ من هذه القاعة.' },
