@@ -3,6 +3,13 @@
 All notable changes to this project. Newest first. Each entry says what changed and, where it
 matters, what did **not** change.
 
+## 2026-12-28 — Quieter header
+
+- Header icons are bare 17px glyphs inside the same 44px tap targets; the gold ring shows only on hover and focus.
+- The language control reads "ع" / "EN" instead of a globe with a badge.
+- The Admin link is separated from the icons by a hairline, and the outer glyphs line up with the page gutter.
+- Unchanged: the centred mark, the navigation and the phone hero.
+
 ## 2026-12-28 — Suit rail autoplay, header icons, phone first screen
 
 - Suit rail opens on the charcoal check suit and advances every 3 s. It waits while off screen, under the mouse, keyboard-focused, touched or in full view, and stays still under reduced motion.

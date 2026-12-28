@@ -1145,7 +1145,7 @@ html[data-scrolled] .site-header .brand-lockup-mark {
 .lang-switch:focus-visible {
   color: var(--color-brass);
 }
-/* a 44px tap target drawing a 32px circle, so the icons read small and stay easy to hit */
+/* a 44px tap target around a bare 17px glyph; the ring appears only on hover and focus */
 .header-icon {
   position: relative;
   isolation: isolate;
@@ -1153,47 +1153,52 @@ html[data-scrolled] .site-header .brand-lockup-mark {
   place-items: center;
   width: 44px;
   height: 44px;
-  color: var(--color-brass);
+  color: rgba(239, 233, 223, 0.92);
   transition: color 300ms ease;
 }
 .header-icon::before {
   content: '';
   position: absolute;
-  inset: 6px;
+  inset: 7px;
   z-index: -1;
-  border: 1px solid rgba(217, 185, 122, 0.4);
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: linear-gradient(160deg, rgba(217, 185, 122, 0.16), rgba(217, 185, 122, 0.02) 60%);
-  transition: box-shadow 300ms ease, background 300ms ease;
+  transition: border-color 300ms ease, background 300ms ease;
 }
 .header-icon svg {
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
 }
 .header-icon:hover,
 .header-icon:focus-visible {
-  color: #0b0a09;
+  color: var(--color-brass);
 }
 .header-icon:hover::before,
 .header-icon:focus-visible::before {
-  background: var(--color-brass);
-  box-shadow: 0 10px 24px -8px rgba(217, 185, 122, 0.65);
+  border-color: rgba(217, 185, 122, 0.55);
+  background: rgba(217, 185, 122, 0.08);
+}
+/* the other language, set as a word rather than a globe with a badge */
+.header-lang-text {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.08em;
 }
 .header-icon-tag {
   position: absolute;
-  bottom: 2px;
-  inset-inline-end: 2px;
+  top: 7px;
+  inset-inline-end: 5px;
   display: grid;
   place-items: center;
-  min-width: 1.05rem;
-  height: 1.05rem;
+  min-width: 0.9rem;
+  height: 0.9rem;
   padding-inline: 0.2rem;
   border-radius: 999px;
   background: var(--color-brass);
   color: #0b0a09;
-  border: 2px solid #0b0a09;
   font-size: 0.5rem;
-  line-height: 1.6;
+  line-height: 1;
   font-weight: 600;
 }
 @media (min-width: 1024px) {
@@ -1206,6 +1211,14 @@ html[data-scrolled] .site-header .brand-lockup-mark {
   }
   .site-header-end {
     gap: 0;
+    /* the glyphs, not their tap boxes, line up with the page gutter */
+    margin-inline-end: -13px;
+  }
+  /* the admin link stands apart from the icon group */
+  .site-header-end > .site-nav {
+    margin-inline-end: 1rem;
+    padding-inline-end: 1rem;
+    border-inline-end: 1px solid rgba(217, 185, 122, 0.3);
   }
   .mobile-menu {
     display: none;
@@ -1691,7 +1704,7 @@ html:has(.studio-view[open]) { overflow: hidden; }
 .theme-toggle .theme-moon,
 html[data-theme='light'] .theme-toggle .theme-sun { display: none; }
 html[data-theme='light'] .theme-toggle .theme-moon { display: block; }
-@media (max-width: 1023px) { .site-header-end { gap: 0; margin-inline-end: -6px; } }
+@media (max-width: 1023px) { .site-header-end { gap: 0; margin-inline-end: -13px; } }
 html[data-theme='light'] {
   color-scheme: light;
   --color-ivory: #f7f3ec;

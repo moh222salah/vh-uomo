@@ -40,13 +40,7 @@ export default async function Header({ locale }: { locale: Locale }) {
       <input type="hidden" name="locale" value={otherLocale} />
       <button type="submit" className={className} aria-label={icon ? t(locale, 'common.language') : undefined} title={icon ? t(locale, 'common.language') : undefined}>
         {icon ? (
-          <>
-            <svg {...glyph}>
-              <circle cx="12" cy="12" r="8.5" />
-              <path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5Z" />
-            </svg>
-            <span className="header-icon-tag" aria-hidden>{otherLocale === 'ar' ? 'ع' : 'EN'}</span>
-          </>
+          <span className="header-lang-text" lang={otherLocale} aria-hidden>{otherLocale === 'ar' ? 'ع' : 'EN'}</span>
         ) : (
           t(locale, 'common.language')
         )}
