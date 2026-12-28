@@ -37,16 +37,6 @@ export const EDITABLE_KEYS = [
   { key: 'occ.boardroom.body', group: 'Occasions', max: 240 },
   { key: 'occ.evening.name', group: 'Occasions', max: 60 },
   { key: 'occ.evening.body', group: 'Occasions', max: 240 },
-  { key: 'home.services.eyebrow', group: 'Services', max: 60 },
-  { key: 'home.services.title', group: 'Services', max: 120 },
-  { key: 'svc.fitting.name', group: 'Services', max: 60 },
-  { key: 'svc.fitting.body', group: 'Services', max: 240 },
-  { key: 'svc.mtm.name', group: 'Services', max: 60 },
-  { key: 'svc.mtm.body', group: 'Services', max: 240 },
-  { key: 'svc.concierge.name', group: 'Services', max: 60 },
-  { key: 'svc.concierge.body', group: 'Services', max: 240 },
-  { key: 'svc.returns.name', group: 'Services', max: 60 },
-  { key: 'svc.returns.body', group: 'Services', max: 240 },
 ] as const;
 
 export type ContentKey = (typeof EDITABLE_KEYS)[number]['key'];

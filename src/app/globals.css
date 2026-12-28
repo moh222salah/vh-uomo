@@ -564,8 +564,7 @@ footer a[href^='mailto:'] {
 .zoom-frame,
 .zoom-pan,
 .tilt-glare,
-.occasion,
-.service {
+.occasion {
   border-radius: 1.5rem;
 }
 .btn,
@@ -590,65 +589,64 @@ textarea.field,
   border-radius: 0;
 }
 
-/* occasions and services */
-.occasion,
-.service {
+/* occasions: the picture is the card */
+.occasion {
   position: relative;
   display: block;
   overflow: hidden;
-  padding: 1.6rem;
-  border: 1px solid rgba(239, 233, 223, 0.1);
-  background: linear-gradient(160deg, rgba(239, 233, 223, 0.06), rgba(239, 233, 223, 0.01) 60%), rgba(14, 12, 10, 0.7);
-  transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 400ms ease, box-shadow 500ms ease;
+  aspect-ratio: 3 / 4;
+  border: 1px solid rgba(217, 185, 122, 0.35);
+  color: var(--color-ink);
+  transition: border-color 400ms ease, box-shadow 500ms ease;
 }
-.occasion {
-  min-height: 15rem;
-}
-.occasion::before,
-.service::before {
-  content: '';
+.occasion img {
   position: absolute;
-  inset: auto -30% -60% -30%;
-  height: 80%;
-  background: radial-gradient(closest-side, rgba(217, 185, 122, 0.22), transparent);
-  opacity: 0;
-  transition: opacity 600ms ease;
+  inset: 0;
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.occasion:hover,
-.service:hover {
-  transform: translateY(-6px);
-  border-color: rgba(217, 185, 122, 0.5);
+.occasion-copy {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: block;
+  padding: 3.5rem 1rem 1rem;
+  background: linear-gradient(transparent, rgba(11, 10, 9, 0.92) 55%);
+}
+.occasion:hover {
+  border-color: rgba(217, 185, 122, 0.8);
   box-shadow: 0 30px 60px -30px rgba(217, 185, 122, 0.4);
 }
-.occasion:hover::before,
-.service:hover::before {
-  opacity: 1;
+.occasion:hover img {
+  transform: scale(1.04);
 }
-.occasion-arrow {
-  position: absolute;
-  inset-inline-end: 1.4rem;
-  bottom: 1.2rem;
-  transition: transform 400ms ease;
+
+/* delivery, returns and payment, stated once under the hero */
+.trust-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 1rem;
+  padding-block: 1.25rem;
+  list-style: none;
 }
-.occasion:hover .occasion-arrow {
-  transform: translateX(6px);
-}
-[dir='rtl'] .occasion-arrow {
-  transform: scaleX(-1);
-}
-[dir='rtl'] .occasion:hover .occasion-arrow {
-  transform: scaleX(-1) translateX(6px);
-}
-.service-icon {
-  display: inline-flex;
-  height: 3.2rem;
-  width: 3.2rem;
+.trust-strip a {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  border: 1px solid rgba(217, 185, 122, 0.4);
-  color: var(--color-brass);
-  background: rgba(217, 185, 122, 0.06);
+  gap: 0.75rem;
+  min-height: 44px;
+}
+.trust-strip b {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.trust-strip small {
+  display: block;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  opacity: 0.6;
+}
+@media (min-width: 1024px) {
+  .trust-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .icon-draw path {
   stroke-dasharray: 1;
@@ -1727,7 +1725,7 @@ html[data-theme='light'] :is(.keep-dark, .site-header, footer, .maison-band, .ma
   color: var(--color-ink);
 }
 html[data-theme='light'] :is(.keep-dark, footer, .maison-band, .maison-hero) { background-color: #0b0a09; }
-html[data-theme='light'] :is(.card, .service, .tier-card) { background: rgba(255, 255, 255, 0.72); }
+html[data-theme='light'] :is(.card, .tier-card) { background: rgba(255, 255, 255, 0.72); }
 html[data-theme='light'] :is(.btn:not(.btn-ghost), .store-chip[aria-current], .quick-add-button) { color: var(--color-ivory); }
 html[data-theme='light'] :is(.store-sort, .product-card-summary) { color: var(--color-ink); }
 
@@ -1805,7 +1803,7 @@ body:has(.admin-shell) footer { display: none; }
 @keyframes page-pulse { to { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .page-loading i { animation: none; } }
 
-/* ---- home: atelier + prive panels ---- */
+/* ---- home: the prive panel ---- */
 .home-panel {
   position: relative;
   display: flex;
@@ -1823,31 +1821,6 @@ body:has(.admin-shell) footer { display: none; }
 .home-panel:hover { border-color: #f0d9a2; box-shadow: 0 30px 50px -30px rgba(217, 185, 122, 0.6); }
 .home-panel-body, .home-panel-cta { position: relative; z-index: 1; }
 .home-panel-cta { align-self: flex-start; }
-
-.atelier-panel {
-  background:
-    linear-gradient(180deg, rgba(11, 10, 9, 0.55) 0%, rgba(11, 10, 9, 0.88) 100%),
-    url('/images/atelier-fitting-1200.webp') center / cover no-repeat;
-}
-@media (max-width: 640px) {
-  .atelier-panel {
-    background:
-      linear-gradient(180deg, rgba(11, 10, 9, 0.55) 0%, rgba(11, 10, 9, 0.88) 100%),
-      url('/images/atelier-fitting-600.webp') center / cover no-repeat;
-  }
-}
-.atelier-steps { margin: 2.25rem 0 0; padding: 0; list-style: none; display: grid; gap: 1.1rem; }
-.atelier-steps li {
-  display: grid;
-  grid-template-columns: 2.6rem 1fr;
-  grid-template-areas: 'n t' 'n d';
-  column-gap: 0.9rem;
-  padding-inline-start: 0.9rem;
-  border-inline-start: 1px solid rgba(217, 185, 122, 0.55);
-}
-.atelier-steps .numeral { grid-area: n; align-self: center; color: #d9b97a; font-size: 1.4rem; }
-.atelier-steps b { grid-area: t; font-weight: 500; font-size: 0.95rem; }
-.atelier-steps small { grid-area: d; font-size: 0.75rem; opacity: 0.65; }
 
 .prive-panel { background: radial-gradient(90% 60% at 50% 30%, rgba(217, 185, 122, 0.12), transparent 70%), rgba(239, 233, 223, 0.03); }
 .prive-panel .member-scene { max-width: 26rem; margin-inline: auto; }

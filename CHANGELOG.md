@@ -3,6 +3,13 @@
 All notable changes to this project. Newest first. Each entry says what changed and, where it
 matters, what did **not** change.
 
+## 2026-12-28 — Home page order
+
+- New order: hero, delivery/returns/payment strip, occasions and categories, featured pieces (8, was 12), suit rail, made-to-measure, VH Prive, showroom band.
+- The atelier panel is merged into the made-to-measure stages; the services section is removed and its CMS keys (`svc.*`, `home.services.*`) are no longer listed. Published revisions stay in the database.
+- The strip reads the free-delivery threshold and return window from the code that checkout and returns use.
+- Not added, waiting for the maison's content: groom package, fabrics, client reviews, visit details, FAQ.
+
 ## 2026-12-28 — Quieter header
 
 - Header icons are bare 17px glyphs inside the same 44px tap targets; the gold ring shows only on hover and focus.

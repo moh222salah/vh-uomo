@@ -5,14 +5,16 @@ import Photo from '@/components/Photo';
 import ProductCard from '@/components/ProductCard';
 import Reveal from '@/components/Reveal';
 import MemberCard3D from '@/components/MemberCard3D';
-import Tilt from '@/components/Tilt';
 import Icon from '@/components/Icon';
 import HeroBackdrop from '@/components/HeroBackdrop';
 import MaisonShowcase from '@/components/MaisonShowcase';
 import MaisonPicture from '@/components/MaisonPicture';
 import { maison } from '@/lib/maison';
 import StagesMaking from '@/components/StagesMaking';
-import { photoSrc, photoSrcSet, photos } from '@/lib/imagery';
+import { photos, studioPhotos } from '@/lib/imagery';
+import { formatMoney } from '@/lib/money';
+import { FREE_SHIPPING_THRESHOLD_CENTS } from '@/lib/pricing';
+import { RETURN_WINDOW_DAYS } from '@/lib/returns';
 import { listCollections, listProducts } from '@/lib/catalog';
 import { getLocale, pick, t } from '@/lib/i18n';
 import { contentText, pageSeoCopy } from '@/lib/content';
@@ -37,10 +39,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const locale = await getLocale();
+  const ar = locale === 'ar';
+  const freeFrom = formatMoney(FREE_SHIPPING_THRESHOLD_CENTS, locale);
   const tx = await contentText(locale);
   const collections = await listCollections();
-  // Three rows of four on desktop; featured pieces come first.
-  const pieces = await listProducts({ limit: 12 });
+  // Two rows of four on desktop; featured pieces come first.
+  const pieces = await listProducts({ limit: 8 });
   const hero = photos['hero-fitting'];
   // The accent starts at the second sentence of the headline, so changing the copy
   // moves the colour with it instead of leaving it pinned to a word count.
@@ -84,7 +88,7 @@ export default async function HomePage() {
               </div>
             </div>
             <div className="hero-rise">
-              <dl className="mt-12 grid grid-cols-3 gap-4 border-t border-stone pt-6 text-[10px] uppercase tracking-[0.2em] text-ink/50">
+              <dl className="mt-12 hidden md:grid grid-cols-3 gap-4 border-t border-stone pt-6 text-[10px] uppercase tracking-[0.2em] text-ink/50">
                 <div>
                   <dt className="text-ink/40">{t(locale, 'home.fact.cairo')}</dt>
                   <dd className="mt-1.5 text-brass">{t(locale, 'home.fact.address')}</dd>
@@ -103,17 +107,55 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="shell py-20">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <Reveal>
-            <p className="eyebrow">01 — {t(locale, 'nav.collections')}</p>
-            <h2 className="mt-4 text-3xl md:text-[2.6rem]">{tx('home.collections.title')}</h2>
-          </Reveal>
-          <Link href="/المجموعات" className="navlink text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
-            {t(locale, 'collections.title')} →
-          </Link>
-        </div>
+      <section className="border-b border-stone bg-mist/30" aria-label={locale === 'ar' ? 'التوصيل والإرجاع والدفع' : 'Delivery, returns and payment'}>
+        <ul className="shell trust-strip">
+          {(
+            [
+              ['tape', ar ? 'قياس بموعد مسبق' : 'Fittings by appointment', ar ? 'مقاساتك محفوظة في ملفك' : 'Measurements kept on file', '/الأتيليه'],
+              ['case', ar ? 'توصيل مجاني' : 'Free delivery', ar ? `للطلبات من ${freeFrom}` : `On orders from ${freeFrom}`, '/السلة'],
+              ['return', ar ? `إرجاع خلال ${RETURN_WINDOW_DAYS} يومًا` : `${RETURN_WINDOW_DAYS}-day returns`, ar ? 'تعرّف على الشروط' : 'See the conditions', '/الإرجاع'],
+              ['ring', ar ? 'طرق دفع مرنة' : 'Ways to pay', ar ? 'عند الاستلام، تحويل بنكي، أو في الأتيليه' : 'On delivery, bank transfer or at the atelier', '/السلة'],
+            ] as const
+          ).map(([icon, title, note, href]) => (
+            <li key={icon}>
+              <Link href={href}>
+                <Icon name={icon} className="h-7 w-7 shrink-0 text-brass" />
+                <span>
+                  <b>{title}</b>
+                  <small>{note}</small>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
+      <section className="shell py-20">
+        <Reveal>
+          <p className="eyebrow">{tx('home.occasions.eyebrow')}</p>
+          <h2 className="mt-4 max-w-[26ch] text-3xl md:text-[2.6rem]">{tx('home.occasions.title')}</h2>
+        </Reveal>
+        <div className="mt-10 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+          {(
+            [
+              ['wedding', 'ivory', 'occasion-wear'],
+              ['blacktie', 'midnight', 'evening'],
+              ['boardroom', 'dove', 'formal-suits'],
+              ['evening', 'velvet', 'evening'],
+            ] as const
+          ).map(([key, render, slug], index) => (
+            <Reveal key={key} delay={index * 70}>
+              <Link href={collections.some((c) => c.slug === slug) ? `/المجموعات/${slug}` : '/المجموعات'} className="occasion keep-dark">
+                <Photo photo={studioPhotos[render]} alt="" sizes="(min-width: 1024px) 25vw, 50vw" />
+                <span className="occasion-copy">
+                  <h3 className="text-lg md:text-xl">{tx(`occ.${key}.name`)}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-ink/70 max-sm:hidden">{tx(`occ.${key}.body`)}</p>
+                </span>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+        <p className="mt-4 text-xs text-ink/50">{t(locale, 'maison.illustrative')}</p>
         <nav aria-label={t(locale, 'nav.collections')} className="mt-8 flex flex-wrap gap-3">
           {collections.map((collection) => (
             <Link key={collection.slug} href={`/المجموعات/${collection.slug}`} className="store-chip">
@@ -121,6 +163,18 @@ export default async function HomePage() {
             </Link>
           ))}
         </nav>
+      </section>
+
+      <section className="shell py-20">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <Reveal>
+            <p className="eyebrow">{t(locale, 'nav.collections')}</p>
+            <h2 className="mt-4 text-3xl md:text-[2.6rem]">{tx('home.collections.title')}</h2>
+          </Reveal>
+          <Link href="/المجموعات" className="navlink text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
+            {t(locale, 'collections.title')} →
+          </Link>
+        </div>
 
         <p className="mt-8 text-[10px] uppercase tracking-[0.34em] text-ink/40">{tx('home.rail.caption')}</p>
         <div className="rail-grid rail-rows mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
@@ -132,42 +186,16 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="shell py-20">
-        <Reveal>
-          <p className="eyebrow">{tx('home.occasions.eyebrow')}</p>
-          <h2 className="mt-4 max-w-[26ch] text-3xl md:text-[2.6rem]">{tx('home.occasions.title')}</h2>
-        </Reveal>
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {(
-            [
-              ['blacktie', 'moon'],
-              ['wedding', 'ring'],
-              ['boardroom', 'case'],
-              ['evening', 'tie'],
-            ] as const
-          ).map(([key, icon], index) => (
-            <Reveal key={key} delay={index * 70}>
-              <Link href="/collections" className="occasion group">
-                <Icon name={icon} className="h-11 w-11 text-brass" />
-                <h3 className="mt-10 text-xl">{tx(`occ.${key}.name`)}</h3>
-                <p className="mt-2 text-xs leading-relaxed text-ink/55">{tx(`occ.${key}.body`)}</p>
-                <span className="occasion-arrow numeral text-brass">→</span>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
       <MaisonShowcase locale={locale} />
 
       <section className="relative border-y border-stone bg-mist/30">
         <div className="shell py-16 md:py-20">
           <Reveal>
-            <p className="eyebrow">02 — {t(locale, 'stages.eyebrow')}</p>
+            <p className="eyebrow">{t(locale, 'stages.eyebrow')}</p>
             <h2 className="mt-4 max-w-[24ch] text-3xl md:text-[2.6rem]">{t(locale, 'stages.title')}</h2>
             <div className="mt-5 flex flex-wrap items-end justify-between gap-6">
-              <p className="max-w-md text-sm leading-relaxed text-ink/60">{t(locale, 'stages.body')}</p>
-              <Link href="/الأتيليه" className="btn btn-ghost">{t(locale, 'stages.cta')}</Link>
+              <p className="max-w-md text-sm leading-relaxed text-ink/60">{tx('home.atelier.body')}</p>
+              <Link href="/الأتيليه" className="btn">{t(locale, 'stages.cta')}</Link>
             </div>
           </Reveal>
           <StagesMaking
@@ -179,31 +207,10 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-t border-stone">
-        <div className="shell grid gap-6 py-16 md:grid-cols-2">
-          <Reveal className="home-panel atelier-panel keep-dark">
+      <section className="shell py-16 md:py-20">
+          <Reveal className="home-panel prive-panel keep-dark mx-auto w-full max-w-3xl">
             <div className="home-panel-body">
-              <p className="eyebrow">03 — {t(locale, 'nav.atelier')}</p>
-              <h2 className="mt-4 text-3xl">{t(locale, 'atelier.title')}</h2>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/70">{tx('home.atelier.body')}</p>
-              <ol className="atelier-steps">
-                {(locale === 'ar'
-                  ? [['القياس', 'مرة واحدة ونحتفظ بها'], ['الباترون', 'يُقصّ على جسمك'], ['بروفتان', 'تعديل قبل الغرزة الأخيرة']]
-                  : [['Measure', 'Taken once, kept on file'], ['Pattern', 'Cut on paper to your body'], ['Two fittings', 'Adjusted before the final stitch']]
-                ).map(([title, note], index) => (
-                  <li key={title}>
-                    <span className="numeral">0{index + 1}</span>
-                    <b>{title}</b>
-                    <small>{note}</small>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            <Link href="/الأتيليه" className="btn home-panel-cta">{tx('home.hero.secondary')} →</Link>
-          </Reveal>
-          <Reveal delay={90} className="home-panel prive-panel keep-dark">
-            <div className="home-panel-body">
-              <p className="eyebrow">04 — {t(locale, 'nav.prive')}</p>
+              <p className="eyebrow">{t(locale, 'nav.prive')}</p>
               <h2 className="mt-4 text-3xl">{t(locale, 'prive.title')}</h2>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/70">{tx('home.prive.body')}</p>
               <div className="mt-8">
@@ -217,43 +224,6 @@ export default async function HomePage() {
             </div>
             <Link href="/بريفيه" className="btn home-panel-cta">{t(locale, 'home.prive.cta')} →</Link>
           </Reveal>
-        </div>
-      </section>
-
-      <section className="border-y border-stone bg-mist/30">
-        <div className="shell py-16 md:py-20">
-          <Reveal>
-            <p className="eyebrow">{tx('home.services.eyebrow')}</p>
-            <h2 className="mt-4 text-3xl md:text-[2.6rem]">{tx('home.services.title')}</h2>
-          </Reveal>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {(
-              [
-                ['fitting', 'tape', '/atelier'],
-                ['mtm', 'scissors', '/atelier'],
-                ['concierge', 'chat', null],
-                ['returns', 'return', '/returns'],
-              ] as const
-            ).map(([key, icon, href], index) => {
-              const inner = (
-                <>
-                  <span className="service-icon"><Icon name={icon} className="h-7 w-7" /></span>
-                  <h3 className="mt-5 text-lg">{tx(`svc.${key}.name`)}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-ink/55">{tx(`svc.${key}.body`)}</p>
-                </>
-              );
-              return (
-                <Reveal key={key} delay={index * 70}>
-                  {href ? (
-                    <Link href={href} className="service group">{inner}</Link>
-                  ) : (
-                    <div className="service group">{inner}</div>
-                  )}
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
       </section>
 
       <section className="maison-band border-t border-stone">
