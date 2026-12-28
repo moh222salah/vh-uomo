@@ -32,6 +32,7 @@ export default async function Header({ locale }: { locale: Locale }) {
     { href: '/بريفيه', label: t(locale, 'nav.prive') },
     { href: '/الإرجاع', label: t(locale, 'nav.returns') },
   ];
+  const themeLabel = locale === 'ar' ? 'الوضع النهاري' : 'Light mode';
   const account = { href: '/حسابي', label: t(locale, 'nav.account') };
   const everything = [...primary, account, ...(staff ? [{ href: '/الإدارة', label: t(locale, 'nav.admin') }] : [])];
 
@@ -71,7 +72,7 @@ export default async function Header({ locale }: { locale: Locale }) {
             </nav>
           )}
           <div className="site-lang">{languageForm('header-icon', true)}</div>
-          <ThemeToggle label={locale === 'ar' ? 'الوضع النهاري' : 'Light mode'} />
+          <div className="site-theme"><ThemeToggle label={themeLabel} /></div>
           <details className="mobile-menu">
             <summary className="menu-toggle" aria-label={t(locale, 'nav.menu')}>
               <span aria-hidden className="menu-toggle-lines" />
@@ -85,7 +86,10 @@ export default async function Header({ locale }: { locale: Locale }) {
                   </Link>
                 ))}
               </nav>
-              <div className="mobile-menu-foot">{languageForm('lang-switch')}</div>
+              <div className="mobile-menu-foot">
+                <ThemeToggle label={themeLabel} text />
+                {languageForm('lang-switch')}
+              </div>
             </div>
           </details>
           <Link href={account.href} className="header-icon" aria-label={account.label} title={account.label}>

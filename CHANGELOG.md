@@ -3,6 +3,11 @@
 All notable changes to this project. Newest first. Each entry says what changed and, where it
 matters, what did **not** change.
 
+## 2026-12-28 — Phone header and hero crop
+
+- Below 1024px the header holds the menu, the mark, account and bag. The theme switch moved into the menu beside the language switch.
+- On phones the hero picture is lifted so the suit sits under the header.
+
 ## 2026-12-28 — Home sections managed from the console
 
 - `/admin/content` gains groom package, fabrics heading, three client reviews, visit details and three extra FAQs. Each stays hidden until published, and can be removed from the site again.
