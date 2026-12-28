@@ -39,7 +39,31 @@ export const EDITABLE_KEYS = [
   { key: 'occ.evening.body', group: 'Occasions', max: 240 },
 ] as const;
 
-export type ContentKey = (typeof EDITABLE_KEYS)[number]['key'];
+/** Home sections that stay hidden until the maison publishes their words. There is no built-in text. */
+export const OPTIONAL_KEYS = [
+  { key: 'groom.title', group: 'Groom package', max: 80, label: { en: 'Package name', ar: 'اسم الباقة' } },
+  { key: 'groom.body', group: 'Groom package', max: 600, label: { en: 'What is included, one item per line', ar: 'محتوى الباقة، كل عنصر في سطر' } },
+  { key: 'groom.price', group: 'Groom package', max: 80, label: { en: 'Price', ar: 'السعر' } },
+  { key: 'groom.leadtime', group: 'Groom package', max: 80, label: { en: 'Time needed', ar: 'مدة التنفيذ' } },
+  { key: 'home.fabrics.title', group: 'Fabrics', max: 80, label: { en: 'Section heading. Publish only once every fabric and mill name in the system is confirmed genuine', ar: 'عنوان القسم. انشره فقط بعد التأكد من أن كل الأقمشة وأسماء المصانع في النظام حقيقية' } },
+  { key: 'review.1.quote', group: 'Reviews', max: 400, label: { en: "Review 1: the client's own words, published with their consent", ar: 'رأي 1: كلام العميل نفسه، بموافقته على النشر' } },
+  { key: 'review.1.name', group: 'Reviews', max: 60, label: { en: 'Review 1: name as the client agreed to show it', ar: 'رأي 1: الاسم كما وافق العميل على ظهوره' } },
+  { key: 'review.2.quote', group: 'Reviews', max: 400, label: { en: "Review 2: the client's own words, published with their consent", ar: 'رأي 2: كلام العميل نفسه، بموافقته على النشر' } },
+  { key: 'review.2.name', group: 'Reviews', max: 60, label: { en: 'Review 2: name as the client agreed to show it', ar: 'رأي 2: الاسم كما وافق العميل على ظهوره' } },
+  { key: 'review.3.quote', group: 'Reviews', max: 400, label: { en: "Review 3: the client's own words, published with their consent", ar: 'رأي 3: كلام العميل نفسه، بموافقته على النشر' } },
+  { key: 'review.3.name', group: 'Reviews', max: 60, label: { en: 'Review 3: name as the client agreed to show it', ar: 'رأي 3: الاسم كما وافق العميل على ظهوره' } },
+  { key: 'visit.address', group: 'Visit', max: 200, label: { en: 'Atelier address', ar: 'عنوان الأتيليه' } },
+  { key: 'visit.map', group: 'Visit', max: 300, label: { en: 'Google Maps link (same link in both fields)', ar: 'رابط خرائط جوجل (نفس الرابط في الخانتين)' } },
+  { key: 'visit.hours', group: 'Visit', max: 160, label: { en: 'Opening hours', ar: 'مواعيد العمل' } },
+  { key: 'faq.1.q', group: 'FAQ', max: 160, label: { en: 'Extra question 1', ar: 'سؤال إضافي 1' } },
+  { key: 'faq.1.a', group: 'FAQ', max: 600, label: { en: 'Answer 1', ar: 'إجابة 1' } },
+  { key: 'faq.2.q', group: 'FAQ', max: 160, label: { en: 'Extra question 2', ar: 'سؤال إضافي 2' } },
+  { key: 'faq.2.a', group: 'FAQ', max: 600, label: { en: 'Answer 2', ar: 'إجابة 2' } },
+  { key: 'faq.3.q', group: 'FAQ', max: 160, label: { en: 'Extra question 3', ar: 'سؤال إضافي 3' } },
+  { key: 'faq.3.a', group: 'FAQ', max: 600, label: { en: 'Answer 3', ar: 'إجابة 3' } },
+] as const;
+
+export type ContentKey = (typeof EDITABLE_KEYS)[number]['key'] | (typeof OPTIONAL_KEYS)[number]['key'];
 export type RevisionStatus = 'draft' | 'review' | 'approved' | 'published' | 'superseded';
 
 export type Revision = {
@@ -47,8 +71,23 @@ export type Revision = {
   author_email: string; reviewer_email: string | null; created_at: string; updated_at: string;
 };
 
-export function editableKey(key: string): (typeof EDITABLE_KEYS)[number] | undefined {
-  return EDITABLE_KEYS.find((entry) => entry.key === key);
+export type ContentEntry = { key: ContentKey; group: string; max: number; label?: { en: string; ar: string } };
+
+export const ALL_KEYS: readonly ContentEntry[] = [...EDITABLE_KEYS, ...OPTIONAL_KEYS];
+
+export function editableKey(key: string): ContentEntry | undefined {
+  return ALL_KEYS.find((entry) => entry.key === key);
+}
+
+const MAP_LINK = /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.com\/maps|maps\.google\.com)([/?]|$)/;
+
+/** Takes an optional section's words off the site, for example when a client withdraws consent. */
+export async function unpublish(actor: string, key: string): Promise<Outcome> {
+  if (!OPTIONAL_KEYS.some((entry) => entry.key === key)) return 'invalid';
+  const moved = await queryOne("UPDATE content_revisions SET status = 'superseded', updated_at = now() WHERE key = ? AND status = 'published' RETURNING id", [key]);
+  if (!moved) return 'conflict';
+  await audit(actor, 'content.unpublish', 'content', key);
+  return 'ok';
 }
 
 /** Trim, drop control characters, collapse nothing else: React escapes the text on render. */
@@ -100,6 +139,7 @@ export async function saveDraft(actor: string, key: string, en: string, ar: stri
   const valueEn = cleanCopy(en, entry.max);
   const valueAr = cleanCopy(ar, entry.max);
   if (!valueEn || !valueAr) return 'invalid';
+  if (key === 'visit.map' && !(MAP_LINK.test(valueEn) && MAP_LINK.test(valueAr))) return 'invalid';
   return await transaction(async () => {
     const open = await openRevision(key);
     if (open) {

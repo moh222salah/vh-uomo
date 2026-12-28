@@ -18,8 +18,8 @@ export default async function ContentEditor({ params, searchParams }: { params: 
   const [open, history] = await Promise.all([openRevision(key), revisionsFor(key)]);
   const published = history.find((row) => row.status === 'published');
   const canPublish = permissionsOf(staff).includes('publish');
-  const valueEn = open?.value_en ?? published?.value_en ?? t('en', key);
-  const valueAr = open?.value_ar ?? published?.value_ar ?? t('ar', key);
+  const valueEn = open?.value_en ?? published?.value_en ?? (entry.label ? '' : t('en', key));
+  const valueAr = open?.value_ar ?? published?.value_ar ?? (entry.label ? '' : t('ar', key));
   const labels: Record<string, string> = {
     draft: say('Draft', 'مسودة'), review: say('In review', 'قيد المراجعة'), approved: say('Approved', 'معتمد'),
     published: say('Published', 'منشور'), superseded: say('Replaced', 'سابق'),
@@ -36,6 +36,7 @@ export default async function ContentEditor({ params, searchParams }: { params: 
     <div>
       <Link href="/admin/content" className="text-xs uppercase tracking-[0.2em] text-brass">← {say('All content', 'كل المحتوى')}</Link>
       <h1 className="mt-2 text-3xl"><bdi>{entry.group} · {key}</bdi></h1>
+      {entry.label ? <p className="mt-2 max-w-prose text-sm text-ink/70">{entry.label[locale]}</p> : null}
       {notice.error ? <p role="alert" className="mt-3 text-sm text-clay">{errors[notice.error] ?? notice.error}</p> : notice.saved ? <p role="status" className="mt-3 text-sm text-jade">{say('Saved.', 'تم الحفظ.')}</p> : null}
       <p className="mt-3 text-sm text-ink/60">{open ? <>{say('Working copy', 'النسخة الحالية')}: <strong>{labels[open.status]}</strong></> : say('No open revision. Saving starts a new draft.', 'لا توجد مراجعة مفتوحة. الحفظ يبدأ مسودة جديدة.')}</p>
 
@@ -55,6 +56,7 @@ export default async function ContentEditor({ params, searchParams }: { params: 
         {open?.status === 'draft' ? step('submit', say('Send for review', 'إرسال للمراجعة')) : null}
         {canPublish && open?.status === 'review' ? <>{step('approve', say('Approve', 'اعتماد'))}{step('reject', say('Return to draft', 'إرجاع كمسودة'), true)}</> : null}
         {canPublish && open?.status === 'approved' ? <>{step('publish', say('Publish to the site', 'نشر على الموقع'))}{step('reject', say('Return to draft', 'إرجاع كمسودة'), true)}</> : null}
+        {canPublish && entry.label && published ? step('unpublish', say('Remove from the site', 'إزالة من الموقع'), true) : null}
       </div>
 
       <section className="mt-10">

@@ -3,6 +3,12 @@
 All notable changes to this project. Newest first. Each entry says what changed and, where it
 matters, what did **not** change.
 
+## 2026-12-28 — Home sections managed from the console
+
+- `/admin/content` gains groom package, fabrics heading, three client reviews, visit details and three extra FAQs. Each stays hidden until published, and can be removed from the site again.
+- A FAQ section answers booking, payment, delivery and returns from the values checkout and returns use.
+- The map field accepts Google Maps https links only.
+
 ## 2026-12-28 — Home page order
 
 - New order: hero, delivery/returns/payment strip, occasions and categories, featured pieces (8, was 12), suit rail, made-to-measure, VH Prive, showroom band.

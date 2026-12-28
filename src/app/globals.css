@@ -1822,6 +1822,14 @@ body:has(.admin-shell) footer { display: none; }
 .home-panel-body, .home-panel-cta { position: relative; z-index: 1; }
 .home-panel-cta { align-self: flex-start; }
 
+.home-panel-compact { min-height: 0; }
+.faq-item { border-bottom: 1px solid var(--color-stone); }
+.faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 56px; cursor: pointer; list-style: none; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: '+'; color: var(--color-brass); font-size: 1.25rem; }
+.faq-item[open] summary::after { content: '−'; }
+.faq-item p { padding-bottom: 1.25rem; font-size: 0.875rem; line-height: 1.8; opacity: 0.7; }
+
 .prive-panel { background: radial-gradient(90% 60% at 50% 30%, rgba(217, 185, 122, 0.12), transparent 70%), rgba(239, 233, 223, 0.03); }
 .prive-panel .member-scene { max-width: 26rem; margin-inline: auto; }
 .prive-panel .member-front { overflow: hidden; }

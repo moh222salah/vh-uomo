@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getDb } from './helpers/db';
-import { advance, contentText, openRevision, publishedContent, reject, restore, saveDraft } from '@/lib/content';
+import { advance, contentText, openRevision, publishedContent, reject, restore, saveDraft, unpublish } from '@/lib/content';
 import { permissionsOf } from '@/lib/permissions';
 
 const KEY = 'home.hero.title';
@@ -68,5 +68,25 @@ describe('content permissions', () => {
     expect(permissionsOf({ role: 'staff', staff_role: 'reviewer' })).toContain('publish');
     expect(permissionsOf({ role: 'staff', staff_role: 'sales' })).not.toContain('content');
     expect(permissionsOf({ role: 'owner' })).toContain('publish');
+  });
+});
+
+describe('optional home sections', () => {
+  beforeAll(async () => { await getDb(); });
+  beforeEach(async () => { await (await getDb()).reset(); });
+
+  it('accepts only Google Maps links for the map', async () => {
+    expect(await saveDraft('w@x.test', 'visit.map', 'javascript:alert(1)', 'javascript:alert(1)')).toBe('invalid');
+    expect(await saveDraft('w@x.test', 'visit.map', 'https://google.com.evil.test/maps', 'https://maps.app.goo.gl/abc')).toBe('invalid');
+    expect(await saveDraft('w@x.test', 'visit.map', 'https://maps.app.goo.gl/abc', 'https://maps.app.goo.gl/abc')).toBe('ok');
+  });
+
+  it('removes an optional section from the site, and never a built-in one', async () => {
+    const key = 'review.1.quote';
+    await saveDraft('w@x.test', key, 'A', 'أ');
+    await advance('w@x.test', key, 'submit'); await advance('b@x.test', key, 'approve'); await advance('b@x.test', key, 'publish');
+    expect(await unpublish('b@x.test', key)).toBe('ok');
+    expect(await publishedContent()).toEqual({});
+    expect(await unpublish('b@x.test', KEY)).toBe('invalid');
   });
 });

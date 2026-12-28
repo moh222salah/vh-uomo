@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { requireCan } from '@/lib/auth';
-import { EDITABLE_KEYS, publishedContent, statusByKey } from '@/lib/content';
+import { ALL_KEYS, publishedContent, statusByKey } from '@/lib/content';
 import { getLocale } from '@/lib/i18n';
 import { t } from '@/lib/strings';
 
@@ -21,16 +21,16 @@ export default async function ContentIndex() {
           'عدّل نصوص الموقع باللغتين. التعديل يمر بمسودة ثم مراجعة ثم اعتماد ثم نشر، والموقع المباشر لا يتغير إلا عند النشر.')}
       </p>
       <ul className="mt-6 grid gap-3">
-        {EDITABLE_KEYS.map((entry) => {
+        {ALL_KEYS.map((entry) => {
           const s = status[entry.key];
           return (
             <li key={entry.key} className="portal-card flex flex-wrap items-center justify-between gap-3">
               <span>
                 <span className="block text-xs uppercase tracking-[0.2em] text-ink/45">{entry.group}</span>
-                <span className="block">{published[entry.key]?.[locale] ?? t(locale, entry.key)}</span>
+                <span className="block">{published[entry.key]?.[locale] ?? (entry.label ? entry.label[locale] : t(locale, entry.key))}</span>
               </span>
               <span className="flex items-center gap-3 text-xs">
-                {s?.published ? <span className="text-jade">{say('Published override', 'نص منشور معدّل')}</span> : <span className="text-ink/45">{say('Built-in text', 'النص الأصلي')}</span>}
+                {s?.published ? <span className="text-jade">{say('Published override', 'نص منشور معدّل')}</span> : <span className="text-ink/45">{entry.label ? say('Hidden until published', 'مخفي لحين النشر') : say('Built-in text', 'النص الأصلي')}</span>}
                 {s?.open ? <span className="text-brass">{state[s.open]}</span> : null}
                 <Link href={`/admin/content/${encodeURIComponent(entry.key)}`} className="btn btn-ghost">{say('Edit', 'تعديل')}</Link>
               </span>

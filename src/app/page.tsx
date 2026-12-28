@@ -10,6 +10,7 @@ import HeroBackdrop from '@/components/HeroBackdrop';
 import MaisonShowcase from '@/components/MaisonShowcase';
 import MaisonPicture from '@/components/MaisonPicture';
 import { maison } from '@/lib/maison';
+import { Faq, GroomFabricsReviews } from '@/components/HomeExtras';
 import StagesMaking from '@/components/StagesMaking';
 import { photos, studioPhotos } from '@/lib/imagery';
 import { formatMoney } from '@/lib/money';
@@ -17,7 +18,7 @@ import { FREE_SHIPPING_THRESHOLD_CENTS } from '@/lib/pricing';
 import { RETURN_WINDOW_DAYS } from '@/lib/returns';
 import { listCollections, listProducts } from '@/lib/catalog';
 import { getLocale, pick, t } from '@/lib/i18n';
-import { contentText, pageSeoCopy } from '@/lib/content';
+import { contentText, pageSeoCopy, publishedContent } from '@/lib/content';
 import { pageMetadata } from '@/lib/seo';
 
 const STAGES = [1, 2, 3, 4, 5] as const;
@@ -42,6 +43,10 @@ export default async function HomePage() {
   const ar = locale === 'ar';
   const freeFrom = formatMoney(FREE_SHIPPING_THRESHOLD_CENTS, locale);
   const tx = await contentText(locale);
+  const published = await publishedContent();
+  const address = published['visit.address']?.[locale];
+  const hours = published['visit.hours']?.[locale];
+  const map = published['visit.map']?.[locale];
   const collections = await listCollections();
   // Two rows of four on desktop; featured pieces come first.
   const pieces = await listProducts({ limit: 8 });
@@ -207,6 +212,8 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <GroomFabricsReviews locale={locale} />
+
       <section className="shell py-16 md:py-20">
           <Reveal className="home-panel prive-panel keep-dark mx-auto w-full max-w-3xl">
             <div className="home-panel-body">
@@ -234,13 +241,20 @@ export default async function HomePage() {
           <Reveal>
             <p className="eyebrow">{t(locale, 'maison.band.note')}</p>
             <h2 className="mt-4 max-w-[20ch] text-3xl md:text-[2.6rem]">{t(locale, 'maison.band.title')}</h2>
-            <p className="mt-3 text-xs uppercase tracking-[0.22em] text-ink/55">{t(locale, 'home.fact.address')} · {t(locale, 'footer.hours')}</p>
+            <p className="mt-3 text-xs uppercase tracking-[0.22em] text-ink/55">{address ?? t(locale, 'home.fact.address')} · {hours ?? t(locale, 'footer.hours')}</p>
           </Reveal>
           <Reveal delay={90}>
-            <Link href="/الأتيليه" className="btn">{t(locale, 'stages.cta')}</Link>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/الأتيليه" className="btn">{t(locale, 'stages.cta')}</Link>
+              {map && (
+                <a href={map} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">{ar ? 'الموقع على الخريطة' : 'Open the map'}</a>
+              )}
+            </div>
           </Reveal>
         </div>
       </section>
+
+      <Faq locale={locale} />
     </div>
   );
 }

@@ -94,3 +94,8 @@ export async function catalogueStats(): Promise<{ products: number; variants: nu
   );
   return row ?? { products: 0, variants: 0, units: 0, mtm: 0 };
 }
+
+export async function listFabrics(): Promise<Fabric[]> {
+  await ensureSeed();
+  return await query<Fabric>('SELECT * FROM fabrics ORDER BY slug');
+}

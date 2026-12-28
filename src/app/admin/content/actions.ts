@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireCan } from '@/lib/auth';
-import { advance, reject, restore, saveDraft, type Outcome } from '@/lib/content';
+import { advance, reject, restore, saveDraft, unpublish, type Outcome } from '@/lib/content';
 
 const field = (form: FormData, name: string) => String(form.get(name) ?? '');
 
@@ -29,6 +29,7 @@ export async function workflowAction(form: FormData): Promise<void> {
   }
   const staff = await requireCan('publish');
   if (step === 'approve' || step === 'publish') done(key, await advance(staff.email, key, step));
+  if (step === 'unpublish') done(key, await unpublish(staff.email, key));
   if (step === 'reject') done(key, await reject(staff.email, key));
   done(key, 'invalid');
 }
