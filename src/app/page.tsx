@@ -53,7 +53,7 @@ export default async function HomePage() {
       <section className="keep-dark relative overflow-hidden border-b border-stone">
         <HeroBackdrop />
         <div className="hero-aurora" aria-hidden />
-        <div className="shell pointer-events-none relative grid items-end gap-10 pb-14 pt-[25rem] md:grid-cols-[1.15fr_0.85fr] md:pb-24 md:pt-24">
+        <div className="shell pointer-events-none relative grid items-end gap-10 pb-14 pt-[clamp(8rem,calc(100svh-31rem),25rem)] md:grid-cols-[1.15fr_0.85fr] md:pb-24 md:pt-24">
           <div className="pointer-events-auto">
             <div className="hero-rise">
               <div className="flex items-center gap-4">
@@ -61,7 +61,7 @@ export default async function HomePage() {
                 <p className="eyebrow">{tx('home.hero.eyebrow')}</p>
               </div>
             </div>
-            <h1 className={`mt-7 max-w-[22ch] text-[11.5vw] font-light md:text-[5.4rem] ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[0.95] max-md:min-h-[4lh]'}`}>
+            <h1 className={`mt-4 max-w-[22ch] text-[min(11.5vw,6.4svh)] font-light md:mt-7 md:text-[5.4rem] ${locale === 'ar' ? 'leading-[1.35]' : 'leading-[0.95] max-md:min-h-[4lh]'}`}>
               {heroTitle
                 .split(' ')
                 .map((word, index) => (
@@ -75,10 +75,10 @@ export default async function HomePage() {
                 ))}
             </h1>
             <div className="hero-rise">
-              <p className="mt-7 max-w-md text-[0.95rem] leading-relaxed text-ink/65">{tx('home.hero.body')}</p>
+              <p className="mt-4 max-w-md md:mt-7 text-[0.95rem] leading-relaxed text-ink/65">{tx('home.hero.body')}</p>
             </div>
             <div className="hero-rise">
-              <div className="mt-10 flex flex-wrap items-center gap-4">
+              <div className="mt-6 flex flex-wrap items-center gap-3 md:mt-10 md:gap-4">
                 <Link href="/المجموعات" className="btn">{tx('home.hero.cta')}</Link>
                 <Link href="/الأتيليه" className="btn btn-ghost">{tx('home.hero.secondary')}</Link>
               </div>

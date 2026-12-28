@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { Locale } from '@/lib/types';
 
@@ -25,19 +25,65 @@ const FILTERS = [
   ['suit', 'Three-piece', 'ثلاث قطع'],
 ] as const;
 
+const DEFAULT_SUIT = 'check';
+const HOLD_MS = 3000;
+
 /** The suit rail: garments hang side by side under a brass rod, and the chosen one opens up. */
 export default function Studio({ locale }: { locale: Locale }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const swipe = useRef(0);
   const intent = useRef<number | undefined>(undefined);
   const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>('all');
-  const [active, setActive] = useState<string>(SUITS[0][0]);
+  const [active, setActive] = useState<string>(DEFAULT_SUIT);
+  const row = useRef<HTMLUListElement>(null);
+  const settle = useRef<number | undefined>(undefined);
+  const [seen, setSeen] = useState(false);
+  const [held, setHeld] = useState({ mouse: false, keys: false, touch: false, view: false });
+  const hold = (by: Partial<typeof held>) => setHeld((h) => ({ ...h, ...by }));
+  const paused = !seen || Object.values(held).some(Boolean);
   const [viewing, setViewing] = useState(0);
   const ar = locale === 'ar';
 
   const shown = SUITS.filter((s) => filter === 'all' || s[3] === filter);
   const view = shown[viewing] ?? shown[0]!;
   const name = (s: (typeof SUITS)[number]) => s[ar ? 2 : 1];
+
+  // Autoplay runs only while the rail is on screen.
+  useEffect(() => {
+    const watch = new IntersectionObserver(([entry]) => setSeen(entry!.isIntersecting), { threshold: 0.25 });
+    watch.observe(row.current!);
+    return () => watch.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setTimeout(() => {
+      const list = SUITS.filter((s) => filter === 'all' || s[3] === filter);
+      setActive(list[(list.findIndex((s) => s[0] === active) + 1) % list.length]![0]);
+    }, HOLD_MS);
+    return () => window.clearTimeout(timer);
+  }, [active, filter, paused]);
+
+  // Below the desktop width the rail scrolls sideways: keep the active suit centred without moving the page.
+  const offCentre = (item: Element) => {
+    const a = item.getBoundingClientRect();
+    const b = row.current!.getBoundingClientRect();
+    return a.left + a.width / 2 - (b.left + b.width / 2);
+  };
+  useEffect(() => {
+    const item = row.current?.querySelector('[data-on]');
+    if (item && !window.matchMedia('(min-width: 1024px)').matches) row.current!.scrollBy({ left: offCentre(item), behavior: 'smooth' });
+  }, [active, filter]);
+  // After a swipe, carry on from the suit the visitor stopped at.
+  const settled = () => {
+    window.clearTimeout(settle.current);
+    settle.current = window.setTimeout(() => {
+      if (!row.current || window.matchMedia('(min-width: 1024px)').matches) return;
+      const items = [...row.current.children];
+      const nearest = items.reduce((best, item) => (Math.abs(offCentre(item)) < Math.abs(offCentre(best)) ? item : best));
+      setActive(shown[items.indexOf(nearest)]![0]);
+    }, 150);
+  };
 
   const choose = (next: typeof filter) => {
     setFilter(next);
@@ -49,6 +95,7 @@ export default function Studio({ locale }: { locale: Locale }) {
     if (id !== active && window.matchMedia('(min-width: 1024px)').matches) return setActive(id);
     setActive(id);
     setViewing(i);
+    hold({ view: true });
     dialog.current?.showModal();
   };
   const turn = (by: number) => setViewing((i) => (i + by + shown.length) % shown.length);
@@ -64,7 +111,18 @@ export default function Studio({ locale }: { locale: Locale }) {
           ))}
         </div>
         <div className="rack-rod" aria-hidden />
-        <ul className="rack-row">
+        <ul
+          ref={row}
+          className="rack-row"
+          onPointerEnter={(e) => e.pointerType === 'mouse' && hold({ mouse: true })}
+          onPointerLeave={(e) => e.pointerType === 'mouse' && hold({ mouse: false })}
+          onFocus={(e) => hold({ keys: e.target.matches(':focus-visible') })}
+          onBlur={() => hold({ keys: false })}
+          onTouchStart={() => hold({ touch: true })}
+          onTouchEnd={() => hold({ touch: false })}
+          onTouchCancel={() => hold({ touch: false })}
+          onScroll={settled}
+        >
           {shown.map((s, i) => (
             <li key={s[0]} className="rack-item" data-on={s[0] === active || undefined} style={{ ['--i' as string]: i }}>
               <button
@@ -88,6 +146,7 @@ export default function Studio({ locale }: { locale: Locale }) {
                   loading="lazy"
                   decoding="async"
                   alt=""
+                  aria-hidden
                 />
                 <span className="rack-spine" aria-hidden>{name(s)}</span>
                 <span className="rack-card" aria-hidden>
@@ -105,7 +164,10 @@ export default function Studio({ locale }: { locale: Locale }) {
         className="studio-view"
         aria-label={name(view)}
         onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
-        onClose={() => setActive(view[0])}
+        onClose={() => {
+          setActive(view[0]);
+          hold({ view: false });
+        }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight') turn(ar ? -1 : 1);
           if (e.key === 'ArrowLeft') turn(ar ? 1 : -1);

@@ -1145,46 +1145,44 @@ html[data-scrolled] .site-header .brand-lockup-mark {
 .lang-switch:focus-visible {
   color: var(--color-brass);
 }
+/* a 44px tap target drawing a 32px circle, so the icons read small and stay easy to hit */
 .header-icon {
   position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid rgba(217, 185, 122, 0.4);
-  border-radius: 999px;
-  background: linear-gradient(160deg, rgba(217, 185, 122, 0.16), rgba(217, 185, 122, 0.02) 60%);
+  width: 44px;
+  height: 44px;
   color: var(--color-brass);
-  transition: transform 300ms ease, box-shadow 300ms ease, background 300ms ease, color 300ms ease;
+  transition: color 300ms ease;
 }
-/* beats the 44px floor given to every header button; the ::before below restores the tap area */
-.site-header .header-icon {
-  display: grid;
-  min-height: 0;
-  min-width: 0;
-}
-.header-icon svg {
-  width: 17px;
-  height: 17px;
-}
-/* the circle is 36px; this keeps the tappable area at 44px */
 .header-icon::before {
   content: '';
   position: absolute;
-  inset: -4px;
+  inset: 6px;
+  z-index: -1;
+  border: 1px solid rgba(217, 185, 122, 0.4);
   border-radius: 999px;
+  background: linear-gradient(160deg, rgba(217, 185, 122, 0.16), rgba(217, 185, 122, 0.02) 60%);
+  transition: box-shadow 300ms ease, background 300ms ease;
+}
+.header-icon svg {
+  width: 15px;
+  height: 15px;
 }
 .header-icon:hover,
 .header-icon:focus-visible {
-  transform: translateY(-2px);
-  background: var(--color-brass);
   color: #0b0a09;
+}
+.header-icon:hover::before,
+.header-icon:focus-visible::before {
+  background: var(--color-brass);
   box-shadow: 0 10px 24px -8px rgba(217, 185, 122, 0.65);
 }
 .header-icon-tag {
   position: absolute;
-  bottom: -3px;
-  inset-inline-end: -3px;
+  bottom: 2px;
+  inset-inline-end: 2px;
   display: grid;
   place-items: center;
   min-width: 1.05rem;
@@ -1207,7 +1205,7 @@ html[data-scrolled] .site-header .brand-lockup-mark {
     display: flex;
   }
   .site-header-end {
-    gap: 0.6rem;
+    gap: 0;
   }
   .mobile-menu {
     display: none;
@@ -1693,7 +1691,7 @@ html:has(.studio-view[open]) { overflow: hidden; }
 .theme-toggle .theme-moon,
 html[data-theme='light'] .theme-toggle .theme-sun { display: none; }
 html[data-theme='light'] .theme-toggle .theme-moon { display: block; }
-@media (max-width: 1023px) { .site-header-end { gap: 0.5rem; } }
+@media (max-width: 1023px) { .site-header-end { gap: 0; margin-inline-end: -6px; } }
 html[data-theme='light'] {
   color-scheme: light;
   --color-ivory: #f7f3ec;
@@ -2048,6 +2046,7 @@ body:has(.admin-shell) footer { display: none; }
 .pdp-lightbox-bar button { min-width: 44px; min-height: 44px; padding-inline: 0.9rem; border: 1px solid #2a2622; border-radius: 999px; cursor: pointer; }
 
 .pdp-link { font-size: 0.6875rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-brass); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+button.pdp-link { display: inline-flex; align-items: center; min-height: 44px; }
 .pdp-sheet {
   margin: auto;
   width: min(34rem, 92vw);

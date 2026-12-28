@@ -3,6 +3,13 @@
 All notable changes to this project. Newest first. Each entry says what changed and, where it
 matters, what did **not** change.
 
+## 2026-12-28 — Suit rail autoplay, header icons, phone first screen
+
+- Suit rail opens on the charcoal check suit and advances every 3 s. It waits while off screen, under the mouse, keyboard-focused, touched or in full view, and stays still under reduced motion.
+- Header icons draw as 32px circles inside 44px tap targets; the mark stays on the centre line.
+- Phone home hero fits the screen down to the "Book a fitting" button (checked at 360x640 to 390x844).
+- Accessibility: rail images are marked decorative; the size guide button is 44px tall.
+
 ## 2026-12-14 — Site content management
 
 - New `/admin/content`: edit homepage hero, collections heading, atelier and Privé copy in Arabic and English. Workflow is draft, review, approved, published; the storefront only changes on publish, every step is audit-logged, and any earlier revision can be restored as a new draft.
