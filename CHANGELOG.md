@@ -3,6 +3,12 @@
 All notable changes to this project. Newest first. Each entry says what changed and, where it
 matters, what did **not** change.
 
+## 2026-12-28 — FAQ, VH Prive and footer layout
+
+- Questions sit in two columns across the page from tablet width.
+- The VH Prive panel spans the page with the card beside the copy.
+- Shorter footer: mark, links and contact in three columns. It shows the published address, hours and map when there are any.
+
 ## 2026-12-28 — Phone header and hero crop
 
 - Below 1024px the header holds the menu, the mark, account and bag. The theme switch moved into the menu beside the language switch.

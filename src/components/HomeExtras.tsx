@@ -108,9 +108,9 @@ export async function Faq({ locale }: { locale: Locale }) {
     .filter(([question, answer]) => question && answer);
 
   return (
-    <section className="shell max-w-3xl py-16 md:py-20">
+    <section className="shell py-14 md:py-16">
       <Heading eyebrow={ar ? 'أسئلة شائعة' : 'Questions'} title={ar ? 'قبل أن تطلب' : 'Before you order'} />
-      <div className="mt-8 border-t border-stone">
+      <div className="faq-grid mt-8">
         {[...built, ...extra].map(([question, answer]) => (
           <details key={question} className="faq-item">
             <summary>{question}</summary>

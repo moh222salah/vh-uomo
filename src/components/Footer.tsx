@@ -1,62 +1,70 @@
 import Link from 'next/link';
 import BrandLogo from '@/components/BrandLogo';
+import { publishedContent } from '@/lib/content';
 import { t } from '@/lib/i18n';
 import { shopWhatsAppNumber, whatsAppHref } from '@/lib/whatsapp';
 import type { Locale } from '@/lib/types';
 
-export default function Footer({ locale }: { locale: Locale }) {
+export default async function Footer({ locale }: { locale: Locale }) {
   const number = shopWhatsAppNumber();
+  const ar = locale === 'ar';
+  const published = await publishedContent();
+  const address = published['visit.address']?.[locale];
+  const hours = published['visit.hours']?.[locale];
+  const map = published['visit.map']?.[locale];
+  const links = [
+    ['/المجموعات', t(locale, 'nav.collections')],
+    ['/الأتيليه', t(locale, 'nav.atelier')],
+    ['/بريفيه', t(locale, 'nav.prive')],
+    ['/الإرجاع', t(locale, 'nav.returns')],
+    ['/حسابي', t(locale, 'footer.track')],
+  ] as const;
+
   return (
-    <footer className="mt-24 border-t border-stone bg-mist/40">
-      <div className="shell py-16">
-        <div className="flex flex-wrap items-end justify-between gap-8 border-b border-stone pb-12">
+    <footer className="site-footer">
+      <div className="shell">
+        <div className="footer-grid">
           <div className="footer-brand">
             <BrandLogo variant="stacked" className="footer-logo" />
-          </div>
-          <div className="max-w-xs">
             <p className="eyebrow">{t(locale, 'brand.tagline')}</p>
-            <p className="mt-3 text-xs leading-relaxed text-ink/60">{t(locale, 'footer.hours')}</p>
-            {number ? (
-              <a
-                href={whatsAppHref(number, locale === 'ar' ? 'مرحباً، عندي استفسار عن VH أومو.' : 'Hello, I have a question about VH Uomo.')}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-block text-[11px] uppercase tracking-[0.24em] text-brass hover:text-ink"
-              >
-                {locale === 'ar' ? 'واتساب' : 'WhatsApp'} ↗
-              </a>
-            ) : null}
+          </div>
+
+          <nav aria-label={t(locale, 'footer.services')}>
+            <h2 className="eyebrow">{t(locale, 'footer.services')}</h2>
+            <ul className="footer-links">
+              {links.map(([href, label]) => (
+                <li key={href}><Link href={href} className="hover:text-brass">{label}</Link></li>
+              ))}
+            </ul>
+          </nav>
+
+          <div>
+            <h2 className="eyebrow">{t(locale, 'footer.contact')}</h2>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink/65">
+              {address ? <>{address}<br />{hours ?? t(locale, 'footer.hours')}</> : t(locale, 'footer.contactLine')}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link href="/الأتيليه" className="btn">{t(locale, 'home.hero.secondary')}</Link>
+              {number ? (
+                <a
+                  href={whatsAppHref(number, ar ? 'مرحباً، عندي استفسار عن VH أومو.' : 'Hello, I have a question about VH Uomo.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-ghost"
+                >
+                  {ar ? 'واتساب' : 'WhatsApp'} ↗
+                </a>
+              ) : null}
+              {map ? (
+                <a href={map} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                  {ar ? 'الخريطة' : 'Map'} ↗
+                </a>
+              ) : null}
+            </div>
           </div>
         </div>
 
-        <div className="grid gap-10 pt-12 sm:grid-cols-2 md:grid-cols-4">
-          <div>
-            <div className="eyebrow">{t(locale, 'footer.services')}</div>
-            <ul className="mt-4 space-y-2.5 text-sm text-ink/70">
-              <li><Link href="/حسابي" className="hover:text-brass">{t(locale, 'footer.track')}</Link></li>
-              <li><Link href="/الإرجاع" className="hover:text-brass">{t(locale, 'nav.returns')}</Link></li>
-              <li><Link href="/الأتيليه" className="hover:text-brass">{t(locale, 'nav.atelier')}</Link></li>
-              <li><Link href="/المجموعات" className="hover:text-brass">{t(locale, 'nav.collections')}</Link></li>
-            </ul>
-          </div>
-          <div>
-            <div className="eyebrow">{t(locale, 'nav.prive')}</div>
-            <p className="mt-4 text-sm leading-relaxed text-ink/70">{t(locale, 'home.prive.body')}</p>
-            <Link href="/بريفيه" className="mt-4 inline-block text-[10.5px] uppercase tracking-[0.24em] text-brass hover:text-ink">
-              {t(locale, 'home.prive.cta')} →
-            </Link>
-          </div>
-          <div>
-            <div className="eyebrow">{t(locale, 'footer.contact')}</div>
-            <p className="mt-4 text-xs leading-relaxed text-ink/60">{t(locale, 'footer.contactLine')}</p>
-          </div>
-          <div>
-            <div className="eyebrow">{t(locale, 'footer.legal')}</div>
-            <p className="mt-4 text-xs leading-relaxed text-ink/50">
-              © {new Date().getFullYear()} VH Uomo. {t(locale, 'footer.rights')}
-            </p>
-          </div>
-        </div>
+        <p className="footer-legal">© {new Date().getFullYear()} VH Uomo. {t(locale, 'footer.rights')}</p>
       </div>
     </footer>
   );

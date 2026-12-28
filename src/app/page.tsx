@@ -214,23 +214,23 @@ export default async function HomePage() {
 
       <GroomFabricsReviews locale={locale} />
 
-      <section className="shell py-16 md:py-20">
-          <Reveal className="home-panel prive-panel keep-dark mx-auto w-full max-w-3xl">
-            <div className="home-panel-body">
-              <p className="eyebrow">{t(locale, 'nav.prive')}</p>
-              <h2 className="mt-4 text-3xl">{t(locale, 'prive.title')}</h2>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-ink/70">{tx('home.prive.body')}</p>
-              <div className="mt-8">
-                <MemberCard3D front={t(locale, 'prive.title')} back="VH Prive" hint={locale === 'ar' ? 'اضغط لتقليب البطاقة' : 'Tap to turn the card'} />
-              </div>
-              <ul className="tier-row">
-                <li data-tier="silver" tabIndex={0}>{t(locale, 'prive.tier.silver')}</li>
-                <li data-tier="gold" tabIndex={0}>{t(locale, 'prive.tier.gold')}</li>
-                <li data-tier="noir" tabIndex={0}>{t(locale, 'prive.tier.noir')}</li>
-              </ul>
-            </div>
-            <Link href="/بريفيه" className="btn home-panel-cta">{t(locale, 'home.prive.cta')} →</Link>
-          </Reveal>
+      <section className="shell py-14 md:py-16">
+        <Reveal className="home-panel prive-panel prive-wide keep-dark">
+          <div className="home-panel-body">
+            <p className="eyebrow">{t(locale, 'nav.prive')}</p>
+            <h2 className="mt-3 text-3xl md:text-[2.6rem]">{t(locale, 'prive.title')}</h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink/70">{tx('home.prive.body')}</p>
+            <ul className="tier-row max-w-xl">
+              <li data-tier="silver" tabIndex={0}>{t(locale, 'prive.tier.silver')}</li>
+              <li data-tier="gold" tabIndex={0}>{t(locale, 'prive.tier.gold')}</li>
+              <li data-tier="noir" tabIndex={0}>{t(locale, 'prive.tier.noir')}</li>
+            </ul>
+            <Link href="/بريفيه" className="btn mt-6">{t(locale, 'home.prive.cta')} →</Link>
+          </div>
+          <div className="prive-card">
+            <MemberCard3D front={t(locale, 'prive.title')} back="VH Prive" hint={locale === 'ar' ? 'اضغط لتقليب البطاقة' : 'Tap to turn the card'} />
+          </div>
+        </Reveal>
       </section>
 
       <section className="maison-band border-t border-stone">
