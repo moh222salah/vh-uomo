@@ -2186,3 +2186,53 @@ html[data-theme='light'] .field { background: #fff; }
 @media (min-width: 900px) {
   .prive-wide { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: 3rem; }
 }
+
+/* Tailor's motion: cloth-cut image reveals, stitched headings, a brass sheen. Pure CSS. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal :is(.occasion, .product-card-media) {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 1100ms cubic-bezier(0.7, 0, 0.2, 1) 120ms;
+  }
+  .reveal.is-in :is(.occasion, .product-card-media) { clip-path: inset(0); }
+  .reveal :is(.occasion, .product-card-media) img { scale: 1.18; transition: scale 1800ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 900ms ease; }
+  .reveal.is-in :is(.occasion, .product-card-media) img { scale: 1; }
+
+  .reveal h2 { clip-path: inset(0 0 100% 0); translate: 0 0.5em; transition: clip-path 900ms ease 150ms, translate 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms; }
+  .reveal.is-in h2 { clip-path: inset(-20% -5%); translate: 0 0; }
+  .reveal h2::after {
+    content: '';
+    display: block;
+    width: 6rem;
+    margin-top: 0.75rem;
+    border-top: 1px dashed var(--color-brass);
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 1200ms steps(14) 700ms;
+  }
+  [dir='rtl'] .reveal h2::after { clip-path: inset(0 0 0 100%); }
+  .reveal.is-in h2::after, [dir='rtl'] .reveal.is-in h2::after { clip-path: inset(0); }
+
+  /* Scroll-linked depth; browsers without support simply show the content. */
+  @supports (animation-timeline: view()) {
+    :is(.trust-strip li, .store-chip) { animation: vh-rise-in linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    .maison-band-bg { animation: vh-drift linear both; animation-timeline: view(); }
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.occasion, .product-card-media) { position: relative; overflow: hidden; }
+  :is(.occasion, .product-card-media)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 38%, rgb(226 196 134 / 0.28) 50%, transparent 62%);
+    translate: -110% 0;
+  }
+  .occasion:hover::after,
+  .product-card:hover .product-card-media::after { translate: 110% 0; transition: translate 900ms ease; }
+}
+@keyframes vh-rise-in { from { opacity: 0; translate: 0 28px; } }
+@keyframes vh-drift { from { scale: 1.2; translate: 0 -6%; } to { scale: 1.2; translate: 0 6%; } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-room { animation: vh-settle 2600ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+}
+@keyframes vh-settle { from { scale: 1.14; filter: brightness(0.45); } }
