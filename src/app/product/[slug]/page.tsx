@@ -242,7 +242,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   {ar ? 'اسأل على واتساب' : 'Ask on WhatsApp'}
                 </a>
               ) : null}
-              <Link href="/الأتيليه" className="btn btn-ghost">{t(locale, 'home.hero.secondary')}</Link>
+              <Link href={`/الأتيليه?product=${product.slug}`} className="btn btn-ghost">{t(locale, 'home.hero.secondary')}</Link>
             </div>
 
             <ul className="pdp-promises">

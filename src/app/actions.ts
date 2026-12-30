@@ -18,6 +18,8 @@ import { throttle } from '@/lib/throttle';
 import { internalFromEnglish, publicPath, toInternal } from '@/lib/routes';
 import { queryOne, run, audit } from '@/lib/db';
 import { updateProfile } from '@/lib/portal';
+import { listFabrics, listProducts } from '@/lib/catalog';
+import { parseBrief } from '@/lib/fitting-brief';
 import { canViewOrder, grantOrderAccess } from '@/lib/order-access';
 import type { OrderStatus } from '@/lib/types';
 import type { FormState } from '@/lib/forms';
@@ -229,6 +231,9 @@ export async function bookAppointmentAction(_prev: FormState, formData: FormData
   if (!normalizedPhone) errors.phone = 'Enter an Egyptian mobile number.';
   if (!date) errors.date = 'Choose a day.';
   if (!slot) errors.slot = 'Choose a time.';
+  const [fabrics, products] = await Promise.all([listFabrics(), listProducts({ limit: 60 })]);
+  const parsed = parseBrief(formData, fabrics.map((f) => f.slug), products.map((p) => p.slug), new Date().toISOString().slice(0, 10));
+  Object.assign(errors, parsed.errors);
   if (Object.keys(errors).length > 0) return { errors };
 
   const limit = await throttle(`booking:${email}`, 5, 60 * 60 * 1000);
@@ -236,7 +241,7 @@ export async function bookAppointmentAction(_prev: FormState, formData: FormData
 
   const user = await getCurrentUser();
   try {
-    await bookAppointment({ name, email, phone: normalizedPhone as string, kind, date, slot, notes, userId: user?.id ?? null });
+    await bookAppointment({ name, email, phone: normalizedPhone as string, kind, date, slot, notes, brief: parsed.brief, userId: user?.id ?? null });
   } catch (error) {
     if (error instanceof AppointmentError) return { errors: {}, message: error.message };
     throw error;

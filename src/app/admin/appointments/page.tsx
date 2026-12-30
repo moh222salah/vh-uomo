@@ -1,6 +1,8 @@
 import { requireCan } from '@/lib/auth';
 import { adminUpdateAppointmentAction } from '@/app/actions';
 import { listAppointments } from '@/lib/appointments';
+import { listFabrics } from '@/lib/catalog';
+import { briefLines, readBrief } from '@/lib/fitting-brief';
 import { getLocale, t } from '@/lib/i18n';
 
 export default async function AdminAppointmentsPage() {
@@ -8,6 +10,7 @@ export default async function AdminAppointmentsPage() {
   const locale = await getLocale();
   const say = (en: string, ar: string) => (locale === 'ar' ? ar : en);
   const appointments = await listAppointments(200);
+  const fabricNames = Object.fromEntries((await listFabrics()).map((f) => [f.slug, locale === 'ar' ? f.name_ar : f.name_en]));
 
   return (
     <div>
@@ -34,6 +37,10 @@ export default async function AdminAppointmentsPage() {
                 <td className="py-3">
                   {appointment.name}
                   <span className="block text-[11px] text-ink/45">{appointment.phone} · {appointment.email}</span>
+                  {briefLines(readBrief(appointment.brief), locale, fabricNames).map((line) => (
+                    <span key={line} className="block text-[11px] text-ink/70">{line}</span>
+                  ))}
+                  {appointment.notes ? <span className="block text-[11px] italic text-ink/50">{appointment.notes}</span> : null}
                 </td>
                 <td className="py-3 text-ink/60">{appointment.kind}</td>
                 <td className="py-3 text-brass">{t(locale, `status.${appointment.status}`)}</td>

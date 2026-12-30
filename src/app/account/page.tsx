@@ -1,3 +1,4 @@
+import { briefLines, readBrief } from '@/lib/fitting-brief';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { claimOrderAction, logoutAction, signOutOthersAction, updateProfileAction } from '@/app/actions';
@@ -188,6 +189,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                 <span className="numeral" dir="ltr">{a.slot.replace('T', ' · ')}</span>
                 <span className="text-ink/60">{word(a.kind)}</span>
                 <span className="text-brass">{word(a.status)}</span>
+                {briefLines(readBrief(a.brief), locale).map((line) => (
+                  <span key={line} className="basis-full text-xs text-ink/50">{line}</span>
+                ))}
               </li>
             ))}
           </ul>

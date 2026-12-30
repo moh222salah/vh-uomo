@@ -180,6 +180,7 @@ CREATE TABLE IF NOT EXISTS return_requests (
 
 -- Additive: only the browser that placed an order (or its account) may open the confirmation page.
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS access_hash TEXT;
+ALTER TABLE appointments ADD COLUMN IF NOT EXISTS brief TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS staff_role TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS disabled_at TIMESTAMPTZ;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS totp_secret TEXT;

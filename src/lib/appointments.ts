@@ -1,4 +1,5 @@
 import { audit, query, queryOne, run, transaction } from './db';
+import type { FittingBrief } from './fitting-brief';
 
 export const ATELIER_SLOTS = [
   '11:00', '11:45', '12:30', '13:15', '14:00', '15:00',
@@ -17,6 +18,8 @@ export interface AppointmentInput {
   date: string;
   slot: string;
   notes?: string;
+  /** What the client wants made: garment, cloth, colour, size and cut. */
+  brief?: FittingBrief | null;
   userId?: number | null;
 }
 
@@ -95,9 +98,9 @@ export async function bookAppointment(input: AppointmentInput, now = new Date())
       throw new AppointmentError('That slot is no longer available. Choose another time.');
     }
     const inserted = await run(
-      `INSERT INTO appointments (user_id, name, email, phone, kind, slot, status, notes)
-       VALUES (?, ?, ?, ?, ?, ?, 'requested', ?) RETURNING id`,
-      [input.userId ?? null, input.name, input.email.toLowerCase(), input.phone, input.kind, slotKey, input.notes ?? null],
+      `INSERT INTO appointments (user_id, name, email, phone, kind, slot, status, notes, brief)
+       VALUES (?, ?, ?, ?, ?, ?, 'requested', ?, ?) RETURNING id`,
+      [input.userId ?? null, input.name, input.email.toLowerCase(), input.phone, input.kind, slotKey, input.notes ?? null, input.brief ? JSON.stringify(input.brief) : null],
     );
     await audit(input.email, 'appointment.requested', 'appointment', inserted.lastInsertRowid, `${input.kind} ${input.date} ${input.slot}`);
     return inserted.lastInsertRowid;
@@ -114,6 +117,7 @@ export interface AppointmentRow {
   slot: string;
   status: string;
   notes: string | null;
+  brief: string | null;
   created_at: string;
 }
 

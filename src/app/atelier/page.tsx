@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import AppointmentForm from '@/components/AppointmentForm';
 import { bookableDates, slotAvailability } from '@/lib/appointments';
 import { getCurrentUser } from '@/lib/auth';
-import { getLocale, t } from '@/lib/i18n';
+import { getProduct, listFabrics } from '@/lib/catalog';
+import { getLocale, pick, t } from '@/lib/i18n';
 import Photo from '@/components/Photo';
 import { studioPhotos } from '@/lib/imagery';
 import { pageMetadata, sectionPhoto } from '@/lib/seo';
@@ -22,9 +23,11 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function AtelierPage() {
+export default async function AtelierPage({ searchParams }: { searchParams: Promise<{ product?: string }> }) {
+  const { product: productSlug } = await searchParams;
   const locale = await getLocale();
   const user = await getCurrentUser();
+  const [fabrics, referenced] = await Promise.all([listFabrics(), productSlug ? getProduct(productSlug) : Promise.resolve(null)]);
   const dates = await bookableDates();
   const availability: Record<string, Array<{ slot: string; remaining: number }>> = {};
   for (const date of dates) availability[date] = await slotAvailability(date);
@@ -59,6 +62,8 @@ export default async function AtelierPage() {
           dates={dates}
           availability={availability}
           defaults={{ name: user?.name ?? '', email: user?.email ?? '', phone: user?.phone ?? '' }}
+          fabrics={fabrics.map((fabric) => ({ slug: fabric.slug, name: locale === 'ar' ? fabric.name_ar : fabric.name_en }))}
+          product={referenced ? { slug: referenced.product.slug, name: pick(referenced.product as unknown as Record<string, unknown>, 'name', locale) } : null}
         />
       </div>
     </div>
